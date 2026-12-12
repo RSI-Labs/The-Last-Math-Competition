@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=23mm,bottom=24mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,hyperref}
+\definecolor{ink}{HTML}{152B40}
+\definecolor{accent}{HTML}{076762}
+\hypersetup{pdfauthor={harusol},colorlinks=true,urlcolor=accent,linkcolor=accent}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\banner}[2]{%
+  {\sffamily\bfseries\small\color{accent}THE LAST MATH COMPETITION\hfill
+    #1\enspace / \enspace #2}\par\vspace{4pt}
+  {\color{accent}\hrule height .9pt}\vspace{10pt}}
+\newcommand{\heading}[1]{\par\vspace{4pt}{\large\sffamily\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\byline}{\par{\sffamily\small harusol\quad\textbar\quad 12 December 2026}\par\vspace{2pt}}
+\newcommand{\source}[1]{\par\vspace{6pt}{\color{accent}\hrule}\vspace{2pt}
+  {\small #1\par}}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\id}[1]{{\small\ttfamily #1}}
+\hypersetup{pdftitle={A positive third Hilbert--Samuel coefficient / TLMC 596}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\qq}{\mathfrak q}
+\newcommand{\ps}[2]{#1[\![#2]\!]}
+\begin{document}
+\banner{00000000596}{DISPROOF}
+{\huge\bfseries\color{ink}A positive third Hilbert--Samuel coefficient}
+\byline
+The sign claim in \href{https://github.com/RSI-Labs/The-Last-Math-Competition/blob/00c5844d6191653feab6cda7964709b7a80686f5/conjectures/00000000596.md}{problem 596} already fails for the maximal ideal of a three-dimensional Noetherian local ring. Take
+\[
+  B=\ZZ/16\ZZ,\qquad R=B[\![X]\!][\![Y]\!][\![Z]\!],
+  \qquad \mm=(2,X,Y,Z).
+\]
+We will obtain $(e_0,e_1,e_2,e_3)=(4,6,4,1)$. In particular, $e_3=1>0$.
+This disproves the conjunction as stated, without interpreting the additional extremal claim about type.
+
+\heading{1\quad Convention and dimension}
+Write $L_A(t)=\ell_A(A/\mm_A^t)$ for the maximal ideal $\mm_A$ of a local ring $A$.
+In dimension three we use the conventional alternating expansion [1], valid for all sufficiently large integers $n$,
+\begin{equation}
+ L_A(n+1)=e_0\binom{n+3}{3}-e_1\binom{n+2}{2}+e_2(n+1)-e_3 .
+ \label{eq:hs}
+\end{equation}
+The sign in front of $e_3$ matters. The final summand will be $-1$.
+
+The finite local ring $B$ has maximal ideal $(2)$ and dimension zero.
+For a Noetherian local $A$, the ring $S=\ps{A}{T}$ is Noetherian and local, with maximal ideal $\qq=\mm_A S+(T)$ by the unit criterion for power series.
+Multiplication by $T$ is injective, and $S/(T)\cong A$. The dimension formula for a regular element in the maximal ideal therefore gives $\dim S=1+\dim A$. Three iterations give $\dim R=3$.
+
+\heading{2\quad One power series variable}
+For each $t\geq 0$ we have an exact sequence of $S$-modules
+\begin{equation}
+ 0\longrightarrow S/\qq^t
+   \xrightarrow{\ \cdot T\ } S/\qq^{t+1}
+   \xrightarrow{\ f\mapsto f(0)\ } A/\mm_A^{t+1}
+   \longrightarrow 0 .
+ \label{eq:ses}
+\end{equation}
+To see injectivity, write $Df=(f-f(0))/T$. Then
+\[
+ D(fg)=fDg+(Df)g(0),\qquad D(\qq^{t+1})\subseteq\qq^t .
+\]
+The inclusion is automatic at $t=0$. For $t\geq 1$, apply the identity to products $f g$ with $f\in\qq^t$ and $g\in\qq$. Induction gives $Df\in\qq^{t-1}$, and $g(0)\in\mm_A$. Additivity gives the inclusion for the whole ideal. Thus $Th\in\qq^{t+1}$ implies $h=D(Th)\in\qq^t$.
+
+Evaluation at zero takes $\qq^{t+1}$ onto $\mm_A^{t+1}$. If $f(0)$ lies in this last ideal, its constant lift lies in $\qq^{t+1}$, so $f$ is congruent to $T Df$. Conversely, every multiple of $T$ has zero constant term, and constant power series give surjectivity on the right.
+
+\newpage
+\banner{00000000596}{LENGTH AND VERIFICATION}
+\heading{3\quad Recovering the four coefficients}
+On the right of \eqref{eq:ses} the action factors through the surjection $S\to A$, so the $S$-submodules and $A$-submodules coincide. Additivity of length now gives
+\[
+ L_S(0)=0,\qquad L_S(t+1)=L_S(t)+L_A(t+1).
+\]
+The ideals of $B$ form the chain
+\[
+ B\supsetneq (2)\supsetneq (4)\supsetneq (8)\supsetneq (0).
+\]
+Each step is simple, hence $L_B(t)=\min(t,4)$. Let $A_0=B$ and obtain $A_1,A_2,A_3$ by adjoining the indicated power series variables successively. Summing the preceding recurrence gives the following values at exponent $n+1$, for $n\geq 3$.
+\[
+\begin{aligned}
+ L_{A_0}(n+1)&=4,\\
+ L_{A_1}(n+1)&=4(n+1)-6,\\
+ L_{A_2}(n+1)&=4\binom{n+2}{2}-6(n+1)+4,\\
+ L_{A_3}(n+1)&=4\binom{n+3}{3}-6\binom{n+2}{2}+4(n+1)-1.
+\end{aligned}
+\]
+For a direct verification, start at $n=3$, where the four lengths are $4,10,20,35$. Each line after the first increases from $n$ to $n+1$ by the preceding line evaluated at $n+1$, by Pascal's identity. This proves all the formulas by induction.
+
+To check uniqueness, put $\Delta F(n)=F(n+1)-F(n)$. By Pascal's identity the third difference of the right-hand side of \eqref{eq:hs} is $e_0$. After subtracting the leading binomial term, the second difference gives $-e_1$, and continuing yields $e_2$ and $-e_3$. This argument uses only the eventual values. Since $A_3=R$, this yields $e_3(R)=1$, as claimed. \hfill$\square$
+
+\heading{4\quad Lean verification}
+The accompanying Lean 4 project defines length using \id{Module.length} on the actual quotient by a power of \id{IsLocalRing.maximalIdeal}. The equality in \id{Coefficients} includes a finite natural number witness for each sufficiently large $n$.
+
+\textbf{Ring and length.} \id{Dimension.lean} proves the dimension statement. \id{Base.lean} verifies the coheights of the ideals of $B$. In \id{Local.lean}, the general length lemma \id{length\_divisor} proves the exact sequence calculation used by \id{L\_succ}.
+
+\textbf{Conclusion.} The summation and uniqueness proofs are in \id{Polynomial.lean}. The final file \id{Hilbert.lean} contains \id{TLMC596.counterexample} and \id{TLMC596.disproof}. They certify the example and negate the sign bound in dimension three. The question imposes no domain or residue-field hypothesis.
+
+\source{[1] Le Xuan Dung and Le Tuan Hoa, \emph{Dependence of Hilbert coefficients},
+\href{https://arxiv.org/abs/1706.08669}{arXiv:1706.08669}, p.~1. We take the module to be the ring and the ideal to be its maximal ideal.}
+\end{document}
