@@ -1,0 +1,6 @@
+name = "tlmc3823"
+version = "1.0.0"
+defaultTargets = ["Strings"]
+
+[[lean_lib]]
+name = "Strings"

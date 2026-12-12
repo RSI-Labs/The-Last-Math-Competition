@@ -1,0 +1,140 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=23mm,bottom=24mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,hyperref}
+\definecolor{ink}{HTML}{152B40}
+\definecolor{accent}{HTML}{076762}
+\hypersetup{pdfauthor={harusol},colorlinks=true,urlcolor=accent,linkcolor=accent}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\banner}[2]{%
+  {\sffamily\bfseries\small\color{accent}THE LAST MATH COMPETITION\hfill
+    #1\enspace / \enspace #2}\par\vspace{4pt}
+  {\color{accent}\hrule height .9pt}\vspace{10pt}}
+\newcommand{\heading}[1]{\par\vspace{4pt}{\large\sffamily\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\byline}{\par{\sffamily\small harusol\quad\textbar\quad 12 December 2026}\par\vspace{2pt}}
+\newcommand{\source}[1]{\par\vspace{6pt}{\color{accent}\hrule}\vspace{2pt}
+  {\small #1\par}}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\id}[1]{{\small\ttfamily #1}}
+\hypersetup{pdftitle={Two string cones in type A3 / TLMC 3823}}
+\newcommand{\cc}{\mathcal C}
+\newcommand{\wa}{\mathbf i}
+\newcommand{\wb}{\mathbf j}
+\begin{document}
+\banner{00000003823}{DISPROOF}
+{\huge\bfseries\color{ink}Two string cones in type $A_3$}
+\byline
+The number of irreducible generators of the integral string semigroup can change with the reduced word. In type $A_3$ take the two words
+\[
+ \wa=121321,\qquad \wb=123212.
+\]
+Their counts are \textbf{six} and \textbf{seven}, respectively. This refutes the first conjunct of \href{https://github.com/RSI-Labs/The-Last-Math-Competition/blob/00c5844d6191653feab6cda7964709b7a80686f5/conjectures/00000003823.md}{problem 3823}. No comparison of types $C$ and $D$ is needed.
+
+\heading{1\quad A path description of the two cones}
+Use the rigorous-path model of Gleizer and Postnikov [1, Definition 5.1 and Corollary 5.8]. Number the four wires by their upper endpoints. Reading the word from top to bottom, the digit $k$ exchanges the wires in positions $k$ and $k+1$. Each of our words carries $1234$ to $4321$. Each swap changes the inversion number by one, so both words of length six are reduced expressions for the longest element.
+
+Write $a,b,c,d,e,f$ for the integer coordinates of the six crossings in word order. In the table, $ij$ denotes the crossing of wires $i$ and $j$. Each column uses every pair once, so passing between pair and word coordinates preserves addition.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{12pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & $\wa=121321$ & $\wb=123212$ \\
+\midrule
+Pairs in order & $12,\ 13,\ 23,\ 14,\ 24,\ 34$ & $12,\ 13,\ 14,\ 34,\ 24,\ 23$ \\
+\midrule
+Cut $s=1$ & $f$ & $e-f,\ d$ \\
+Cut $s=2$ & $e-f,\ c$ & $f$ \\
+Cut $s=3$ & $d-e,\ b-c,\ a$ & $c-d-f,\ b+d-e,\ b-f,\ a$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here is the enumeration rule for the last three rows. Label the lower endpoints $L_1,\ldots,L_4$ from left to right. For cut $s$, orient the wires ending at $L_1,\ldots,L_s$ downwards and the others upwards. Follow all directed paths from $L_{s+1}$ to $L_s$. At a crossing of wires $i,j$, a turn from $i$ to $j$ adds the crossing coordinate if $i<j$ and subtracts it if $i>j$. Staying on $i$ adds zero. Such a straight move is forbidden when both wires go up and $i<j$, or when both go down and $i>j$.
+
+The table lists all resulting path sums. For example, at cut $1$ of $\wb$ the source wire is $3$ and the target wire is $4$. One path turns from $3$ to $2$ at $f$ and then to $4$ at $e$. The other stays on $3$ until it turns to $4$ at $d$. This gives $e-f$ and $d$.
+
+The integral string cone consists of the points where every listed sum in the corresponding column is nonnegative. The companion proof verifies exhaustion of the path lists.
+
+\newpage
+\banner{00000003823}{STRING PARAMETERS}
+\heading{2\quad A direct calculation by raising operators}
+We now derive the same two sets from the string maps themselves. Use the marginally large tableau realization of $B(\infty)$ [2, pp.~37--39]. A tableau is specified by arbitrary nonnegative counts $(p,q,r,s,t,u)$ of the entries
+\[
+  \underbrace{2,3,4}_{\text{row 1}},\qquad
+  \underbrace{3,4}_{\text{row 2}},\qquad
+  \underbrace{4}_{\text{row 3}}.
+\]
+Rows are weakly increasing. Row $i$ begins with one more copy of $i$ than the length of the row below it, taking the fourth row to be empty. This forces all other boxes and ensures strict increase down columns.
+
+For a letter $i$, read columns right to left, each from top to bottom. Keep a $+$ for $i$ and a $-$ for $i+1$, ignoring other entries. Cancel adjacent $+-$ pairs repeatedly. The raising operator changes the box of the rightmost surviving minus to $i$. If this is in row $i$, remove the resulting column $1,\ldots,i$ to preserve marginal largeness. With no surviving minus the operation fails.
+
+Following [3, \S3.1.1], record the maximum number of successful raises at the first letter, then do the same at the next letter on the resulting tableau, and continue. Write $x_+=\max(x,0)$. For letters $1,2,3$ the respective maxima are
+\[
+ p,\qquad q+(s-p)_+,\qquad r+(t-q)_++\big(u-(q-t)_+-s\big)_+ .
+\]
+Indeed, for $3$ the relevant signs, up to a trailing plus, are
+$(-)^r(+)^q(-)^t(+)^s(-)^u$. For $2$ they reduce to the signs from $(-)^q(+)^p(-)^s$ up to trailing pluses. For $1$ the only surviving minuses come from the $p$ entries $2$ in the first row. Each successful raise reduces the indicated number by one.
+
+Writing $T=(p,q,r,s,t,u)$, successive maximal raises give
+\[
+\begin{aligned}
+ \mathrm{str}_{\wa}(T)&=(p,q+s,q,r+t+u,r+t,r),\\
+ \mathrm{str}_{\wb}(T)&=(p,q+s,r+t+u,r+(t-q)_+,q+r,\min(q,t)).
+\end{aligned}
+\]
+For instance, both words start with $12$, leaving $(q,0,r,0,t,u)$. In the second word the next letter $3$ leaves $(q,r,0,t,0,0)$, then $2$ leaves $(q+r,0,0,\min(q,t),0,0)$. Both words finish at the highest tableau.
+
+Each map satisfies its column of inequalities on page 1. Conversely, for a point $(a,b,c,d,e,f)$ satisfying that column, the inverse tuples are
+\[
+\begin{aligned}
+ T_{\wa}&=(a,c,f,b-c,e-f,d-e),\\
+ T_{\wb}&=(a,e-h,h,b-e+h,d+f-h,c-d-f),\qquad h=\min(e-f,d).
+\end{aligned}
+\]
+For the second inverse, $b\geq f$ and $b+d\geq e$ give $b-e+h\geq0$. All other entries are visibly nonnegative. Substitution in both directions verifies the inverses, splitting on $e-f\leq d$ for the second one. Thus these homogeneous inequalities describe exactly the integral string images. They hold throughout the real cone spanned by each image, so taking the integer points of that cone adds no new points.
+\newpage
+\banner{00000003823}{GENERATORS AND VERIFICATION}
+\heading{3\quad Counting irreducible generators}
+An atom is a nonzero integral point that is not a sum of two nonzero points in the same cone. We use additive coordinate changes with integral inverses. In each direct product the atoms come from the separate factors, since a point supported in both factors splits.
+
+\textbf{The first word.} The inequalities for $\wa$ read
+\[
+ a\geq 0,\qquad b\geq c\geq 0,\qquad d\geq e\geq f\geq 0.
+\]
+The map $(a,b,c,d,e,f)\mapsto(a,b-c,c,d-e,e-f,f)$ identifies the semigroup with $\NN^6$, where $0\in\NN$. Cumulative sums recover all six coordinates. Its atoms are exactly the six unit vectors in the new coordinates.
+
+\textbf{The second word.} For $\wb$ the inequalities read
+\[
+ a\geq0,\quad b\geq f,\quad c\geq d+f,\quad d\geq0,\quad
+ e\geq f\geq0,\quad b+d\geq e.
+\]
+Set $(r,s,t)=(a,c-d-f,f)$ and $(u,v,w)=(b-f,d,e-f)$. The inverse sends these triples to $(r,u+t,s+v+t,v,w+t,t)$. Thus the semigroup is
+\[
+ \NN^3\times H,\qquad H=\{(u,v,w)\in\NN^3:w\leq u+v\}.
+\]
+Every nonzero element of $H$ has positive degree $u+v$. There are four elements of degree one,
+\[
+ (1,0,0),\qquad (1,0,1),\qquad (0,1,0),\qquad (0,1,1).
+\]
+All four are atoms. They generate every $(u,v,w)$ by taking $u$ terms with first coordinate one and $v$ terms with second coordinate one, then putting a one in the last coordinate of exactly $w$ terms. Hence $H$ has precisely four atoms. Together with the three free directions this gives seven.
+
+In both cases the atoms generate, and any generating set must contain each atom. Consequently the same Lie type admits two different counts, $6\ne7$. \hfill$\square$
+
+\heading{4\quad Lean verification}
+Lean uses the standard combinatorial definitions from [1--3]. It proves that both constructions agree for the two words. The general representation-theoretic identifications in [1, Corollary 5.8] and [2, Theorem 2.8] serve as background.
+
+\id{Strings/Geometry.lean} defines paths inductively without a length cutoff. Forced steps only subdivide edges. The depth check at 20 certifies that every branch terminates before the limit. \id{Strings/Paths.lean} derives both systems from these paths.
+
+\id{Strings/Crystal.lean} reads every box, iterates single raises, proves maximality and verifies both inverse maps. The atom lists are proved in \id{Strings/Atoms.lean}.
+
+\id{Strings.integral\_disproof} in \id{Strings.lean} rules out a common count for the lattice points of the cones spanned by string data. The proof checks saturation by clearing denominators.
+
+\source{[1] O. Gleizer and A. Postnikov, \href{https://doi.org/10.1155/S1073792800000416}{\emph{Littlewood--Richardson coefficients via Yang--Baxter equation}}, IMRN 2000, no.~14, 741--774, Definition 5.1 and Corollary 5.8.\par
+[2] H. Lee, \href{https://doi.org/10.1017/S0027763000009442}{\emph{Nakajima monomials and crystals for special linear Lie algebras}}, Nagoya Math. J. 188 (2007), 31--57, Example 2.6 and Theorem 2.8.\par
+[3] V. Genz, G. Koshevoy and B. Schumann, \href{https://arxiv.org/abs/1901.04464}{\emph{Combinatorics of canonical bases revisited: String data in type $A$}}, arXiv:1901.04464, \S3.1.1.}
+\end{document}
