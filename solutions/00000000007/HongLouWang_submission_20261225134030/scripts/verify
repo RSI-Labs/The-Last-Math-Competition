@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Verification script for the submission on conjecture 00000000007.
+#
+#   scripts/verify            (from anywhere)
+#
+# Exits with status 0 iff all of the following checks pass:
+#   1. no forbidden token occurs in the Lean sources,
+#   2. `lake build` succeeds (Lean 4 + Mathlib, toolchain v4.37.1),
+#   3. the main theorems depend only on propext, Classical.choice, Quot.sound,
+#   4. the computational sanity checks of scripts/pumping_check.py pass.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+echo "== [1/4] forbidden tokens in lean/ =="
+if grep -rnE "sorry|admit|native_decide|axiom|unsafe|implemented_by|extern|opaque" \
+      --include='*.lean' lean/ | grep -v '^lean/\.lake' | grep . ; then
+  echo "FORBIDDEN TOKEN FOUND" ; exit 1
+else
+  echo "none"
+fi
+
+echo "== [2/4] lake build =="
+(cd lean && lake build 2>&1 | grep -v "module system" | tail -n 2)
+
+echo "== [3/4] axiom check (scripts/Axioms.lean) =="
+out="$(cd lean && lake env lean ../scripts/Axioms.lean)"
+echo "$out"
+n="$(echo "$out" | tr -d '\n ' | grep -o 'dependsonaxioms:\[propext,Classical.choice,Quot.sound\]' | wc -l)"
+if [ "$n" -ne 6 ] ; then echo "UNEXPECTED AXIOMS" ; exit 1 ; fi
+
+echo "== [4/4] computational checks (scripts/pumping_check.py) =="
+python3 -I scripts/pumping_check.py | tail -n 6
+
+echo "ALL CHECKS PASSED"

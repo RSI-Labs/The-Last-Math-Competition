@@ -1,0 +1,12 @@
+name = "TlmcSubmission"
+defaultTargets = ["Main"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+# The library consists of the root module `Main` and the proof modules under `TLMC.P00000000007`.
+[[lean_lib]]
+name = "Main"
+globs = ["Main", "TLMC.P00000000007.*"]

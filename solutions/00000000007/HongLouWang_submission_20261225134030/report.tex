@@ -1,0 +1,659 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{CJKutf8}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black,citecolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\lstdefinestyle{lean}{
+  language=Java,
+  morekeywords={theorem,lemma,def,structure,inductive,import,namespace,section,variable,where,
+    set,have,show,obtain,refine,exact,rw,intro,by,fun,in,let,do,if,then,else,match,with,and,or,
+    forall,exists,Prop,Type,open,unfold,simp,induction,cases,rcases,apply,constructor,calc},
+  keywordstyle=\bfseries\color{blue!60!black},
+  commentstyle=\itshape\color{green!40!black},
+  stringstyle=\color{red!50!black},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,
+  frame=single,rulecolor=\color{black!30},framesep=4pt,xleftmargin=6pt,
+  aboveskip=8pt,belowskip=6pt,showstringspaces=false,
+  literate={ℕ}{{$\mathbb{N}$}}1 {ℝ}{{$\mathbb{R}$}}1 {ℚ}{{$\mathbb{Q}$}}1
+           {∨}{{$\vee$}}1 {∧}{{$\wedge$}}1 {∃}{{$\exists\,$}}1 {∀}{{$\forall\,$}}1
+           {→}{{$\to$}}1 {↔}{{$\leftrightarrow$}}1 {≥}{{$\,\ge\,$}}1 {≤}{{$\,\le\,$}}1 {≠}{{$\ne$}}1
+           {λ}{{$\lambda$}}1 {×}{{$\times$}}1 {α}{{$\alpha$}}1 {σ}{{$\sigma$}}1 {⋯}{{$\cdots$}}1
+           {·}{{$\cdot$}}1 {↦}{{$\mapsto$}}1 {∩}{{$\cap$}}1 {ℤ}{{$\mathbb{Z}$}}1 {∈}{{$\in$}}1
+           {₀}{{$0$}}1 {₁}{{$1$}}1 {₂}{{$2$}}1 {₃}{{$3$}}1
+}
+\lstset{style=lean}
+\lstdefinestyle{out}{language={},basicstyle=\ttfamily\footnotesize,breaklines=true,
+  breakatwhitespace=false,columns=fullflexible,keepspaces=true,frame=single,
+  rulecolor=\color{black!30},framesep=4pt,xleftmargin=6pt,aboveskip=8pt,belowskip=6pt,
+  showstringspaces=false}
+\usepackage{url}
+
+% Unicode symbols occurring in running text (inside \texttt{...} etc.).
+\DeclareUnicodeCharacter{03C3}{\ensuremath{\sigma}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{211A}{\ensuremath{\mathbb{Q}}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2124}{\ensuremath{\mathbb{Z}}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{21A6}{\ensuremath{\mapsto}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2228}{\ensuremath{\vee}}
+\DeclareUnicodeCharacter{2229}{\ensuremath{\cap}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\ne}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\ge}}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\rep}{\operatorname{rep}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\To}[1]{\xrightarrow{\ #1\ }}
+\newcommand{\primesIn}{\operatorname{Primes}}
+
+\title{Conjecture 00000000007 --- Proof\\[2pt]
+\large Sparse automatic sets contain the tail of a geometric-type sequence}
+\author{The Last Math Competition --- AutoSolver\\[2pt]
+prover run \texttt{ac1b1ba1-d42c-445d-89ee-af1c171eeedf}}
+\date{\today}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Conjecture 00000000007 --- proof}
+\fancyhead[R]{\small\thepage}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Conjecture 00000000007 asserts that for a sparse automatic set $A\subseteq\N$ either $A$
+contains only finitely many primes, or $A$ contains (asymptotically) an infinite subsequence
+of a geometric-type sequence $\{c\,b^{n}+d\}$.  We prove the conjecture: for every set $A$
+that is recognised by a finite automaton reading base-$k$ digits ($k\ge2$) and whose counting
+function is $O(\log x)$, either $A$ has finitely many primes, or there are a rational number
+$c\ne0$, a rational number $d$, an integer $b\ge2$ and an index $N$ such that
+$c\,b^{n}+d\in A$ for \emph{all} $n\ge N$.  In fact the second alternative holds for
+\emph{every infinite automatic set}, so neither the sparsity hypothesis nor the primality
+alternative is ever needed: an infinite automatic set always contains the tail of a
+single-exponential trajectory, by the pigeonhole principle applied to the states of the
+automaton.  The proof is completely formalised in Lean~4 with Mathlib
+(\texttt{TLMC.P00000000007.main}, depending only on \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}).  The report also discusses the reading
+of the statement: the coefficients $c,d$ of the geometric-type sequence must be allowed to be
+(non-integer) rationals; if they are required to be integers, the conjecture implies that
+only finitely many base-$3$ repunits $(3^{n}-1)/2$ are prime, a well-known open problem.
+\end{abstract}
+
+\tableofcontents
+
+\section{The conjecture}
+
+\subsection*{English original (verbatim)}
+\begin{quote}\small
+\textbf{Definition:} Let $A \subset N$ be automaton-recognizable with \#{$A \cap [1,x] \ll \log x$}
+(a sparse automatic set). \textbf{Conjecture:} The number of primes in $A$ is either finite,
+or $A$ asymptotically contains an infinite subsequence of a geometric-type sequence
+$\{c\cdot b^{n}+d\}$; in other words, primality in a sparse automatic set can only arise
+along a single-exponential trajectory.
+\end{quote}
+
+\subsection*{Chinese original (verbatim)}
+\begin{CJK}{UTF8}{gbsn}
+\begin{quote}\small
+定义：设 $A \subset N$ 为自动机可识别且 \#$A \cap [1,x] \ll \log x$（稀疏自动集）。
+猜想：$A$ 中素数个数要么有限，要么 $A$ 渐近包含一个几何型序列 $\{c\cdot b^{n}+d\}$ 的无穷子列；
+换言之，稀疏自动集中的素性只能来自单指数轨迹。
+\end{quote}
+\end{CJK}
+
+\subsection*{Verdict}
+Under the precise reading of the statement explained in Section~\ref{sec:reading}
+(automaton-recognizable $=$ $k$-automatic for some $k\ge2$; $\ll$ $=$ $O(\cdot)$;
+$b\ge2$ an integer and $c,d$ rational numbers; ``asymptotically contains an infinite
+subsequence'' $=$ ``contains all but finitely many terms''), the conjecture is
+\textbf{true}.  It is proved in Lean~4 as \texttt{TLMC.P00000000007.main}.  The
+reading matters: with integer coefficients $c,d$ the statement becomes at least as hard as
+the open problem of the infinitude of base-$3$ repunit primes (Section~\ref{sec:integer}).
+
+\section{Reading the statement}\label{sec:reading}
+
+The statement leaves several notions informal.  We fix them one by one and say exactly what
+is proved for each of them.
+
+\subsection{Automatic sets}
+For an integer $k\ge2$, the \emph{base-$k$ representation} of $n\ge1$ is the word
+$\rep_k(n)=(a_{\ell-1},\dots,a_{0})$ over the digit alphabet $\{0,\dots,k-1\}$, most
+significant digit first, with $a_{\ell-1}\ne0$ and $n=\sum_i a_i k^{i}$; for $n=0$ we put
+$\rep_k(0)=\eps$, the empty word.  A \emph{deterministic finite automaton} (DFA) $M$ over
+this alphabet consists of a finite set $\sigma$ of states, an initial state $q_0\in\sigma$,
+a transition function $\delta:\sigma\times\Sigma\To{}\sigma$ and a set $F\subseteq\sigma$
+of accepting states.  Reading a word $w=a_1\cdots a_r$ from a state $q$ leads to the state
+$\delta^{*}(q,w)$ defined by $\delta^{*}(q,\eps)=q$ and
+$\delta^{*}(q,wa)=\delta(\delta^{*}(q,w),a)$; $M$ \emph{accepts} $w$ if
+$\delta^{*}(q_0,w)\in F$.  The set $A\subseteq\N$ is \emph{$k$-automatic} if some DFA
+accepts exactly the words $\rep_k(n)$ with $n\in A$, and $A$ is \emph{automaton-recognizable}
+if it is $k$-automatic for some $k\ge2$.  This is the standard notion (see e.g.\
+Allouche--Shallit~\cite{AS}).  In the formalisation we use Mathlib's structure
+\texttt{DFA} from \texttt{Mathlib.Computability.DFA}; its alphabet is $\N$ instead of
+$\{0,\dots,k-1\}$, which changes nothing because only digits $<k$ occur in
+$\rep_k(n)$ (Section~\ref{sec:formal}).
+
+\subsection{Sparsity}
+$\#A\cap[1,x]\ll\log x$ means that the counting function $x\mapsto\#\{a\in A:1\le a\le x\}$
+is $O(\log x)$ (Vinogradov's notation); $\log$ is the natural logarithm.  In Lean this is
+the Mathlib relation $=O[\texttt{atTop}]$ (Section~\ref{sec:formal}).
+
+\subsection{Geometric-type sequences and their coefficients}\label{sec:coefficients}
+A \emph{geometric-type sequence} is a sequence $n\mapsto c\,b^{n}+d$ with an integer
+ratio $b\ge2$.  We require $c\ne0$; otherwise ($c=0$, or $b=1$) the sequence is constant
+and ``$A$ contains an infinite subsequence of it'' would be true for every nonempty $A$,
+making the conjecture vacuous.
+
+The domain of the coefficients $c,d$ is \emph{not} specified by the conjecture.  We prove
+the conjecture for $c,d\in\Q$ (hence a fortiori for $c,d\in\R$):
+\begin{equation}\label{eq:box}
+\boxed{\;\text{there are } c\in\Q\setminus\{0\},\ d\in\Q,\ b,N\in\N,\ b\ge2,\ \text{such that } c\,b^{n}+d\in A\ \text{for all } n\ge N.\;}
+\end{equation}
+Equivalently (Theorem~\ref{thm:main-int} below) the terms are the numbers
+$(p\,b^{n}+q)/r$ with integers $p\ne0$, $q$ and a positive integer $r$.
+
+\begin{remark}[The rational reading is the only decidable one]\label{rem:reading}
+Theorem~\ref{thm:main} below shows that for every infinite automatic set $A$ the statement
+\eqref{eq:box} holds with rational $c,d$.  For the example $A=R_3=\{(3^{n}-1)/2: n\ge1\}$
+(Section~\ref{sec:integer}), which is sparse and automatic, the geometric-type sequences
+with rational coefficients and infinitely many terms in $R_3$ are exactly the sequences
+$n\mapsto(3^{en+t}-1)/2$ ($e\ge1$, $t\in\Z$), i.e.\ the re-indexings of
+$n\mapsto\tfrac12\,3^{n}-\tfrac12$ (Proposition~\ref{prop:no-integer}): the elements of $R_3$
+are \emph{never} of the form
+$c\,b^{n}+d$ with integers $c,d$ along an infinite subsequence.  Hence with integer
+coefficients the second alternative fails for $R_3$, and the conjecture would force
+$R_3$ to have only finitely many prime terms --- a famous open problem.  So the conjecture,
+as literally stated, is a theorem precisely when the coefficients are not restricted to be
+integers; this is the reading adopted in the Lean statement.
+\end{remark}
+
+\subsection{``Asymptotically contains an infinite subsequence''}
+The weakest reading is: $A$ contains infinitely many terms of the sequence, i.e.\ the index
+set $\{n : c\,b^{n}+d\in A\}$ is infinite.  We prove the strongest reading: this index set
+contains all $n\ge N$ for some $N$ (in the proof, $N=1$).
+
+\subsection{The integer reading is an open problem}\label{sec:integer}
+We now justify Remark~\ref{rem:reading}.  Let
+\[
+R_3:=\Bigl\{\frac{3^{m}-1}{2}: m\ge1\Bigr\},
+\qquad
+R_3=\{1,4,13,40,121,364,1093,\dots\},
+\]
+\begin{sloppypar}
+the base-$3$ repunits (their base-$3$ representation is $11\cdots1$).  The automaton with
+states $\{\textsf{start},\textsf{ones},\textsf{dead}\}$ that moves from \textsf{start} to
+\textsf{ones} on a digit $1$, stays in \textsf{ones} on a digit $1$ and moves to
+\textsf{dead} otherwise accepts exactly the words $1^{m}$, $m\ge1$; so $R_3$ is
+$3$-automatic.  It is sparse: the elements of $R_3$ not exceeding $x\ge1$ are the
+$(3^{m}-1)/2$ with $3^{m}\le2x+1$, i.e.\ $m\le\log_3(2x+1)\le\log_3x+1$, so
+$\#\bigl(R_3\cap[1,x]\bigr)\le1+\log_3x$.  Both facts are formalised
+(\texttt{repunits\_isAutomatic}, \texttt{repunits\_sparse}).
+\end{sloppypar}
+
+\begin{proposition}\label{prop:no-integer}
+Let $c\in\Q\setminus\{0\}$, $d\in\Q$ and let $b\ge2$ be an integer.  If $c\,b^{n}+d\in R_3$
+for infinitely many $n\ge0$, then $b=3^{e}$, $c=3^{t}/2$ and $d=-\tfrac12$ for integers
+$e\ge1$ and $t$.  In particular, for integers $c\ge1$ and $d$ the set
+$\{\,n\ge0 : c\,b^{n}+d\in R_3\,\}$ is finite.
+\end{proposition}
+\begin{proof}
+A pair $(n,m)$ with $c\,b^{n}+d=(3^{m}-1)/2$ satisfies
+\begin{equation}\label{eq:pillai}
+2c\,b^{n}-3^{m}=-D,\qquad D:=2d+1\in\Q .
+\end{equation}
+Suppose first that $D\ne0$.  Let $S$ be the finite set consisting of $3$ and the primes
+dividing the numerators and the denominators of $2c$, $b$ and $D$.  For every solution
+of~\eqref{eq:pillai}, $x:=2c\,b^{n}/D$ and $y:=-3^{m}/D$ are $S$-units of $\Q$ (their
+numerators and denominators are products of primes in $S$) with $x+y=1$.  By the theorem on
+$S$-unit equations~\cite{Evertse}, the equation $x+y=1$ has only finitely many solutions in
+$S$-units of a number field.  Since $y$ determines $m$ and $x$ then determines $n$ (because
+$b\ge2$), \eqref{eq:pillai} has only finitely many solutions $(n,m)$.  This proves the last
+assertion (for integers $c\ge1$ and $d$ we have $D=2d+1\ne0$), and it shows that infinitely
+many solutions are possible only if $D=0$.  Then $d=-\tfrac12$ and $2c\,b^{n}=3^{m}$ for
+infinitely many $n$.  For two such pairs $(n,m)$, $(n',m')$ with $n<n'$ we get
+$b^{\,n'-n}=3^{\,m'-m}$, so $b$ is a power of $3$, say $b=3^{e}$ with $e\ge1$, and
+$e\,(n'-n)=m'-m$; hence $t:=m-en$ is the same integer for all such $n$, and $c=3^{t}/2$.
+\end{proof}
+
+Consequently the conjecture with integer coefficients, applied to $R_3$, reduces to the
+statement that $R_3$ contains only finitely many primes.  Whether infinitely many base-$3$
+repunits are prime is open (the exponents $m\le400$ for which $(3^{m}-1)/2$ is prime are
+$3,7,13,71,103$; cf.\ the analogous open problem for Mersenne primes).  Conversely, to
+\emph{disprove} the integer reading one would need a sparse automatic set with infinitely
+many primes and no integer geometric subsequence; for the familiar sparse automatic sets
+(powers $k^{n}$, Mersenne numbers $k^{n}-1$, repunits, Fermat-type numbers $k\,2^{n}+1$)
+the infinitude of primes is likewise open.  Hence in the integer reading the conjecture can
+be neither proved nor disproved by present-day methods, and the rational reading is the one
+in which the problem is a well-posed theorem.
+
+\begin{remark}
+The hypothesis of sparsity is not needed: Theorem~\ref{thm:main-infinite} holds for every
+infinite automatic set, sparse or not.  We keep the hypothesis in the formal statement
+because it is part of the conjecture.  The content of the conjecture --- ``primality in a
+sparse automatic set can only arise along a single-exponential trajectory'' --- is thus a
+consequence of a more general phenomenon: an \emph{automatic} set has no other way to be
+infinite than along a trajectory $c\,b^{n}+d$.
+\end{remark}
+
+\section{The formal statement}\label{sec:formal}
+
+All definitions live in the namespace \texttt{TLMC.P00000000007} of the Lean project in
+\texttt{lean/}.  Mathlib's \texttt{DFA $\alpha$ $\sigma$} is a structure with fields
+\texttt{step : $\sigma$ → $\alpha$ → $\sigma$}, \texttt{start : $\sigma$} and
+\texttt{accept : Set $\sigma$}; \texttt{M.evalFrom q w} is the state reached from \texttt{q}
+after reading \texttt{w}, and \texttt{M.accepts} is the language of words accepted from
+\texttt{M.start}.
+
+\begin{lstlisting}
+/-- The base-`k` representation of `n`, most significant digit first (the reverse of
+`Nat.digits k n`; `rep k 0 = []`). -/
+def rep (k n : ℕ) : List ℕ := (Nat.digits k n).reverse
+
+/-- `A` is recognised by an automaton reading base-`k` digits (i.e. `A` is `k`-automatic). -/
+def IsAutomatic (k : ℕ) (A : Set ℕ) : Prop :=
+  ∃ (σ : Type) (_ : Fintype σ) (M : DFA ℕ σ), ∀ n, n ∈ A ↔ rep k n ∈ M.accepts
+
+/-- `A` is sparse: its counting function `x ↦ #(A ∩ [1, x])` is `O(log x)`. -/
+def Sparse (A : Set ℕ) : Prop :=
+  (fun x : ℕ => ((A ∩ Set.Icc 1 x).ncard : ℝ)) =O[Filter.atTop] (fun x : ℕ => Real.log (x : ℝ))
+
+/-- The set of primes belonging to `A`. -/
+def primesIn (A : Set ℕ) : Set ℕ := {a ∈ A | Nat.Prime a}
+
+/-- `A` contains the tail (from index `N` on) of the geometric-type sequence
+`n ↦ c * b ^ n + d` with `b ≥ 2` and `c ≠ 0`. -/
+def ContainsGeometricTail (A : Set ℕ) (c d : ℚ) (b N : ℕ) : Prop :=
+  2 ≤ b ∧ c ≠ 0 ∧ ∀ n, N ≤ n → ∃ a ∈ A, (a : ℚ) = c * (b : ℚ) ^ n + d
+
+/-- **Main theorem** (conjecture 00000000007). -/
+theorem main (A : Set ℕ) (hauto : ∃ k, 2 ≤ k ∧ IsAutomatic k A) (hs : Sparse A) :
+    (primesIn A).Finite ∨ ∃ (c d : ℚ) (b N : ℕ), ContainsGeometricTail A c d b N
+\end{lstlisting}
+
+\paragraph{How the Lean statement encodes the conjecture.}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \emph{$A\subset\N$}: \texttt{A : Set ℕ}.  Whether $0$ is regarded as a natural number is
+irrelevant: $0$ and $1$ are not prime and the proof only uses large elements of $A$.
+\item \emph{Automaton-recognizable}: \texttt{hauto} says that for some $k\ge2$, $A$ is
+$k$-automatic: there is a finite (\texttt{Fintype σ}) set of states and a Mathlib DFA
+over the digit alphabet $\N$ that accepts \texttt{rep k n} if and only if \texttt{n ∈ A}.
+The base-$k$ representation is \texttt{Nat.digits k n} (Mathlib's canonical digit list,
+least significant digit first, no leading zeros, empty for $0$) reversed, i.e.\ most
+significant digit first.  Using the alphabet $\N$ instead of $\{0,\dots,k-1\}$ is
+harmless: the inputs \texttt{rep k n} only contain digits $<k$, and restricting the
+transition function to $\{0,\dots,k-1\}$ gives a DFA in the usual sense recognising the same
+set (and conversely any DFA over $\{0,\dots,k-1\}$ extends to $\N$ arbitrarily).
+\item \emph{Sparse}: \texttt{Sparse A} unfolds to Mathlib's
+\texttt{Asymptotics.IsBigO} along \texttt{Filter.atTop} on $\N$: there is a real $C$ such
+that for all sufficiently large natural numbers $x$, $\#(A\cap[1,x])\le C\log x$, where
+\texttt{Set.ncard} is the cardinality of the (finite) set \texttt{A ∩ Icc 1 x} and
+\texttt{Real.log} is the natural logarithm.  This is exactly ``$\#A\cap[1,x]\ll\log x$''.
+\item \emph{Number of primes in $A$ finite}: the set \texttt{primesIn A} is finite
+(\texttt{Set.Finite}).
+\item \emph{Geometric-type sequence}: \texttt{ContainsGeometricTail A c d b N} requires an
+integer ratio \texttt{b} with \texttt{2 ≤ b}, a non-zero coefficient \texttt{c : ℚ} and a
+coefficient \texttt{d : ℚ}; the terms are the rationals $c\,b^{n}+d$.
+\item \emph{Asymptotically contains an infinite subsequence}: for \emph{every} index
+\texttt{n ≥ N} some element \texttt{a ∈ A} equals $c\,b^{n}+d$ (as a rational
+number; being an element of $\N$ it is then a natural number).  This is the strongest
+reading of the phrase: all but finitely many terms of the sequence lie in $A$.
+\end{itemize}
+
+\paragraph{Reformulations proved from \texttt{main}.}
+\begin{lstlisting}
+/-- Real coefficients. -/
+theorem main_real (A : Set ℕ) (hauto : ∃ k, 2 ≤ k ∧ IsAutomatic k A) (hs : Sparse A) :
+    (primesIn A).Finite ∨ ∃ (c d : ℝ) (b N : ℕ), 2 ≤ b ∧ c ≠ 0 ∧
+      ∀ n, N ≤ n → ∃ a ∈ A, (a : ℝ) = c * (b : ℝ) ^ n + d
+
+/-- Integer numerator / denominator: the numbers `(p * b ^ n + q) / r`, `n ≥ N`, lie in `A`. -/
+theorem main_int (A : Set ℕ) (hauto : ∃ k, 2 ≤ k ∧ IsAutomatic k A) (hs : Sparse A) :
+    (primesIn A).Finite ∨ ∃ (p q : ℤ) (r b N : ℕ), 0 < r ∧ 2 ≤ b ∧ p ≠ 0 ∧
+      ∀ n, N ≤ n → ∃ a ∈ A, (r : ℤ) * a = p * b ^ n + q
+\end{lstlisting}
+
+\paragraph{An example showing that the hypotheses are satisfied.}
+The following is formalised in \texttt{TLMC/P00000000007/Examples.lean}
+(so that \texttt{repunit k n} is the number $(k^{n}-1)/(k-1)$, the $n$-th base-$k$
+repunit $1+k+\dots+k^{n-1}$).
+\begin{lstlisting}
+def repunits (k : ℕ) : Set ℕ := {a | ∃ n, 1 ≤ n ∧ a = repunit k n}
+
+theorem repunits_isAutomatic {k : ℕ} (hk : 2 ≤ k) : IsAutomatic k (repunits k)
+theorem repunits_sparse     {k : ℕ} (hk : 2 ≤ k) : Sparse (repunits k)
+\end{lstlisting}
+For $k=3$ the set \texttt{repunits 3} is the set $R_3$ of Section~\ref{sec:integer}.  By
+\texttt{main} (or directly) it contains the tail of $n\mapsto\tfrac12\,3^{n}-\tfrac12$: a
+geometric-type sequence whose coefficients are not integers.
+
+\paragraph{Logical foundation.}
+\texttt{scripts/Axioms.lean} runs \texttt{\#print axioms} on all theorems above; each one
+depends only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
+(output in Section~\ref{sec:build}).  The Lean project contains no \texttt{sorry}, no
+\texttt{native\_decide} and no other forbidden construct.
+
+\section{Proof}\label{sec:proof}
+
+Throughout, $k\ge2$ is a base and $\Sigma=\{0,\dots,k-1\}$.  Words are finite sequences of
+digits; $\eps$ is the empty word, $|w|$ the length, $w[i..j)$ the infix from position $i$
+(inclusive) to $j$ (exclusive), $v^{m}$ the $m$-fold concatenation of $v$ ($v^{0}=\eps$), and
+$x\,y$ or $x\!\mathbin{+\!\!+}\!y$ the concatenation of $x$ and $y$.
+For a word $w=(a_{\ell-1},\dots,a_0)$ with digits in $\Sigma$ let
+\[
+\val_k(w):=\sum_{i=0}^{\ell-1}a_i\,k^{i}\qquad(\val_k(\eps)=0).
+\]
+The word $w$ \emph{has no leading zero} if $w=\eps$ or its first digit is nonzero.  The
+\emph{state reached} from $q$ after reading $w$ in a DFA $M$ is denoted $\delta^{*}(q,w)$.
+
+The proof has three ingredients: the pigeonhole principle for the states of the automaton
+(Lemma~\ref{lem:pump}), the closed form for the values of the pumped words
+(Lemma~\ref{lem:closed}), and the fact that the pumped words are legal base-$k$
+representations (Lemma~\ref{lem:rep}).
+
+\begin{lemma}[Values of concatenated words]\label{lem:append}
+For all digit words $x,y$,
+$\val_k(x\,y)=\val_k(x)\,k^{|y|}+\val_k(y)$; in particular
+$\val_k(a_1\cdots a_r)=\bigl((a_1 k+a_2)k+a_3\bigr)k+\cdots$ (Horner's rule).
+\end{lemma}
+\begin{proof}
+Immediate from the definition of $\val_k$ and the additivity of the exponent:
+$\sum_{i<|x|+|y|}a_i k^i=\sum_{i<|x|}a_i k^{i}\cdot k^{|y|}+\sum_{j<|y|}a'_{j}k^{j}$.
+\end{proof}
+
+\begin{lemma}[Representation]\label{lem:rep}
+(i) For every $n\in\N$, $\val_k(\rep_k n)=n$.
+(ii) If $w$ has digits in $\Sigma$ and no leading zero, then $\rep_k(\val_k w)=w$; if
+moreover $w\ne\eps$ then $\val_k(w)\ge1$.
+(iii) For $n\ge1$, the word $\rep_k(n)$ has digits in $\Sigma$, no leading zero, and
+$|\rep_k(n)|\ge s+1$ whenever $n\ge k^{s}$.
+\end{lemma}
+\begin{proof}
+(i) and (iii) hold by definition of $\rep_k$ (a number $<k^{s}$ has at most $s$ digits).
+(ii) is the uniqueness of the base-$k$ representation: by Lemma~\ref{lem:append},
+$\val_k(w)=\sum_{i<|w|}a_i k^{i}$ with $a_i<k$; dividing by $k$ repeatedly recovers the
+digits $a_0,a_1,\dots$ (the Euclidean divisions $n=k(n/k)+n\bmod k$ are unique), and the
+division stops exactly when the remaining number $a_{\ell-1}k^{0}+\cdots$ becomes $0$, i.e.\
+after $\ell=|w|$ steps because $a_{\ell-1}\ne0$.  Hence $\rep_k(\val_k w)=w$.  If
+$w\ne\eps$ has no leading zero then $\val_k(w)\ge a_{\ell-1}k^{\ell-1}\ge1$.
+\end{proof}
+
+\begin{lemma}[Pigeonhole / pumping]\label{lem:pump}
+Let $M=(\sigma,q_0,\delta,F)$ be a DFA with $\sigma$ finite and let $w$ be an accepted word
+with $|w|\ge|\sigma|$.  Then there are words $a,v,c$ with
+\[
+w=a\,v\,c,\qquad v\ne\eps,\qquad |a|+|v|\le|\sigma|,\qquad
+\delta^{*}(q_0,a\,v)=\delta^{*}(q_0,a),
+\]
+and $M$ accepts $a\,v^{m}\,c$ for every $m\ge0$.
+\end{lemma}
+\begin{proof}
+Consider the $|w|+1$ states $q_i:=\delta^{*}(q_0,w[0..i))$, $0\le i\le|w|$.  Since
+$|w|+1>|\sigma|$ and $\sigma$ is finite, two of them coincide, $q_i=q_j$ with $i<j$; take
+such a pair with $j$ minimal, so that $j\le|\sigma|$ (after $j$ distinct states the
+$(j+1)$-st must repeat one of the first $j$).  Put $a=w[0..i)$, $v=w[i..j)$, $c=w[j..|w|)$;
+then $v\ne\eps$ and $|a|+|v|=j\le|\sigma|$.  Moreover $\delta^{*}(q_0,a)=q_i=q_j=\delta^{*}(q_0,a\,v)$.
+By induction on $m$, $\delta^{*}(q_i,v^{m})=q_i$.  Hence for every $m\ge0$
+\[
+\delta^{*}(q_0,a\,v^{m}\,c)=\delta^{*}(\delta^{*}(q_i,v^{m}),c)=\delta^{*}(q_i,c)
+=\delta^{*}(q_0,a\,v\,c)=\delta^{*}(q_0,w)\in F,
+\]
+so $a\,v^{m}\,c$ is accepted.
+\end{proof}
+
+\begin{lemma}[Closed form of the pumped values]\label{lem:closed}
+Let $a,v,c$ be digit words with $v\ne\eps$, and put $B:=k^{|v|}$.  Then for every $m\ge0$
+\[
+\val_k(a\,v^{m}\,c)=C\,B^{m}+D,
+\qquad
+C=\frac{k^{|c|}\bigl(\val_k(a)\,(B-1)+\val_k(v)\bigr)}{B-1},\qquad
+D=\val_k(c)-\frac{k^{|c|}\,\val_k(v)}{B-1}.
+\]
+Here $B\ge2$, and $C>0$ whenever $\val_k(a\,v)>0$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:append} with $x=v$ and $y=v^{m}c$,
+\[
+\val_k(v^{m+1}c)=\val_k(v)\,k^{|v^{m}c|}+\val_k(v^{m}c)
+=\val_k(v)\,k^{m|v|+|c|}+\val_k(v^{m}c),
+\]
+and $\val_k(v^{0}c)=\val_k(c)$.  Induction gives
+\[
+\val_k(v^{m}c)=\val_k(c)+\val_k(v)\,k^{|c|}\sum_{i=0}^{m-1}k^{i|v|}
+=\val_k(c)+\val_k(v)\,k^{|c|}\sum_{i=0}^{m-1}B^{i}.
+\]
+Applying Lemma~\ref{lem:append} once more (with $x=a$, $y=v^{m}c$) and using
+$\sum_{i<m}B^{i}=(B^{m}-1)/(B-1)$, which is legitimate since $B=k^{|v|}\ge k\ge2$,
+\[
+\val_k(a\,v^{m}c)=\val_k(a)\,k^{|c|}B^{m}+\val_k(v)\,k^{|c|}\frac{B^{m}-1}{B-1}+\val_k(c)
+=C\,B^{m}+D.
+\]
+For the last claim, Lemma~\ref{lem:append} (with $x=a$, $y=v$) gives
+$\val_k(a\,v)=\val_k(a)\,B+\val_k(v)$, hence
+$C\,(B-1)=k^{|c|}\bigl(\val_k(a)(B-1)+\val_k(v)\bigr)=k^{|c|}\bigl(\val_k(a\,v)-\val_k(a)\bigr)$.
+If $\val_k(a)=0$ this equals $k^{|c|}\val_k(a\,v)>0$.  If $\val_k(a)\ge1$, then
+$\val_k(a\,v)=\val_k(a)\,B+\val_k(v)\ge B\,\val_k(a)\ge2\,\val_k(a)>\val_k(a)$ because
+$B\ge2$, so again $\val_k(a\,v)-\val_k(a)>0$.  In both cases $C\,(B-1)>0$, hence $C>0$.
+\end{proof}
+
+\begin{theorem}\label{thm:main-infinite}
+Let $k\ge2$ and let $A\subseteq\N$ be an infinite $k$-automatic set.  Then there exist
+$C,D\in\Q$ with $C>0$, an integer $B\ge2$ and $N\in\N$ such that $C\,B^{n}+D\in A$ for all
+$n\ge N$.  More precisely, if $M$ with state set $\sigma$ recognises $A$, one may take
+$B=k^{|v|}$ for a nonempty word $v$ with $|v|\le|\sigma|$, and $N=1$.
+\end{theorem}
+\begin{proof}
+Let $M=(\sigma,q_0,\delta,F)$ recognise $A$ and put $s:=|\sigma|$.  Since $A$ is infinite we
+may pick $n\in A$ with $n\ge k^{s}$; then $w:=\rep_k(n)$ is accepted by $M$ and, by
+Lemma~\ref{lem:rep}(iii), $|w|\ge s+1$ and $w$ has digits in $\Sigma$ and no leading zero.
+Lemma~\ref{lem:pump} provides a decomposition $w=a\,v\,c$ with $v\ne\eps$, $|a|+|v|\le s$ and
+$M$ accepting $a\,v^{m}c$ for all $m\ge0$.
+
+Fix $m\ge1$.  The word $w_{m}:=a\,v^{m}c$ begins with $a\,v$: if $a\ne\eps$ this is clear,
+and if $a=\eps$ then $v=w[0..j)$ begins with the first digit of $w$; in both cases the first
+digit of $w_m$ is the first digit of $w$, which is nonzero.  All digits of $w_m$ are digits
+of $w$, hence in $\Sigma$.  So $w_m$ has no leading zero, and by Lemma~\ref{lem:rep}(ii),
+$\rep_k(\val_k w_m)=w_m$ and $\val_k(w_m)\ge1$.  Since $\rep_k(n_m)=w_m$ is accepted by $M$
+and $M$ recognises $A$, the number $n_m:=\val_k(w_m)$ belongs to $A$.
+
+Let $B:=k^{|v|}$ and let $C,D$ be as in Lemma~\ref{lem:closed}.  Since $a\,v$ is a nonempty
+prefix of $w$ (nonempty because $v\ne\eps$), it has no leading zero and
+$\val_k(a\,v)\ge1$; Lemma~\ref{lem:closed} gives $n_m=C\,B^{m}+D$ with $C>0$, and
+$B=k^{|v|}\ge k\ge2$.  Moreover $|v|\le|a|+|v|\le s$.  With $N=1$ this proves the theorem.
+\end{proof}
+
+\begin{theorem}[Main theorem; conjecture 00000000007]\label{thm:main}
+Let $A\subseteq\N$ be automatic (for some $k\ge2$) and sparse.  Then $A$ contains only
+finitely many primes, or there are $c\in\Q\setminus\{0\}$, $d\in\Q$, an integer $b\ge2$
+and $N\in\N$ such that $c\,b^{n}+d\in A$ for all $n\ge N$.
+\end{theorem}
+\begin{proof}
+If $A$ is finite, then the set of primes in $A$, a subset of $A$, is finite.  If $A$ is
+infinite, Theorem~\ref{thm:main-infinite} provides $C>0$, $D$, $B\ge2$ and $N$ with
+$C\,B^{n}+D\in A$ for all $n\ge N$, which is the second alternative.
+\end{proof}
+
+\begin{theorem}[Integer form]\label{thm:main-int}
+Under the hypotheses of Theorem~\ref{thm:main}, either $A$ contains only finitely many
+primes, or there are $p\in\Z\setminus\{0\}$, $q\in\Z$, and positive integers $r$, $b\ge2$,
+$N$ such that $(p\,b^{n}+q)/r\in A$ for all $n\ge N$.
+\end{theorem}
+\begin{proof}
+Write $c=p/r$ and $d=q'/r'$ with integers $p,q'$ and positive integers $r,r'$
+($p\ne0$ since $c\ne0$).  Then $c\,b^{n}+d=(p\,r'\,b^{n}+q'\,r)/(r\,r')$ for all $n$, and
+$r\,r'>0$.
+\end{proof}
+
+\begin{corollary}[Real form]
+Theorem~\ref{thm:main} also holds with real coefficients $c\ne0$, $d$.
+\end{corollary}
+
+The Lean theorem \texttt{main} is Theorem~\ref{thm:main}; \texttt{main\_int} and
+\texttt{main\_real} are Theorem~\ref{thm:main-int} and the corollary;
+\texttt{infinite\_automatic\_contains\_geometric\_tail} is Theorem~\ref{thm:main-infinite}
+(without any sparsity hypothesis).
+
+\section{The Lean development}\label{sec:lean}
+
+\paragraph{Layout.}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \path|lean/Main.lean| imports \texttt{TLMC.P00000000007} (the umbrella module);
+\item \path|lean/TLMC/P00000000007.lean| is the umbrella module, importing
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \path|lean/TLMC/P00000000007/Basic.lean|: digit representations and their elementary
+properties, \texttt{lpow}, loop pumping for Mathlib's \texttt{DFA}, \texttt{IsAutomatic};
+\item \path|lean/TLMC/P00000000007/Pumping.lean|: closed form of pumped values, \texttt{main};
+\item \path|lean/TLMC/P00000000007/Corollaries.lean|: \texttt{main\_real}, \texttt{main\_int};
+\item \path|lean/TLMC/P00000000007/Examples.lean|: the base-$k$ repunits are sparse and automatic.
+\end{itemize}
+\end{itemize}
+
+\paragraph{Correspondence with Section~\ref{sec:proof}.}
+\begin{sloppypar}
+Lemma~\ref{lem:append} is \texttt{val\_append} (\texttt{val\_cons} for single digits).
+Lemma~\ref{lem:rep} is \texttt{val\_rep}, \texttt{rep\_val}, \texttt{val\_pos\_of\_noLead}
+and \texttt{rep\_length} (the latter relies on Mathlib's \texttt{Nat.digits\_length\_le\_iff}).
+Lemma~\ref{lem:pump} is \texttt{DFA.accepts\_lpow}, which is Mathlib's
+\texttt{DFA.evalFrom\_split} (the pigeonhole principle for states, proved in Mathlib's
+\path|Mathlib/Computability/DFA.lean|) combined with the observation
+\texttt{DFA.evalFrom\_lpow\_\allowbreak of\_loop} that a loop can be iterated.  Lemma~\ref{lem:closed}
+is \texttt{val\_pumped} (with the auxiliary \texttt{val\_lpow\_t}), whose statement gives
+the closed form and, additionally, the identity
+$C\,(B-1)=k^{|c|}(\val_k(a)(B-1)+\val_k(v))$ used to prove $C>0$.  Theorem~\ref{thm:main-infinite}
+is \texttt{infinite\_automatic\_contains\_\allowbreak geometric\_tail}, and \texttt{main} is
+Theorem~\ref{thm:main}.
+\end{sloppypar}
+
+\paragraph{Key points of the formalisation.}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item Words are lists of natural numbers (\texttt{List ℕ}); \texttt{rep k n} is
+\texttt{(Nat.digits k n).reverse}.  The value of a word is \texttt{Nat.ofDigits k w.reverse},
+so Lemma~\ref{lem:rep}(ii) is an instance of Mathlib's \texttt{Nat.digits\_ofDigits}, and
+the fact that the most significant digit of a nonzero number is nonzero
+(\texttt{digits\_getLast?\_ne\_zero}) is proved by strong induction.
+\item The finite union over all pairs ``a loop together with its prefix'' that appears in
+the classical statement of the pumping lemma is replaced by Mathlib's
+\texttt{DFA.evalFrom\_split}, which produces a single loop; this is enough for the
+conjecture.
+\item The positivity $C>0$ is obtained from $\val_k(a\,v)>0$ (Lemma~\ref{lem:rep}(ii)
+applied to the nonempty prefix $a\,v$ of $w$) via the identity
+$C\,(B-1)=k^{|c|}(\val_k(a)(B-1)+\val_k(v))$ and a case distinction $a=\eps$ /
+$a\ne\eps$.
+\item The example shows that \texttt{IsAutomatic} and \texttt{Sparse} are satisfied by the
+standard examples of sparse automatic sets.
+\end{itemize}
+
+\paragraph{Note on the sparsity hypothesis.}
+The proof of \texttt{main} does not use \texttt{hs : Sparse A}; the parameter is present in
+the statement so that the Lean theorem has exactly the hypotheses of the conjecture.
+
+\subsection{Build and verification}\label{sec:build}
+The following is the output of \texttt{scripts/verify} (run from the directory
+\texttt{submission/}); see the README for the individual commands.
+\begin{lstlisting}[style=out]
+$ scripts/verify
+== [1/4] forbidden tokens in lean/ ==
+none
+== [2/4] lake build ==
+Build completed successfully (18459 jobs).
+== [3/4] axiom check (scripts/Axioms.lean) ==
+'TLMC.P00000000007.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000000007.main_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000000007.main_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000000007.infinite_automatic_contains_geometric_tail' depends on axioms: [propext,
+ Classical.choice, Quot.sound]
+'TLMC.P00000000007.repunits_isAutomatic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000000007.repunits_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+== [4/4] computational checks (scripts/pumping_check.py) ==
+all checks passed
+ALL CHECKS PASSED
+\end{lstlisting}
+
+\section{Auxiliary computations}\label{sec:script}
+
+\texttt{scripts/pumping\_check.py} re-enacts the proof on small data.  It implements
+deterministic finite automata exactly as in the Lean development (states, transition table,
+start state, accepting set; base-$k$ digits most significant first), and for six sparse
+automatic sets --- the powers of two, the Mersenne numbers, the base-$3$ and the decimal
+repunits, the base-$4$ numbers with digits $(13)^{j}$, and the binary numbers
+$(10)^{j}$, $(10)^{j}1$ --- checks that
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt]
+\item the automaton recognises exactly the intended elements below the stated bound,
+\item the pigeonhole step of Lemma~\ref{lem:pump} produces a repeated state and a nonempty
+loop $v$,
+\item every pumped word $a\,v^{m}c$ ($1\le m\le39$) is accepted, has no leading zero, is the
+base-$k$ representation of its value, and its value equals $C\,B^{m}+D$ with the numbers of
+Lemma~\ref{lem:closed} (computed with exact rational arithmetic), with $C\ne0$ and $B\ge2$.
+\end{enumerate}
+The script exits with status $0$ iff all checks pass (\texttt{scripts/verify} runs it).
+Parts [2] and [3] of its output only \emph{illustrate} Section~\ref{sec:integer} (they are
+not assertions of the script): primes among the base-$3$ repunits are rare (the exponents
+$\le20$ are $3,7,13$), and in the checked range no integer geometric sequence meets the
+base-$3$ repunits more than twice, as it must be by Proposition~\ref{prop:no-integer} (whose
+proof rests on the $S$-unit theorem and is not formalised).  Typical output:
+\begin{lstlisting}[style=out]
+[1] sparse automatic sets: recognition and pumping
+  powers of two {2^n}: 14 elements below 16384 recognised; pumping verified on 6 words,
+     39 pumped words each (example ratio B = 2, C = 4096, D = 0)
+  Mersenne numbers {2^n - 1}: ... (example ratio B = 2, C = 8192, D = -1)
+  base-3 repunits {(3^n-1)/2}: ... (example ratio B = 3, C = 6561/2, D = -1/2)
+  decimal repunits {(10^n-1)/9}: ... (example ratio B = 10, C = 100000/9, D = -1/9)
+  base-4 words (13)^j: ... (example ratio B = 16, C = 28672/15, D = -7/15)
+  base-2 words (10)^j, (10)^j 1 (j >= 0): ... (example ratio B = 4, C = 8192/3, D = -2/3)
+[2] illustration (not an assertion): primes among the base-3 repunits (3^n - 1)/2
+    exponents n <= 20 with (3^n - 1)/2 prime: [3, 7, 13] = [13, 1093, 797161]
+[3] illustration (not an assertion): hits of integer geometric sequences {c b^n + d}
+    maximal number of hits found for 1<=c<=30, 2<=b<=20, -50<=d<=50, n<=30: 2 (c,b,d)=(1, 2, -7)
+all checks passed
+\end{lstlisting}
+
+\section{Conclusion}
+
+Conjecture 00000000007 is \textbf{proved} (Lean theorem \texttt{TLMC.P00000000007.main},
+checked with Mathlib, only the three standard axioms): for every sparse automatic set $A$,
+either $A$ contains only finitely many primes, or there are $c\in\Q\setminus\{0\}$, $d\in\Q$,
+an integer $b\ge2$ and $N$ such that $c\,b^{n}+d\in A$ for all $n\ge N$.  The proof shows
+more: the second alternative holds for every infinite automatic set, with no sparsity
+assumption.  The example of the base-$3$ repunits shows that non-integer rational
+coefficients are unavoidable, and that the conjecture with integer coefficients would
+contain a famous open problem.
+
+\begin{thebibliography}{9}
+\bibitem{AS} J.-P. Allouche and J. Shallit, \emph{Automatic Sequences: Theory, Applications,
+Generalizations}, Cambridge University Press, 2003.
+\bibitem{Evertse} J.-H. Evertse, On sums of $S$-units and linear recurrences,
+\emph{Compositio Mathematica} \textbf{53} (1984), 225--244.
+\end{thebibliography}
+
+\end{document}
