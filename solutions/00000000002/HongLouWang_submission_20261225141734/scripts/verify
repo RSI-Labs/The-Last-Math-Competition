@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""
+Numerical sanity check for conjecture 00000000002 (Beatty prime asymptotics).
+
+The Lean proof (submission/lean/TLMC/P00000000002/) refutes the conjecture with a
+Liouville-type parameter theta = 1/alpha whose binary expansion has 1s in very sparse
+positions.  After the 1 at position n, theta * 2^n = B + rho with B odd and rho extremely
+small.  For all p with p * rho < 1 the membership of p in the Beatty sequence
+floor(m / theta), m >= 1, is exactly periodic modulo 2^n:
+
+    p in B  <=>  2^n - B <= (p * B) mod 2^n           (lemma `beattyMem_of_dyadic`)
+
+and the number of odd residue classes with this property is (B + 1) / 2 instead of the
+expected B / 2 (lemma `card_residues`).  Hence, among the primes up to x in that range,
+the proportion lying in the Beatty sequence is (B + 1) / 2^n = theta + (1 - rho) / 2^n, and
+
+    pi_B(x) - theta * pi(x)  ~  pi(x) / 2^n   ~   x / (2^n log x),
+
+which is far too large to be of "logarithmic size".
+
+The constants of the Lean proof (windows start at x >= 2^(72 * 2^n)) are far outside numerical
+range, so this script verifies the phenomenon itself with small parameters:
+
+    binary 1s of theta at positions  1, 4, 9, 38, 113, 338, ...   (theta ~ 0.5645, alpha ~ 1.77)
+    window at n = 9:      B = 289,  rho = theta * 2^9 - B < 2^-28.
+
+Checks performed (all in exact integer arithmetic unless stated; standard library only):
+
+  1. The combinatorial identity of `card_residues`: for many pairs (n, B), n <= 14, B odd,
+     B < 2^n, the number of odd a in [0, 2^n) with 2^n - B <= (a * B) mod 2^n is (B + 1) / 2.
+  2. For every prime p <= X = 10^8 (so p * rho < 1), the periodicity criterion
+     2^9 - B <= (p * B) mod 2^9 agrees with membership in the Beatty sequence computed
+     directly from the definition (p = floor(m / theta) for some m >= 1), decided exactly.
+  3. The exact membership test is cross-checked, for the first 20000 primes, against a
+     literal evaluation of the definition with theta known to 300 decimal digits.
+  4. pi_B(X) is close to ((B + 1) / 2^n) * pi(X) and the excess pi_B(X) - theta * pi(X)
+     is a statistically unmistakable positive multiple of pi(X) / 2^n
+     (about 10900 at X = 10^8, against a random fluctuation of about 1200).
+  5. The error pi_B(x) - Li(x) / alpha is printed for several x together with a few
+     bounds C * (log x)^A, for illustration (Li(x) = integral from 2 to x of dt / log t,
+     computed to 40 significant digits).
+
+The script exits with status 0 iff checks 1-4 pass.
+"""
+import sys
+from array import array
+from bisect import bisect_right
+from decimal import Decimal, getcontext
+from itertools import compress, count
+import math
+
+# ----------------------------------------------------------------------------- the parameter
+# positions of the 1s in the binary expansion of theta
+POS = [1, 4, 9, 38, 113, 338, 1013, 3038]
+while len(POS) < 14:
+    POS.append(3 * POS[-1] - 1)
+
+# theta0 = P / 2^113, the sum of the first five terms;  0 < theta - theta0 < 2^-337
+NBIT = POS[4]
+P = sum(1 << (NBIT - a) for a in POS[:5])
+assert P % 2 == 1 and P < (1 << NBIT)
+
+N = 9
+B = sum(1 << (N - a) for a in POS if a <= N)   # truncation of theta * 2^9
+assert B % 2 == 1 and B < (1 << N)
+
+X = 10 ** 8
+
+
+def in_beatty_exact(p):
+    """Membership of p in floor(m / theta), m >= 1, decided exactly.
+
+    p = floor(m/theta) for some integer m >= 1  <=>  p*theta <= m < (p+1)*theta (an interval of
+    length theta < 1)  <=>  frac(p*theta) > 1 - theta.  For p < 2^160 this is decided by the
+    same inequality for theta0: both sides are rationals with denominator 2^113 that are never
+    equal (P is odd and p + 1 < 2^113), so they differ by at least 2^-113, whereas
+    p * (theta - theta0) < 2^-177.  In terms of integers: (p * P) mod 2^113 >= 2^113 - P.
+    """
+    return (p * P) % (1 << NBIT) >= (1 << NBIT) - P
+
+
+# an independent, higher-precision approximation:  TH / 2^HB uses the first seven terms
+HB = POS[6]
+TH = sum(1 << (HB - a) for a in POS[:7])
+assert TH % 2 == 1 and 0 < TH < (1 << HB)
+
+
+def in_beatty_definition(p):
+    """The definition itself, literally: there is an integer m with p*theta <= m < (p+1)*theta.
+
+    theta is known from below to 2^(HB - POS[7]) = 2^-3025, and (p+1)*TH is never divisible by
+    2^HB (TH odd), so the comparison below is exact for p < 2^3000.
+    """
+    m = -((-(p * TH)) >> HB)            # the least integer m with m * 2^HB >= p * TH
+    return 1 <= m and m * (1 << HB) < (p + 1) * TH
+
+
+def in_beatty_window(p):
+    """The periodicity criterion of the Lean proof at position N."""
+    return (1 << N) - B <= (p * B) % (1 << N)
+
+
+def rho_times_two_pow(k):
+    """An integer upper bound for rho * 2^k, where rho = theta * 2^N - B."""
+    return sum(1 << (k - (a - N)) for a in POS if N < a and a - N <= k) + 1
+
+
+def count_classes(n, b):
+    """Number of odd residues a in [0, 2^n) with 2^n - b <= (a * b) mod 2^n."""
+    mod = 1 << n
+    return sum(1 for a in range(1, mod, 2) if (mod - b) <= (a * b) % mod)
+
+
+# ----------------------------------------------------------------------------- check 1
+def check_classes():
+    tested = 0
+    for n in range(1, 15):
+        odds = list(range(1, 1 << n, 2))
+        if len(odds) > 400:                      # deterministic, evenly spaced sample
+            step = len(odds) / 400
+            odds = [odds[int(i * step)] for i in range(400)]
+        for b in odds:
+            got = count_classes(n, b)
+            want = (b + 1) // 2
+            if got != want:
+                raise AssertionError(
+                    f"card_residues fails: n={n} B={b}: found {got} classes, expected {want}")
+            tested += 1
+    print(f"[1] number of admissible odd classes is (B+1)/2 for {tested} pairs (n, B), n <= 14: OK")
+    print(f"    at n = {N}, B = {B}: {count_classes(N, B)} classes = ({B}+1)/2, "
+          f"expected B/2 = {B // 2}; one class too many out of 2^{N - 1} odd classes")
+
+
+# ----------------------------------------------------------------------------- the primes
+def sieve(limit):
+    """bytearray s with s[i] = 1 iff i is prime, for 0 <= i <= limit."""
+    s = bytearray([1]) * (limit + 1)
+    s[0:2] = b"\x00\x00"
+    for q in range(2, int(limit ** 0.5) + 1):
+        if s[q]:
+            s[q * q:: q] = b"\x00" * ((limit - q * q) // q + 1)
+    return s
+
+
+# ----------------------------------------------------------------------------- checks 2-4
+def check_primes():
+    primes = array("Q", compress(count(0, 1), sieve(X)))
+    pi_x = len(primes)
+
+    M1, t1 = 1 << NBIT, (1 << NBIT) - P
+    M2, t2 = 1 << N, (1 << N) - B
+    exact = bytearray(pi_x)      # membership decided exactly from the definition
+    window = bytearray(pi_x)     # the periodicity criterion of the Lean proof
+    for i, p in enumerate(primes):
+        exact[i] = 1 if (p * P) % M1 >= t1 else 0
+        window[i] = 1 if (p * B) % M2 >= t2 else 0
+    mismatches = sum(1 for a, b in zip(exact, window) if a != b)
+    # the window condition of the Lean proof: X * rho < 1, so p * rho < 1 for every p <= X
+    assert X * rho_times_two_pow(4096) < (1 << 4096), "X too large for the window (X * rho >= 1)"
+    print(f"[2] periodicity criterion vs. exact definition for all {pi_x} primes up to {X}: "
+          f"{mismatches} disagreements: " + ("OK" if mismatches == 0 else "FAILED"))
+    if mismatches:
+        raise AssertionError(f"periodicity criterion disagrees for {mismatches} primes")
+
+    bad = sum(1 for p in primes[:20000] if bool(in_beatty_definition(p)) != bool(in_beatty_exact(p)))
+    if bad:
+        raise AssertionError(f"exact test disagrees with the 300-digit evaluation ({bad} cases)")
+    print("[3] exact membership test agrees with a literal evaluation of the definition using theta "
+          "to 300 digits\n    for the first 20000 primes: OK")
+
+    pi_b = sum(window)
+    q = (B + 1) / (1 << N)
+    sigma = (pi_x * q * (1 - q)) ** 0.5
+    theta0 = P / (1 << NBIT)
+    dev = pi_b - q * pi_x
+    excess = pi_b - theta0 * pi_x
+    print(f"[4] pi({X}) = {pi_x},  pi_B({X}) = {pi_b}")
+    print(f"    (B+1)/2^n * pi(X) = {q * pi_x:.1f};  pi_B - (B+1)/2^n * pi = {dev:+.1f} "
+          f"(random fluctuation ~ +/-{sigma:.0f});  z = {dev / sigma:+.2f}")
+    print(f"    pi_B(X) - theta * pi(X) = {excess:+.1f};  pi(X)/2^n = {pi_x / (1 << N):.1f};  "
+          f"theta = {theta0:.9f}, (B+1)/2^n = {q:.9f}")
+    if abs(dev) > 5 * sigma:
+        raise AssertionError("pi_B is not close to (B+1)/2^n * pi(X)")
+    if excess < 4 * sigma:
+        raise AssertionError("the excess pi_B - theta*pi is not significantly positive")
+    print(f"    the excess is {excess / sigma:.1f} standard deviations above zero, and of size "
+          f"pi(X)/2^n ~ x/(2^n log x): OK")
+    return primes, window
+
+
+# ----------------------------------------------------------------------------- check 5 (illustration)
+def li_series(x):
+    """li(x) = gamma + log log x + sum_{k >= 1} (log x)^k / (k * k!)  for x > 1, as a Decimal."""
+    L = Decimal(x).ln()
+    s = GAMMA + L.ln()
+    power, factorial, k = Decimal(1), 1, 0
+    while True:
+        k += 1
+        power *= L
+        factorial *= k
+        term = power / (k * factorial)
+        if s + term == s:
+            return s
+        s += term
+
+
+def illustrate(primes, window):
+    getcontext().prec = 40
+    theta = Decimal(P) / (1 << NBIT)          # theta to 2^-337
+    xs = (10 ** 5, 10 ** 6, 10 ** 7, 10 ** 8)
+    print("[5] error  pi_B(x) - Li(x)/alpha  (main term Li(x)/alpha = Li(x) * theta) and some bounds:")
+    print("        x          pi_B(x)      Li(x)/alpha          error    pi_B(x)-theta*pi(x)"
+          "    pi(x)/2^n   10(log x)^2   (log x)^3   (log x)^4")
+    for x in xs:
+        idx = bisect_right(primes, x)
+        pi_b = sum(window[:idx])
+        pi_x = idx
+        li = li_series(x) - li_series(2)      # Li(x) = integral from 2 to x of dt / log t
+        err = Decimal(pi_b) - li * theta
+        lx = math.log(x)
+        print(f"    {x:>10}   {pi_b:>10}   {float(li * theta):>14.1f}   {float(err):>+12.1f}   "
+              f"{pi_b - theta0 * pi_x:>+18.1f}   {pi_x / (1 << N):>12.1f}   "
+              f"{10 * lx ** 2:>10.1f}   {lx ** 3:>10.1f}   {lx ** 4:>10.1f}")
+    print("    (all these x lie in the window n = 9, where the predicted excess is pi(x)/2^9;"
+          "\n     already at x = 10^8 the error is of that size and exceeds 10 (log x)^2 and"
+          "\n     (log x)^3.  In the Lean construction the windows start at x >= 2^(72*2^n),"
+          "\n     where x / (2^n log x) exceeds every fixed power of log x.)")
+
+
+GAMMA = Decimal(
+    "0.577215664901532860606512090082402431042159335939923598805767234884867726777664670936947063")
+theta0 = P / (1 << NBIT)
+
+
+def main():
+    print(f"theta = sum of 2^(-{POS[:6]} + ...);  at n = {N}: B = {B}, "
+          f"rho = theta*2^{N} - B < 2^-28 (so 10^8 * rho < 10^8 / 2^28 < 1)")
+    print(f"pi_B: primes in the Beatty sequence floor(m/theta), m >= 1  (alpha = 1/theta = "
+          f"{1 / theta0:.6f} > 1)")
+    check_classes()
+    primes, window = check_primes()
+    illustrate(primes, window)
+    print("all checks passed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

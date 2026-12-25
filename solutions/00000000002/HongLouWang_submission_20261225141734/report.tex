@@ -1,0 +1,777 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{hyperref}
+
+% Lean code is typeset with listings; the Unicode symbols of the Lean sources are mapped
+% to ordinary math symbols, so that the file compiles with plain pdflatex (latexmk -pdf).
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  literate=
+    {⌊}{{\ensuremath{\lfloor}}}1 {⌋}{{\ensuremath{\rfloor}}}1
+    {₊}{{\ensuremath{_{+}}}}1 {⁻}{{\ensuremath{^{-}}}}1
+    {ℝ}{{\ensuremath{\mathbb{R}}}}1 {ℕ}{{\ensuremath{\mathbb{N}}}}1 {ℤ}{{\ensuremath{\mathbb{Z}}}}1
+    {α}{{\ensuremath{\alpha}}}1 {β}{{\ensuremath{\beta}}}1 {θ}{{\ensuremath{\theta}}}1
+    {ρ}{{\ensuremath{\rho}}}1 {κ}{{\ensuremath{\kappa}}}1 {ε}{{\ensuremath{\varepsilon}}}1
+    {∃}{{\ensuremath{\exists}}}1 {∀}{{\ensuremath{\forall}}}1 {∧}{{\ensuremath{\wedge}}}1
+    {≥}{{\ensuremath{\geq}}}1 {≤}{{\ensuremath{\leq}}}1 {→}{{\ensuremath{\to}}}1
+    {¬}{{\ensuremath{\neg}}}1 {∈}{{\ensuremath{\in}}}1 {↦}{{\ensuremath{\mapsto}}}1
+    {𝓝}{{\ensuremath{\mathcal{N}}}}2 {₀}{{\ensuremath{_{0}}}}1
+    {₂}{{\ensuremath{_{2}}}}1 {ˣ}{{\ensuremath{^{x}}}}1 {∫}{{\ensuremath{\int}}}1
+    {⁻}{{\ensuremath{^{-}}}}1 {¹}{{\ensuremath{^{1}}}}1
+}
+% Greek letters and logic symbols typed inside \Lean{...} in running text
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{03B2}{\ensuremath{\beta}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2209}{\ensuremath{\notin}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\li}{\operatorname{li}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\Beatty}{\mathcal{B}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\errX}{\operatorname{err}'}
+\newcommand{\Lean}[1]{\texttt{#1}}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil}
+
+\title{Conjecture 00000000002 (Beatty prime asymptotics): disproof}
+\author{HongLouWang}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The conjecture asserts that for every irrational $\alpha>1$ and every real $\beta$ the number of
+primes in the Beatty sequence $\floor{n\alpha+\beta}$ satisfies the expected asymptotic density
+formula with an error term of logarithmic size.  We show that this is false.  We construct an
+irrational $\alpha>1$ (the reciprocal of a Liouville-type number $\theta\in(0,1)$ whose binary
+expansion has $1$'s only in extremely sparse positions, separated by long blocks of zeros) with
+$\beta=0$, for which, for every $n\ge1$, there is a real number $x\ge2^{72\cdot2^{n}}$ (chosen just
+above the threshold from which the prime number theorem in arithmetic progressions modulo
+$2^{n}$ is available) with
+\[
+  \pi_{B}(x)-\frac{\li(x)}{\alpha}\;\ge\;\frac{1}{4}\,\frac{x}{2^{n}\log x}
+\]
+(Lemma~\ref{lem:count}, Theorem~\ref{thm:window} and Corollary~\ref{cor:window}).  Since $x/2^{n}$
+outruns every power of $\log x$ once $n$ is large compared with the exponent, $|\pi_{B}(x)-\li(x)/\alpha|$
+exceeds $C(\log x)^{A}$ at arbitrarily large $x$ for every $A$ and $C$.  The same construction refutes the
+conjecture with the main term $x/(\alpha\log x)$, and, for every countable family of candidate
+error bounds $f_k$ with $f_k(x)=o(x/\log x)$, produces a single irrational $\alpha>1$ whose error is
+not $O(f_k)$ for any $k$.  The complete argument is formalised in Lean~4 with Mathlib; the main
+theorem \Lean{TLMC.P00000000002.main} is machine-checked and depends only on the axioms
+\Lean{propext}, \Lean{Classical.choice} and \Lean{Quot.sound}.
+\end{abstract}
+
+\tableofcontents
+
+\section{Statement of the conjecture and verdict}
+
+\subsection{The conjecture}
+
+The conjecture, as given in the problem file, reads:
+\begin{quote}
+``Definition: A Beatty sequence is the integer sequence $\floor{n\alpha+\beta}$. Conjecture: For
+every irrational $\alpha$ greater than one and every real $\beta$, the count of primes in the
+Beatty sequence satisfies the expected asymptotic density formula with an error term of
+logarithmic size.''
+\end{quote}
+The phrases ``expected asymptotic density formula'' and ``error term of logarithmic size'' are not
+defined.  We read them in the standard way.  For irrational $\alpha>1$ the Beatty sequence
+$\Beatty(\alpha,\beta)=(\floor{n\alpha+\beta})_{n\ge1}$ is strictly increasing and has asymptotic
+density $1/\alpha$ in the integers, so the ``expected'' number of primes among its terms up to $x$
+is
+\[
+  \frac{\li(x)}{\alpha},\qquad\li(x):=\int_{2}^{x}\frac{dt}{\log t},
+\]
+in analogy with the prime number theorem $\pi(x)\sim\li(x)$; equivalently one may take the main term
+$x/(\alpha\log x)$.  An error term ``of logarithmic size'' is one bounded by a constant multiple of a
+power of $\log x$.  Made precise, the conjecture is:
+\begin{quote}
+$(\ast)$\quad For every irrational $\alpha>1$ and every $\beta\in\RR$ there are $A,C\in\NN$ and
+$x_{0}$ such that for all $x\ge x_{0}$,
+$\displaystyle \bigl|\pi_{B}(x)-\li(x)/\alpha\bigr|\le C(\log x)^{A}$,\\
+where $\pi_{B}(x)$ is the number of primes $p\le x$ that occur in $\Beatty(\alpha,\beta)$.
+\end{quote}
+
+\subsection{Verdict: the conjecture is false}
+
+\begin{theorem}\label{thm:main}
+Statement $(\ast)$ is false.  There is an irrational $\alpha>1$ such that for $\beta=0$ there are
+no $A,C,x_{0}$ as in $(\ast)$; in fact, for every $A,C\in\NN$ and every $x_{0}$ there is an
+$x\ge x_{0}$ with
+\[
+  \pi_{B}(x)-\frac{\li(x)}{\alpha}\;>\;C(\log x)^{A}.
+\]
+The same holds with $\pi_{B}(x)-x/(\alpha\log x)$ in place of $\pi_{B}(x)-\li(x)/\alpha$.
+\end{theorem}
+
+\begin{theorem}\label{thm:general}
+Let $f_{k}:\RR\to\RR$ $(k\in\NN)$ be any sequence of functions with
+$\lim_{x\to\infty}f_{k}(x)\log x/x=0$ for every $k$.  Then there is an irrational $\alpha>1$
+(depending on the sequence) such that for all $k,C\in\NN$ and $x_{0}$ there is an $x\ge x_{0}$ with
+\[
+  C\,f_{k}(x)\;<\;\Bigl|\pi_{B}(x)-\frac{\li(x)}{\alpha}\Bigr|
+  \qquad(\beta=0).
+\]
+In particular, if each $f_{k}$ is eventually nonnegative, the error is not $O(f_{k})$ for any $k$.
+\end{theorem}
+
+Theorem~\ref{thm:general} shows that no reading of ``error term of logarithmic size'' as a
+\emph{specific} function negligible compared with $x/\log x$ can save the conjecture: any countable
+list of candidate bounds (all $C(\log x)^{A}$; or $(\log x)^{A}(\log\log x)^{B}$; \dots) is violated
+by one and the same parameter.  Taking $f_{k}(x)=k(\log x)^{k}$ recovers Theorem~\ref{thm:main} up to
+the value of $\alpha$.
+
+\begin{remark}[What is true, and what fails]
+The asymptotic formula itself is a theorem for \emph{every} irrational $\alpha$ (background, not used
+below): by Vinogradov's equidistribution theorem for $(p\theta)$, $p$ prime, $\theta$ irrational, one
+has $\pi_{B}(x)\sim\li(x)/\alpha$ (with the obvious shift for $\beta\ne0$), and when $\theta$ is of
+finite irrationality type his method gives a quantitative rate as well.  What fails is a \emph{uniformly small}
+error for \emph{all} irrational $\alpha$.  Our parameter has infinite irrationality type:
+$\theta=1/\alpha$ is extraordinarily well approximated by dyadic rationals $B/2^{n}$, and during the
+long stretches where $p\,\rho<1$ (with $\rho=\theta-B/2^{n}$) the Beatty sequence behaves like a
+periodic sequence that contains the primes in $(B+1)/2$ residue classes modulo $2^{n}$ instead of
+the expected $B/2$.
+\end{remark}
+
+\section{Formalisation in Lean}
+
+The Lean project is \Lean{submission/lean} (Lean 4.37.1, Mathlib v4.37.1).  \Lean{Main.lean}
+imports the four modules
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.57\textwidth}@{}}
+\Lean{TLMC/P00000000002/Basic.lean} & definitions, dyadic membership criterion, residue classes,
+the prime number theorem in arithmetic progressions, window lower bound\\
+\Lean{TLMC/P00000000002/Theta.lean} & the Liouville-type parameter and its properties\\
+\Lean{TLMC/P00000000002/LogIntegral.lean} & upper bound for $\li(x)$\\
+\Lean{TLMC/P00000000002/Refutation.lean} & window estimate, finishing estimates, main theorems
+\end{tabular}
+\end{center}
+
+\subsection{The definitions}
+
+The following definitions (namespace \Lean{TLMC.P00000000002}) encode the objects of the
+conjecture.  Here \Lean{\#\{p ∈ s | p.Prime ∧ \dots\}} is the cardinality of a filtered finite set,
+\Lean{Finset.Ioc 0 N} is $\{1,\dots,N\}$, and \Lean{Irrational x} means \Lean{x ∉ Set.range Rat.cast}.
+\begin{lstlisting}
+/-- `p` occurs in the Beatty sequence `n ↦ ⌊n α + β⌋` (indexed by integers `n ≥ 1`). -/
+noncomputable def BeattyMem (α β : ℝ) (p : ℕ) : Prop :=
+  ∃ n : ℕ, 1 ≤ n ∧ ⌊(n : ℝ) * α + β⌋ = (p : ℤ)
+
+/-- Number of primes `p ≤ N` occurring in the Beatty sequence with parameters `α, β`. -/
+noncomputable def primeCountBeatty (α β : ℝ) (N : ℕ) : ℕ :=
+  #{p ∈ Finset.Ioc 0 N | p.Prime ∧ BeattyMem α β p}
+
+/-- The offset logarithmic integral `∫₂ˣ dt / log t`. -/
+noncomputable def li (x : ℝ) : ℝ := ∫ t in (2 : ℝ)..x, 1 / Real.log t
+
+/-- The error term of the conjecture: prime count minus `li x / α`. -/
+noncomputable def err (α β : ℝ) (x : ℝ) : ℝ :=
+  (primeCountBeatty α β ⌊x⌋₊ : ℝ) - li x / α
+\end{lstlisting}
+Thus \Lean{primeCountBeatty α β N} is exactly the number of primes $p\le N$ that occur as a term
+$\floor{n\alpha+\beta}$, $n\ge1$, and \Lean{err α β x} equals $\pi_{B}(\floor{x})-\li(x)/\alpha$.
+Indexing the sequence from $n=1$ rather than $n=0$ makes no difference: the term with $n=0$ equals
+$\floor{\beta}$, which for $\beta=0$ is $0$ and so is never a prime.
+
+\subsection{The main theorem}
+
+The predicate \Lean{polylogError α β} is statement $(\ast)$ for fixed $\alpha,\beta$, and the main
+theorem is literally its negation:
+\begin{lstlisting}
+/-- The conjecture, read with a polylogarithmic error bound and main term `li x / α`. -/
+def polylogError (α β : ℝ) : Prop :=
+  ∃ (A C : ℕ) (x₀ : ℝ), ∀ x : ℝ, x₀ ≤ x → |err α β x| ≤ (C : ℝ) * (Real.log x) ^ A
+
+/-- **Main theorem: the conjecture is false.** -/
+theorem main : ¬ ∀ α : ℝ, 1 < α → Irrational α → ∀ β : ℝ, polylogError α β
+\end{lstlisting}
+In \Lean{polylogError}, taking the exponent $A$ and the constant $C$ to be natural numbers is no
+restriction: a bound by $c(\log x)^{A}$ with a real $c\ge0$ implies the bound with $C=\lceil c\rceil$,
+and the exponent is integral as in the notation $O((\log x)^{k})$.  The main theorem is the exact
+negation of $(\ast)$: it asserts that for some irrational $\alpha>1$ and some $\beta\in\RR$ (namely
+$\beta=0$) there are no such $A$, $C$ and $x_{0}$.
+
+The two companion results of Theorems~\ref{thm:main} and~\ref{thm:general} are
+\begin{lstlisting}
+/-- The error term with the main term `x / (α log x)` instead of `li x / α`. -/
+noncomputable def errX (α β : ℝ) (x : ℝ) : ℝ :=
+  (primeCountBeatty α β ⌊x⌋₊ : ℝ) - x / (α * Real.log x)
+
+/-- The conjecture, read with a polylogarithmic error bound and main term `x / (α log x)`. -/
+def polylogErrorX (α β : ℝ) : Prop :=
+  ∃ (A C : ℕ) (x₀ : ℝ), ∀ x : ℝ, x₀ ≤ x → |errX α β x| ≤ (C : ℝ) * (Real.log x) ^ A
+
+theorem main_X : ¬ ∀ α : ℝ, 1 < α → Irrational α → ∀ β : ℝ, polylogErrorX α β
+
+/-- **No error bound of "logarithmic size" can hold.** -/
+theorem main_general (f : ℕ → ℝ → ℝ)
+    (hf : ∀ k : ℕ, Tendsto (fun x => f k x / (x / Real.log x)) atTop (𝓝 0)) :
+    ∃ α : ℝ, 1 < α ∧ Irrational α ∧
+      ∀ (k C : ℕ) (x₀ : ℝ), ∃ x : ℝ, x₀ ≤ x ∧ (C : ℝ) * f k x < |err α 0 x|
+\end{lstlisting}
+The hypothesis of \Lean{main\_general} is $\lim_{x\to\infty}f_{k}(x)/(x/\log x)=0$; the conclusion
+exhibits an irrational $\alpha>1$ for which $C\,f_{k}(x)<|\err(\alpha,0;x)|$ at some $x\ge x_{0}$,
+for all $k$, $C$ and $x_{0}$.
+
+The key quantitative statement about the counterexample, from which everything is derived, is
+\begin{lstlisting}
+/-- **The error is large on every window.** -/
+theorem err_window_lower (X : ℕ → ℕ → ℝ) (k : ℕ) (x : ℝ) (hx0 : 0 ≤ x)
+    (hx2 : (2 : ℝ) ^ (72 * 2 ^ pos X k) ≤ x)
+    (hx3 : x ≤ (2 : ℝ) ^ (runOf (pos X k) (X (pos X k) k) - 1))
+    (hκ : ∀ a : ℕ, Odd a → a < 2 ^ pos X k →
+      (1 - (1 / 2 : ℝ) ^ (2 * pos X k + 4)) *
+          (x / (((2 ^ (pos X k - 1) : ℕ) : ℝ) * Real.log x)) ≤
+        ((piAP ⌊x⌋₊ (2 ^ pos X k) a : ℕ) : ℝ)) :
+    (1 / 4 : ℝ) * ((x / Real.log x) / (2 : ℝ) ^ pos X k) ≤ err (theta X)⁻¹ 0 x
+\end{lstlisting}
+(\Lean{pos X k} are the positions of the $1$'s in the binary expansion of \Lean{theta X},
+\Lean{runOf} the lengths of the zero runs, and \Lean{piAP N q a} the number of primes $p\le N$ with
+$p\equiv a\pmod q$; see Section~\ref{sec:parameter}).  Theorem~\ref{thm:window} of the next
+section is the abstract form of this statement, in which nothing about $\theta$ is used except
+$\theta\,2^{n}=B+\rho$:
+\begin{lstlisting}
+/-- **Abstract window estimate.** -/
+theorem err_lower_of_window {θ : ℝ} {n B : ℕ} {ρ x : ℝ}
+    (hn : 1 ≤ n) (hBodd : Odd B) (hB : B < 2 ^ n)
+    (hθ : θ * (2 : ℝ) ^ n = (B : ℝ) + ρ) (hρ : 0 < ρ) (hρ16 : ρ < 1 / 16)
+    (hρN : ((⌊x⌋₊ : ℕ) : ℝ) * ρ < 1)
+    (hx : (2 : ℝ) ^ (72 * 2 ^ n) ≤ x)
+    (hκ : ∀ a : ℕ, Odd a → a < 2 ^ n →
+      (1 - (1 / 2 : ℝ) ^ (2 * n + 4)) * (x / (((2 ^ (n - 1) : ℕ) : ℝ) * Real.log x)) ≤
+        ((piAP ⌊x⌋₊ (2 ^ n) a : ℕ) : ℝ)) :
+    (1 / 4 : ℝ) * ((x / Real.log x) / (2 : ℝ) ^ n) ≤ err θ⁻¹ 0 x
+\end{lstlisting}
+
+\subsection{Verification}\label{sec:verification}
+
+The project builds with
+\begin{verbatim}
+cd lean
+lake build
+\end{verbatim}
+(Mathlib is already present under \Lean{lean/.lake}; \Lean{lake update} is neither needed nor
+advised.)  The build completes successfully with no errors and no warnings other than Mathlib's
+standing remark about the module system.  The sources contain no \Lean{sorry}, no \Lean{admit}, no
+\Lean{native\_decide}, and no declaration of new axioms.  Inspecting the main theorems with
+\begin{verbatim}
+#print axioms TLMC.P00000000002.main
+\end{verbatim}
+gives
+\begin{verbatim}
+'TLMC.P00000000002.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+and identically for \Lean{TLMC.P00000000002.main\_X} and
+\Lean{TLMC.P00000000002.main\_general}.  The only external theorem used is the prime number theorem in arithmetic progressions, taken
+from Mathlib as
+\begin{center}\Lean{Nat.isEquivalent\_card\_prime\_modEq}\end{center}
+(\Lean{Mathlib/NumberTheory/LSeries/WeakPNT.lean}); it is unconditional and depends only on the
+same three axioms.
+
+The script \Lean{scripts/verify} (Python) is a numerical sanity check of the phenomenon on which the
+counterexample rests; see Section~\ref{sec:numerics}.
+
+\section{Proof}
+
+\subsection{Notation and the membership criterion}\label{sec:member}
+
+For $\theta\in(0,1)$ put $\Beatty(\theta^{-1},0)=(\floor{m/\theta})_{m\ge1}$ and, for $N\in\NN$,
+\begin{align*}
+  \pi_{B}(N)&=\#\{p\le N:\ p\ \text{prime},\ p\in\Beatty(\theta^{-1},0)\},\\
+  \pi(N;q,a)&=\#\{p\le N:\ p\ \text{prime},\ p\equiv a\ (\mathrm{mod}\ q)\}.
+\end{align*}
+For an integer $p\ge1$,
+\begin{equation}\label{eq:member}
+  p\in\Beatty(\theta^{-1},0)
+  \iff \exists m\in\ZZ:\ p\theta\le m<(p+1)\theta
+  \iff \{p\theta\}>1-\theta .
+\end{equation}
+Indeed $p=\floor{m/\theta}$ means $p\le m/\theta<p+1$, i.e.\ $p\theta\le m<(p+1)\theta$; the interval
+has length $\theta<1$, so it contains an integer if and only if $\ceil{p\theta}<(p+1)\theta$, i.e.\
+$\{p\theta\}>1-\theta$; and such an integer is $\ge1$ since $p\theta>0$.  If $\theta$ is irrational
+then $\theta^{-1}$ is irrational and $>1$.
+
+\subsection{Dyadic windows}
+
+\begin{lemma}[membership in a window]\label{lem:member}
+Let $n\ge1$, let $B<2^{n}$ be an odd integer, let $\rho>0$ and suppose $\theta\,2^{n}=B+\rho$.  If
+$p$ is an integer with $p\rho<1$ and
+\begin{equation}\label{eq:window}
+  2^{n}\le B+(pB)\bmod 2^{n},
+\end{equation}
+then $p\in\Beatty(\theta^{-1},0)$.
+\end{lemma}
+
+\begin{proof}
+Put $s=(pB)\bmod 2^{n}\in[0,2^{n})$ and $j=\floor{pB/2^{n}}$, so $pB=s+2^{n}j$.  Then
+\[
+  p\theta=\frac{pB+p\rho}{2^{n}}=j+\frac{s+p\rho}{2^{n}},\qquad
+  (p+1)\theta=\frac{pB+B+(p+1)\rho}{2^{n}}=j+\frac{s+B+(p+1)\rho}{2^{n}}.
+\]
+For $m=j+1$: $p\theta\le m$ because $s+p\rho<(2^{n}-1)+1=2^{n}$, and $m<(p+1)\theta$ because
+$2^{n}\le s+B<s+B+(p+1)\rho$.  Since $B\ge1$ (being odd), $j\ge0$ and $m\ge1$; by \eqref{eq:member},
+$p\in\Beatty(\theta^{-1},0)$.
+\end{proof}
+
+Hence in the window $\{p:\ p\rho<1\}$ membership depends only on $p\bmod 2^{n}$, and for odd $p$ the
+class $a=p\bmod 2^{n}$ is odd.
+
+\begin{lemma}[the admissible classes]\label{lem:classes}
+Let $n\ge1$ and let $B<2^{n}$ be odd.  Then
+\[
+  \#\bigl\{a\in[0,2^{n}):\ a\ \text{odd},\ 2^{n}\le B+(aB)\bmod 2^{n}\bigr\}=\frac{B+1}{2}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\gcd(B,2^{n})=1$, multiplication by $B$ is a bijection of $\ZZ/2^{n}\ZZ$, and it maps odd
+classes to odd classes since $B$ is odd.  So $a\mapsto s:=(aB)\bmod 2^{n}$ is a bijection of the odd
+classes onto the odd integers $s\in[0,2^{n})$.  The condition $2^{n}\le B+s$ reads
+$s\in[\,2^{n}-B,\ 2^{n})$.  Because $n\ge1$ and $B$ is odd, $2^{n}-B$ is odd, and the odd integers
+in $[\,2^{n}-B,2^{n})$ are $2^{n}-B,\,2^{n}-B+2,\,\dots,\,2^{n}-1$: exactly $(B+1)/2$ of them.
+\end{proof}
+
+This is the source of the error: a periodic set of density $B/2^{n}$ would contain the primes in
+$B/2$ of the $2^{n-1}$ odd classes, whereas the Beatty sequence contains, within the window, the
+primes in $(B+1)/2$ odd classes.  The relative excess is $2^{-n}$.
+
+\begin{lemma}[window lower bound]\label{lem:count}
+In the situation of Lemma~\ref{lem:member}, let $N\ge1$ satisfy $N\rho<1$, and let
+$\kappa\in\RR$ satisfy $\kappa\le\pi(N;2^{n},a)$ for every odd $a<2^{n}$ obeying \eqref{eq:window}.
+Then $\frac{B+1}{2}\,\kappa\le\pi_{B}(N)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:member} every odd prime $p\le N$ with \eqref{eq:window} lies in
+$\Beatty(\theta^{-1},0)$, since $p\rho\le N\rho<1$.  These primes split, according to the residue
+$a=p\bmod 2^{n}$, over the admissible classes counted in Lemma~\ref{lem:classes}; the primes in each
+class number at least $\kappa$.
+\end{proof}
+
+\subsection{The prime number theorem in arithmetic progressions}
+
+For fixed $q$ and $a$ with $\gcd(a,q)=1$, $\pi(x;q,a)\sim x/(\varphi(q)\log x)$; this is available
+in Mathlib as \Lean{Nat.isEquivalent\_card\_prime\_modEq}.  Since $\varphi(2^{n})=2^{n-1}$ and
+there are finitely many classes modulo $2^{n}$:
+
+\begin{lemma}[thresholds]\label{lem:pnt}
+There is a function $X_{0}:\NN\to[3,\infty)$ such that for all $n\ge1$, all real $x\ge X_{0}(n)$
+and all odd $a<2^{n}$,
+\[
+  \Bigl(1-2^{-(2n+4)}\Bigr)\frac{x}{2^{n-1}\log x}\;\le\;\pi(\floor{x};2^{n},a).
+\]
+\end{lemma}
+
+\begin{proof}
+For each $n\ge1$ and each odd $a<2^{n}$ the function $x\mapsto\pi(\floor{x};2^{n},a)$ is asymptotic
+to $x/(2^{n-1}\log x)$, so it is eventually at least $(1-2^{-(2n+4)})$ times that function.  Let
+$X_{0}(n)$ be the largest of the finitely many thresholds, and at least $3$.
+\end{proof}
+
+\subsection{Elementary estimates}
+
+\begin{lemma}[upper bound for $\li$]\label{lem:li}
+For $x\ge4$,
+$\displaystyle \li(x)\le\frac{x}{\log x}+\frac{4x}{(\log x)^{2}}+\frac{\sqrt{x}}{(\log2)^{2}}$.
+\end{lemma}
+
+\begin{proof}
+The fundamental theorem of calculus applied to $t/\log t$ on $[2,x]$ gives
+\[
+  \li(x)=\int_{2}^{x}\frac{dt}{\log t}
+  =\frac{x}{\log x}-\frac{2}{\log2}+\int_{2}^{x}\frac{dt}{(\log t)^{2}} .
+\]
+Split the last integral at $\sqrt{x}$.  For $2\le t\le\sqrt{x}$ we have
+$(\log t)^{2}\ge(\log2)^{2}$, so this part is at most $(\sqrt{x}-2)/(\log2)^{2}\le\sqrt{x}/(\log2)^{2}$.
+For $\sqrt{x}\le t\le x$ we have $\log t\ge\tfrac12\log x$, so this part is at most
+$(x-\sqrt{x})\,4/(\log x)^{2}\le4x/(\log x)^{2}$.  Finally $-2/\log2<0$.
+\end{proof}
+
+\begin{lemma}[lower bound for $\li$]\label{lem:li-lower}
+For $x\ge2^{13}$, $\;x/\log x\le\li(x)$.
+\end{lemma}
+
+\begin{proof}
+With the identity above, $\li(x)\ge x/\log x-2/\log2+(x-\sqrt{x})/(\log x)^{2}$.  For $x\ge2^{13}$
+we have $\sqrt{x}\ge90$, hence $x-\sqrt{x}=\sqrt{x}\,(\sqrt{x}-1)\ge64\sqrt{x}$.  By
+Lemma~\ref{lem:logpow} below (with $A=0$) $\log y\le2\sqrt{y}$ for $y\ge1$; applied to $y=\sqrt{x}$
+this gives $\log x\le4x^{1/4}$, hence $(\log x)^{2}\le16\sqrt{x}$.  Since $\log2\ge\tfrac12$
+(so $2/\log2\le4$), $(x-\sqrt{x})/(\log x)^{2}\ge64/16=4\ge2/\log2$.
+\end{proof}
+
+\begin{lemma}[powers of the logarithm]\label{lem:logpow}
+For $x\ge1$ and $A\in\NN$, $\;(\log x)^{A+1}\le(2A+2)^{A+1}\sqrt{x}$.  In particular
+$\log x\le2\sqrt{x}$.
+\end{lemma}
+
+\begin{proof}
+Let $y=x^{1/(2A+2)}\ge1$, so $\log x=(2A+2)\log y$.  As $\log y\le y-1\le y$, we get
+$\log x\le(2A+2)\,y$ and, raising to the $(A+1)$-th power,
+$(\log x)^{A+1}\le(2A+2)^{A+1}y^{A+1}=(2A+2)^{A+1}\sqrt{x}$.
+\end{proof}
+
+\subsection{The window estimate}
+
+Throughout, $\err(x)=\pi_{B}(\floor{x})-\li(x)\,\theta$ is the error for $\alpha=\theta^{-1}$ and
+$\beta=0$, since $\li(x)/\alpha=\li(x)\theta$.
+
+\begin{theorem}[window estimate]\label{thm:window}
+Let $n\ge1$, let $B<2^{n}$ be odd, let $0<\rho<1/16$ and suppose $\theta\,2^{n}=B+\rho$.  Let $x$ be
+a real number with
+\[
+  \floor{x}\,\rho<1,\qquad x\ge 2^{72\cdot2^{n}},
+\]
+for which
+$\bigl(1-2^{-(2n+4)}\bigr)\,x/\bigl(2^{n-1}\log x\bigr)\le\pi(\floor{x};2^{n},a)$ for every odd
+$a<2^{n}$.  Then $\displaystyle \frac14\cdot\frac{x}{2^{n}\log x}\le\err(x)$.
+\end{theorem}
+
+\begin{proof}
+Write $T=2^{n}\ge2$, $P=x/\log x$, $Q=x/(\log x)^{2}=P/\log x$, $S=\sqrt{x}/(\log2)^{2}$ and
+$\varepsilon=2^{-(2n+4)}=1/(16T^{2})$.  By Lemma~\ref{lem:count} with
+$\kappa=(1-\varepsilon)\,x/(2^{n-1}\log x)$,
+\begin{equation}\label{eq:piB}
+  \pi_{B}(\floor{x})\;\ge\;\frac{B+1}{2}\,(1-\varepsilon)\frac{x}{2^{n-1}\log x}
+  \;=\;\frac{(B+1)(1-\varepsilon)}{T}\,P .
+\end{equation}
+As $B+1\le T$,
+\begin{equation}\label{eq:eps}
+  (B+1)\varepsilon\;\le\;T\varepsilon=\frac{1}{16T}\;\le\;\frac1{32}.
+\end{equation}
+By Lemma~\ref{lem:li} (and $x\ge4$), $\li(x)\le P+4Q+S$; since $\theta=(B+\rho)/T$ this gives
+\begin{equation}\label{eq:li}
+  \li(x)\,\theta\;\le\;\frac{(B+\rho)\,(P+4Q+S)}{T}.
+\end{equation}
+Subtracting \eqref{eq:li} from \eqref{eq:piB} and using
+$(B+1)(1-\varepsilon)-(B+\rho)=1-(B+1)\varepsilon-\rho$, together with \eqref{eq:eps} and
+$\rho<1/16=2/32$, we obtain
+\begin{equation}\label{eq:step1}
+  \err(x)\;\ge\;\Bigl(1-(B+1)\varepsilon-\rho\Bigr)\frac{P}{T}\;-\;\frac{B+\rho}{T}\,(4Q+S)
+  \;\ge\;\frac{29}{32}\cdot\frac{P}{T}\;-\;(4Q+S),
+\end{equation}
+where $B+\rho=\theta T<T$ was used in the second step.
+
+It remains to bound $4Q+S$ by $P/(4T)$.  From $x\ge2^{72\cdot2^{n}}$ and $\log2\ge\tfrac12$,
+\[
+  \log x\;\ge\;72\cdot2^{n}\log2\;\ge\;36\cdot2^{n}\;\ge\;32\,T,
+\]
+hence
+\begin{equation}\label{eq:Q}
+  4Q=\frac{4P}{\log x}\;\le\;\frac{P}{8T}.
+\end{equation}
+Next $(\log2)^{2}\ge\tfrac14$, so $S\le4\sqrt{x}$, and $4\sqrt{x}\le P/(8T)$ is equivalent to
+$32\,T\log x\le\sqrt{x}$.  By Lemma~\ref{lem:logpow} applied to $\sqrt{x}$, $\log x\le4x^{1/4}$;
+and since $18\cdot2^{n}\ge n+7$ for $n\ge1$,
+\[
+  x^{1/4}\;\ge\;2^{18\cdot2^{n}}\;\ge\;2^{n+7}=128\,T ,
+\]
+so $32\,T\log x\le128\,T\,x^{1/4}\le x^{1/4}\cdot x^{1/4}=\sqrt{x}$.  Therefore
+\begin{equation}\label{eq:S}
+  S\;\le\;4\sqrt{x}\;\le\;\frac{P}{8T}.
+\end{equation}
+By \eqref{eq:Q}--\eqref{eq:S}, $4Q+S\le P/(4T)$, and \eqref{eq:step1} gives
+$\err(x)\ge\bigl(\tfrac{29}{32}-\tfrac{8}{32}\bigr)P/T=\tfrac{21}{32}\,P/T\ge\tfrac14\,P/T$.
+\end{proof}
+
+\begin{lemma}[small $x$'s are irrelevant]\label{lem:xpos}
+In Theorem~\ref{thm:window}, $x\ge2^{144}$; in particular $x>1$ and $\log x>0$.
+\end{lemma}
+
+\begin{proof}
+$n\ge1$ gives $72\cdot2^{n}\ge144$.
+\end{proof}
+
+\subsection{The parameter}\label{sec:parameter}
+
+Let $X:\NN\times\NN\to[1,\infty)$ be any function (in the proof of Theorem~\ref{thm:main} it is the
+function $X_{0}$ of Lemma~\ref{lem:pnt}; in Theorem~\ref{thm:general} it also carries information about
+the error bounds).  Define, for $m\in\NN$ and $t\in\RR$,
+\[
+  \operatorname{run}(m,t)\;:=\;80\cdot2^{m}+4+\floor{\log_{2}\ceil{t}}\;\ge\;4 ,
+\]
+and the increasing sequence of positions
+\[
+  n_{0}:=1,\qquad n_{k+1}:=n_{k}+\operatorname{run}\bigl(n_{k},\,X(n_{k},k)\bigr)+1 ,
+\]
+and put
+\[
+  \theta:=\sum_{k\ge0}2^{-n_{k}},\qquad
+  B_{k}:=\sum_{j\le k}2^{\,n_{k}-n_{j}},\qquad
+  \rho_{k}:=\sum_{j>k}2^{\,n_{k}-n_{j}} .
+\]
+In Lean these are \Lean{runOf}, \Lean{pos}, \Lean{theta}, \Lean{trunc} and \Lean{rho}.  Write
+$R_{k}:=\operatorname{run}(n_{k},X(n_{k},k))$, so that $n_{k+1}=n_{k}+R_{k}+1$.
+
+\begin{proposition}\label{prop:theta}
+Let $X:\NN\times\NN\to[1,\infty)$ and keep the notation above.  Then:
+\begin{enumerate}
+\item[(i)] $n_{k}\ge2k+1$ and $n_{k+1}\ge n_{k}+5$ for all $k$.
+\item[(ii)] The series defining $\theta$ converges, $0<\theta<1$, and $\theta$ is irrational.
+\item[(iii)] For every $k$: $B_{k}$ is odd, $B_{k}<2^{n_{k}}$, $\theta\,2^{n_{k}}=B_{k}+\rho_{k}$ and
+$0<\rho_{k}<2^{-R_{k}}<\tfrac1{16}$.
+\item[(iv)] For every $k$ and every real $x$ with $0\le x\le2^{R_{k}-1}+1$ one has
+$\floor{x}\,\rho_{k}<1$.
+\item[(v)] For all $m$ and all $t$: $t<2^{\operatorname{run}(m,t)-1}$.
+\item[(vi)] $2^{72\cdot2^{n}}\le2^{\operatorname{run}(n,t)-1}$ for all $n\ge1$ and all $t$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) $n_{k+1}\ge n_{k}+5$ because $\operatorname{run}\ge4$; induction gives $n_{k}\ge1+5k\ge2k+1$.
+
+(ii) Since $n_{k}\ge2k+1$, $2^{-n_{k}}\le\tfrac12\,4^{-k}$; the series converges and
+$\theta\le\sum_{k}\tfrac12\,4^{-k}=\tfrac23<1$; clearly $\theta>0$.  Suppose $\theta=a/b$ with
+$a\in\ZZ$ and $b\in\NN\setminus\{0\}$.  By (iii) below, $b\,2^{n_{k}}\theta=a\,2^{n_{k}}$ and $b\,B_{k}$
+are integers, hence $b\,\rho_{k}$ is an integer for every $k$.  But $R_{k}\ge80\cdot2^{n_{k}}+4\to\infty$,
+so for all large $k$ we have $2^{R_{k}}>b$ and therefore
+$0<b\,\rho_{k}<b\,2^{-R_{k}}<1$ --- an integer strictly between $0$ and $1$, a contradiction.
+Hence $\theta\notin\QQ$.
+
+(iii) In $B_{k}$ the term $j=k$ equals $2^{0}=1$ and the terms $j<k$ are even (as $n_{j}<n_{k}$),
+so $B_{k}$ is odd.  Multiplying the convergent series by $2^{n_{k}}$ gives
+$\theta\,2^{n_{k}}=B_{k}+\rho_{k}$, and $\rho_{k}>0$.  Then $B_{k}<B_{k}+\rho_{k}=\theta\,2^{n_{k}}<2^{n_{k}}$.
+For the bound on $\rho_{k}$: its first term is $2^{n_{k}-n_{k+1}}=2^{-(R_{k}+1)}$ and, since
+$n_{j+2}-n_{j}\ge10$ by (i), the terms decrease by a factor at most $2^{-10}$, so
+$\rho_{k}\le2^{-(R_{k}+1)}\,(1-2^{-10})^{-1}<2^{-R_{k}}$.  Finally $R_{k}\ge4$, so
+$\rho_{k}<2^{-R_{k}}\le\tfrac1{16}$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:theta}, continued]
+(iv) Put $u:=2^{R_{k}-1}\ge2^{3}=8$.  For $0\le x\le u+1$ we have $\floor{x}\le x\le u+1$ and
+$\rho_{k}<2^{-R_{k}}=\tfrac12\,u^{-1}$, so
+$\floor{x}\,\rho_{k}<(u+1)\tfrac12u^{-1}=\tfrac12+\tfrac1{2u}\le\tfrac12+\tfrac1{16}<1$.
+
+(v) Let $L:=\floor{\log_{2}\ceil{t}}$.  If $\ceil{t}\ge1$ then $2^{L}\le\ceil{t}<2^{L+1}$, and if
+$\ceil{t}=0$ then $\ceil{t}<2^{L+1}$ as well; in both cases $t\le\ceil{t}<2^{L+1}$, whereas
+$2^{\operatorname{run}(m,t)-1}=2^{80\cdot2^{m}+3}\,2^{L}\ge2^{3}2^{L}=8\cdot2^{L}>2^{L+1}$.
+
+(vi) $72\cdot2^{n}\le80\cdot2^{n}+3\le\operatorname{run}(n,t)-1$ for $n\ge1$.
+\end{proof}
+
+\begin{corollary}[the error is large in every window]\label{cor:window}
+Let $X:\NN\times\NN\to[1,\infty)$ be such that for all $n\ge1$, all $x\ge X(n,k)$ and all odd
+$a<2^{n}$,
+$\bigl(1-2^{-(2n+4)}\bigr)\,x/\bigl(2^{n-1}\log x\bigr)\le\pi(\floor{x};2^{n},a)$ for every $k$
+(that is, the bound of Lemma~\ref{lem:pnt} holds from the threshold $X(n,k)$ on).  Then for every
+$k$ and every real $x_{0}\le k$ there is a real $x$ with
+\[
+  x_{0}\le x,\qquad 2^{72\cdot2^{n_{k}}}\le x\le2^{R_{k}-1},\qquad
+  \frac14\cdot\frac{x}{2^{n_{k}}\log x}\le\err(x).
+\]
+\end{corollary}
+
+\begin{proof}
+Let $n:=n_{k}$ and take $x:=\max\bigl(x_{0},\,X(n,k),\,2^{72\cdot2^{n}}\bigr)$.  We have
+$X(n,k)<2^{R_{k}-1}$ by Proposition~\ref{prop:theta}(v) with $t=X(n,k)$, and
+$2^{72\cdot2^{n}}\le2^{R_{k}-1}$ by (vi).  Since $x_{0}\le k\le n$ and $n<2^{n}$, and since
+$R_{k}-1=80\cdot2^{n}+3+\floor{\log_{2}\ceil{X(n,k)}}\ge80\cdot2^{n}+3\ge n+1$, we get
+$x_{0}\le k\le n<2^{n}\le2^{n+1}\le2^{R_{k}-1}$.  Hence $x\le2^{R_{k}-1}$.  By Proposition~\ref{prop:theta}(iv), $\floor{x}\,\rho_{k}<1$.  All hypotheses of
+Theorem~\ref{thm:window} are satisfied with $n$, $B=B_{k}$, $\rho=\rho_{k}$: the prime number
+theorem bound holds because $x\ge X(n,k)$.  So $\err(x)\ge x/(4\cdot2^{n}\log x)$.
+\end{proof}
+
+\begin{corollary}\label{cor:pos}
+At the points $x$ furnished by Corollary~\ref{cor:window}, $\err(x)>0$ and $x\ge2^{144}$.
+\end{corollary}
+
+\begin{proof}
+$x\ge2^{72\cdot2^{n_{k}}}\ge2^{144}$ by Lemma~\ref{lem:xpos} (applied with $n=n_{k}\ge1$), and
+$x/(4\cdot2^{n_{k}}\log x)>0$.
+\end{proof}
+
+\section{Completion of the proofs}
+
+\subsection{Proof of Theorem~\ref{thm:main}}
+
+\begin{proof}
+Let $X(n,k):=X_{0}(n)$ be as in Lemma~\ref{lem:pnt}, let $\theta$ be the number of
+Proposition~\ref{prop:theta} and $\alpha:=\theta^{-1}$; then $\alpha>1$ is irrational.  Fix
+$A,C\in\NN$ and $x_{0}$.  Choose an integer $m\ge\max(x_{0},0)$ and put
+$j:=\max\bigl(m,\,C+(2A+2)(A+1)+2\bigr)$, so that $n:=n_{j}$ satisfies, by
+Proposition~\ref{prop:theta}(i),
+\begin{equation}\label{eq:nbig}
+  C+(2A+2)(A+1)+2\;\le\;j\;\le\;2j+1\;\le\;n .
+\end{equation}
+Let $x$ be the point furnished by Corollary~\ref{cor:window} for the index $j$ and $x_{0}$ (note
+$x_{0}\le m\le j$); then $x_{0}\le x$, $\err(x)\ge x/(4\cdot2^{n}\log x)>0$ and
+$x\ge2^{72\cdot2^{n}}$.  We claim $C(\log x)^{A}<\err(x)$.
+
+By Lemma~\ref{lem:logpow}, $C(\log x)^{A+1}\le C\,(2A+2)^{A+1}\sqrt{x}$.  Since $C\le2^{C}$ and
+$2A+2\le2^{2A+2}$,
+\[
+  4C\,(2A+2)^{A+1}\;\le\;2^{2}\cdot2^{C}\cdot\bigl(2^{2A+2}\bigr)^{A+1}
+  \;=\;2^{\,2+C+(2A+2)(A+1)} .
+\]
+By \eqref{eq:nbig} the exponent is at most $n$, and $n\le36\cdot2^{n}-n-1$ because
+$2^{n}\ge n+1$ (so $36\cdot2^{n}-n-1\ge35n+35\ge n$).  Hence
+\[
+  4C\,(2A+2)^{A+1}\;\le\;2^{\,36\cdot2^{n}-n-1}.
+\]
+Multiplying by $2^{n}$,
+\[
+  4C\cdot2^{n}(2A+2)^{A+1}\;\le\;2^{\,36\cdot2^{n}-1}\;<\;2^{\,36\cdot2^{n}}\;\le\;\sqrt{x},
+\]
+where the last step uses $x\ge2^{72\cdot2^{n}}=\bigl(2^{36\cdot2^{n}}\bigr)^{2}$.  Therefore
+\[
+  4C\cdot2^{n}(\log x)^{A+1}\;\le\;4C\cdot2^{n}(2A+2)^{A+1}\sqrt{x}\;<\;\sqrt{x}\cdot\sqrt{x}\;=\;x,
+\]
+that is, $C(\log x)^{A}<x/(4\cdot2^{n}\log x)\le\err(x)=|\err(x)|$.  As $A$, $C$ and $x_{0}$ were
+arbitrary, there are no $A,C,x_{0}$ as in $(\ast)$, which is the assertion.  In Lean this argument
+is \Lean{polylog\_violated} (which uses \Lean{err\_gt\_of\_sqrt} and \Lean{four\_mul\_lt\_sqrt}),
+and \Lean{main} draws the conclusion.
+\end{proof}
+
+\subsection{Proof of the second assertion of Theorem~\ref{thm:main}}
+
+\begin{proof}
+With $\errX(x)=\pi_{B}(\floor{x})-x/(\alpha\log x)$ we have $\err(x)\le\errX(x)$ as soon as
+$x\ge2^{13}$, by Lemma~\ref{lem:li-lower}.  The points furnished by Corollary~\ref{cor:window}
+satisfy $x\ge2^{144}$, so $\errX(x)\ge\err(x)$ there and the proof of Theorem~\ref{thm:main} carries
+over verbatim with $\errX$ in place of $\err$.  In Lean: \Lean{err\_le\_errX} and \Lean{main\_X}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:general}}
+
+\begin{proof}
+Let $f_{k}$ be given with $f_{k}(x)\log x/x\to0$ for each $k$.  For $n,K\in\NN$ choose
+$\Phi(n,K)\in\RR$ such that
+\begin{equation}\label{eq:Phi}
+  \frac{f_{j}(x)}{x/\log x}\;<\;\frac{2^{-(n+2)}}{K+1}
+  \qquad\text{for all }x\ge\Phi(n,K)\text{ and all }j\le K,
+\end{equation}
+which exists because finitely many functions $f_{j}$, $j\le K$, each satisfy the hypothesis.
+Let $X(n,k):=\max\bigl(X_{0}(n),\Phi(n,k)\bigr)$ with $X_{0}$ from Lemma~\ref{lem:pnt}, and let
+$\theta$ and $\alpha=\theta^{-1}$ be as in Proposition~\ref{prop:theta}.  The hypothesis of
+Corollary~\ref{cor:window} holds for this $X$, since $X(n,k)\ge X_{0}(n)$.  Fix $k$, $C$ and $x_{0}$,
+choose an integer $m\ge\max(x_{0},0)$, and put $j:=\max(m,k,C)$.  Let $x$ be the point furnished by
+Corollary~\ref{cor:window} for the index $j$ and $x_{0}$, and put $n:=n_{j}\ (\ge j)$.  Then
+$X(n,j)\le x$ by the choice of $x$, hence $x\ge\Phi(n,j)$; as $k\le j$, \eqref{eq:Phi} gives
+\[
+  \frac{f_{k}(x)}{x/\log x}\;<\;\frac{2^{-(n+2)}}{j+1}\;=\;\frac{1}{(j+1)\cdot4\cdot2^{n}} .
+\]
+If $C=0$ then $C\,f_{k}(x)=0<|\err(x)|$ by Corollary~\ref{cor:pos}.  If $C>0$ then, using
+$C\le j<j+1$ and $x/\log x>0$ (Corollary~\ref{cor:pos}),
+\[
+  C\,f_{k}(x)\;<\;\frac{C}{j+1}\cdot\frac{x}{4\cdot2^{n}\log x}\;<\;\frac{x}{4\cdot2^{n}\log x}
+  \;\le\;\err(x)\;=\;|\err(x)| .
+\]
+This is the assertion.  In Lean: \Lean{main\_general}.
+\end{proof}
+
+\begin{remark}[the constants]\label{rem:constants}
+The constants $72$, $80$, $\tfrac14$, $\tfrac1{32}$, \dots\ are chosen for convenience and are far
+from optimal.  The mechanism needs only: a window $[\,2^{c\,T},\,2^{R}\,]$ with $T=2^{n}$ on which the
+Beatty sequence is periodic modulo $T$ with $(B+1)/2$ admissible odd classes; $c$ large enough that
+$x/T$ dominates $(\log x)^{A+1}$ for the exponents $A$ under consideration; and $R$ large enough for
+the window to reach the threshold of the prime number theorem in progressions modulo $T$.
+\end{remark}
+
+\begin{remark}[what the counterexample does \emph{not} show]\label{rem:not}
+The lower bound $\err(x)\ge x/(4\cdot2^{n}\log x)$ holds at one point of each window, and the window
+positions $n=n_{k}$ tend to infinity; the ratio $\err(x)\log x/x$ is only known to be at least
+$2^{-n_{k}}/4$ there.  The argument therefore does \emph{not} show that $\err(x)$ fails to be
+$o(x/\log x)$ --- nor could it, since $\pi_{B}(x)\sim\li(x)/\alpha$ holds for every irrational $\alpha$
+by Vinogradov's theorem.  What it refutes are error bounds that are \emph{specific} and negligible
+compared with $x/\log x$, and Theorem~\ref{thm:general} does so for any countable family of them.
+\end{remark}
+
+\begin{remark}[why the error is large: intuition]\label{rem:intuition}
+For ``generic'' $\alpha$ the fractional parts $\{p\theta\}$ for primes $p$ are equidistributed and
+$\pi_{B}(x)-\li(x)/\alpha$ should behave like a random walk of $x/\log x$ steps, i.e. fluctuate on a
+scale of about $\sqrt{x/\log x}$, which is far larger than any power of $\log x$ but far smaller
+than $x/2^{n}$.  The counterexample
+exploits the opposite extreme: $\theta$ is so close to $B/2^{n}$ that for \emph{all} primes up to
+$2^{R_{k}-1}$ the membership rule is a fixed periodic one, with one residue class too many.
+\end{remark}
+
+\section{Numerical illustration}\label{sec:numerics}
+
+The constants of the formal proof put the first window at $x\ge2^{144}$, outside numerical range.
+The script \Lean{scripts/verify} (Python~3, standard library only) checks the underlying
+phenomenon with small parameters: $\theta$ with binary $1$'s at positions
+$1,4,9,38,113,338,\dots$ (so $\theta\approx0.5645$, $\alpha\approx1.7716$) and the window at
+$n=9$, where $B=289$ and $\rho=\theta\,2^{9}-B<2^{-28}$.  It verifies, using exact integer arithmetic,
+\begin{enumerate}
+\item that the number of odd classes modulo $2^{n}$ satisfying \eqref{eq:window} is $(B+1)/2$ for
+$2511$ pairs $(n,B)$ with $n\le14$ (all odd $B<2^{n}$ for $n\le9$; evenly spaced samples of $400$
+for $10\le n\le14$);
+\item that for \emph{all} $5\,761\,455$ primes $p\le10^{8}$ (so $p\rho<1$) the criterion
+\eqref{eq:window} agrees with membership in $\Beatty(\theta^{-1},0)$ computed directly from the
+definition;
+\item that this exact membership test agrees, for the first $20\,000$ primes, with a literal
+evaluation of the definition (the least integer $m\ge p\theta$ compared with $(p+1)\theta$) using
+$\theta$ to $300$ digits;
+\item that $\pi_{B}(10^{8})$ is close to $\tfrac{290}{512}\,\pi(10^{8})$ (deviation $-387$, to be
+compared with a random fluctuation of about $\pm1190$), and that the excess
+$\pi_{B}(10^{8})-\theta\,\pi(10^{8})=+10\,866$ is a highly significant multiple of
+$\pi(10^{8})/2^{9}=11\,253$ (about $9$ standard deviations).
+\end{enumerate}
+It then prints, for illustration, at $x=10^{5},10^{6},10^{7},10^{8}$: the error
+$\pi_{B}(x)-\li(x)/\alpha$, with $\li(x)=\int_{2}^{x}dt/\log t$ computed to $40$ significant digits
+($16$, $99$, $1498$, $10\,440$); the excess $\pi_{B}(x)-\theta\,\pi(x)$ ($37$, $172$, $1689$,
+$10\,866$) next to its predicted size $\pi(x)/2^{9}$ ($19$, $153$, $1298$, $11\,253$); and the
+bounds $10(\log x)^{2}$ ($1326$, $1909$, $2598$, $3393$) and $(\log x)^{3}$ ($1526$, $2637$, $4187$,
+$6251$), which the error overtakes between $10^{7}$ and $10^{8}$.  The script exits with status $0$
+when all checks pass (it takes about ten seconds).
+
+\section{Map of the formal proof}
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}@{}}
+\hline
+mathematical statement & Lean name (namespace \Lean{TLMC.P00000000002})\\
+\hline
+Beatty sequence, prime count, $\li$, $\err$ (Section~\ref{sec:member}) & \Lean{BeattyMem},
+\Lean{primeCountBeatty}, \Lean{piAP}, \Lean{li}, \Lean{err}\\
+membership in a window, Lemma~\ref{lem:member} & \Lean{beattyMem\_of\_dyadic}\\
+admissible classes, Lemma~\ref{lem:classes} & \Lean{card\_odd\_window}, \Lean{card\_residues}\\
+window lower bound, Lemma~\ref{lem:count} & \Lean{window\_decompose}, \Lean{primeCountBeatty\_window\_lower}\\
+thresholds, Lemma~\ref{lem:pnt} & \Lean{exists\_ap\_threshold}\\
+window lower bound (Lean form) & \Lean{primeCountBeatty\_ge\_of\_dyadic}\\
+upper bound for $\li$, Lemma~\ref{lem:li} & \Lean{li\_eq}, \Lean{li\_le}\\
+lower bound for $\li$, Lemma~\ref{lem:li-lower} & \Lean{li\_ge}\\
+logarithm vs.\ square root, Lemma~\ref{lem:logpow} & \Lean{log\_le\_fourth\_root}, \Lean{log\_pow\_le\_sqrt}\\
+window estimate, Theorem~\ref{thm:window} & \Lean{err\_lower\_of\_window}\\
+the parameter, Proposition~\ref{prop:theta} & \Lean{runOf}, \Lean{pos}, \Lean{theta}, \Lean{trunc},
+\Lean{rho}, \Lean{theta\_mul\_two\_pow}, \Lean{rho\_pos}, \Lean{rho\_lt}, \Lean{trunc\_odd},
+\Lean{trunc\_lt}, \Lean{theta\_pos}, \Lean{theta\_lt\_one}, \Lean{theta\_irrational},
+\Lean{two\_pow\_runOf\_gt}, \Lean{two\_pow\_le\_runOf}, \Lean{rho\_mul\_floor\_lt\_one}\\
+the error in every window, Corollaries~\ref{cor:window}, \ref{cor:pos} & \Lean{err\_window\_lower}, \Lean{window\_error}\\
+finishing estimate, Section~4.1 & \Lean{err\_gt\_of\_sqrt}, \Lean{four\_mul\_lt\_sqrt}, \Lean{polylog\_violated}\\
+main term $x/(\alpha\log x)$, Section~4.2 & \Lean{errX}, \Lean{err\_le\_errX}, \Lean{main\_X}\\
+general bounds, Theorem~\ref{thm:general} & \Lean{main\_general}\\
+helper lemmas (powers of two, logarithm) & \Lean{two\_pow\_le\_two\_pow\_of\_le}, \Lean{cast\_two\_pow},
+\Lean{nat\_le\_two\_pow}, \Lean{le\_sqrt\_sqrt\_of\_pow\_four\_le}, \Lean{two\_pow\_13\_lt\_two\_pow\_144}\\
+counterexample parameter & \Lean{counterexample}, \Lean{main}\\
+\hline
+\end{tabular}
+\end{center}
+
+\end{document}
