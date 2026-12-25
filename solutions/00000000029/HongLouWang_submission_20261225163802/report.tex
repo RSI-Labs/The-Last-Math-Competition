@@ -1,0 +1,522 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\capf}{\operatorname{cap}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Lean}[1]{\texttt{#1}}
+\newcommand{\T}{T}
+\newcommand{\M}{M^{\varphi}}
+
+\title{Conjecture 00000000029: proof. The limit $\lim_n \capf(\F_3^n)^{1/n}$ exists and is strictly smaller than $3$}
+\author{HongLouWang}
+\date{\today}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+We prove conjecture 00000000029.  Writing $\capf(\F_3^n)$ for the largest size of a subset of
+$\F_3^n$ without a three-term arithmetic progression, the sequence $\capf(\F_3^n)$ is
+supermultiplicative, so $\lim_n \capf(\F_3^n)^{1/n}$ exists (Fekete's lemma), and the
+Ellenberg--Gijswijt polynomial (slice rank) bound shows that this limit is at most
+$3^{1/15}\,\frac{49}{25}\,\left(\frac53\right)^{2/3}\approx 2.9646<3$.
+The whole argument is formalized in Lean~4 with Mathlib; the main theorem
+\Lean{TLMC.P00000000029.main} depends only on \Lean{propext}, \Lean{Classical.choice} and
+\Lean{Quot.sound}.
+\end{abstract}
+
+\tableofcontents
+
+\section{Statement}\label{sec:statement}
+
+The conjecture, quoted from \Lean{problem/ORIGINAL.md}:
+
+\begin{quote}\small
+\textbf{English.} Definition: The capacity cap of F$_3^n$ denotes the asymptotic exponent of
+the maximal size of a subset with no three-term arithmetic progression. Conjecture: The limit
+$\lim (\capf(\F_3^n))^{1/n}$ exists and is strictly smaller than three; the current bounds lie
+between $2.22$ and $2.76$, and the true value remains to be determined.
+\end{quote}
+
+In precise terms, with $\F_3=\mathbb{Z}/3\mathbb{Z}$:
+
+\begin{definition}[three-term progression, cap set, $\capf$]\label{def:cap}
+Let $n\ge 1$.  A \emph{three-term arithmetic progression} in $\F_3^n$ is a triple
+$(a,\,a+d,\,a+2d)$ with $a,d\in\F_3^n$ and $d\neq 0$; its three terms are pairwise distinct.
+A subset $A\subseteq\F_3^n$ is a \emph{cap set} if it contains no three-term arithmetic
+progression, i.e.\ there are no $a\in\F_3^n$ and $d\neq 0$ with
+$a,\,a+d,\,a+2d\in A$.  We write
+\[
+  \capf(\F_3^n) \;=\; \max\{\,|A| : A\subseteq\F_3^n \text{ cap set}\,\}.
+\]
+(The ``asymptotic exponent'' of the sequence $\capf(\F_3^n)$ is the number
+$\lim_n \capf(\F_3^n)^{1/n}$ whose existence is part of the conjecture.)
+\end{definition}
+
+\begin{theorem}[Conjecture 00000000029 is true]\label{thm:main}
+The limit $\displaystyle\lim_{n\to\infty}\capf(\F_3^n)^{1/n}$ exists and is strictly smaller
+than $3$.  More precisely,
+\[
+  \lim_{n\to\infty}\capf(\F_3^n)^{1/n} \;\le\; 3^{1/15}\cdot\frac{49}{25}\cdot\Bigl(\frac53\Bigr)^{2/3}
+  \;=\; 2.96458\ldots \;<\; 3 .
+\]
+\end{theorem}
+
+\paragraph{Verdict.} \textbf{Proved.}  The two halves of the statement are classical: the
+existence of the limit goes back to an observation of Fekete type (the cap set numbers are
+supermultiplicative), and the upper bound $\capf(\F_3^n)\le m_{\lfloor 2n/3\rfloor}(n)\cdot 3$ is
+the theorem of Ellenberg--Gijswijt (2016), whose polynomial method proof we formalize.
+
+\section{Formalization}\label{sec:formalization}
+
+\subsection{The Lean statement}
+
+The vector space $\F_3^n$ is the type \Lean{G n = Fin n -> ZMod 3}; \Lean{ZMod 3} is Mathlib's
+field $\mathbb{Z}/3\mathbb{Z}$.  Subsets are finite sets (\Lean{Finset}).  The definitions
+(module \Lean{TLMC.P00000000029.Cap}) are, in mathematical dress,
+
+\begin{itemize}\small
+\item \Lean{IsCapSet (A : Finset (G n))} is the proposition
+  \[ \forall a\,d\in\F_3^n,\ d\neq 0 \to \neg\,(a\in A \wedge a+d\in A \wedge (a+d)+d\in A); \]
+\item \Lean{capSets n} is the finite set $\{\,A\subseteq\F_3^n : \Lean{IsCapSet}\,A\,\}$,
+  the powerset of $\F_3^n$ filtered by \Lean{IsCapSet};
+\item \Lean{cap (n : Nat) : Nat} is
+  $\max\{\,|A| : A\in\Lean{capSets}\,n\,\}$, realized as the finite supremum
+  \Lean{(capSets n).sup Finset.card}.
+\end{itemize}
+Thus $\Lean{cap}\,n$ is literally the number $\capf(\F_3^n)$ of Definition~\ref{def:cap}.
+The main theorem (module \Lean{TLMC.P00000000029.Main}) is
+
+\begin{center}\small
+\Lean{theorem TLMC.P00000000029.main :}\\[1mm]
+$\exists\, L : \R,\;\; L<3 \;\wedge$\\[1mm]
+$\Lean{Tendsto}\ \bigl(n\mapsto ((\Lean{cap}\ n : \R))^{((n:\R)^{-1})}\bigr)\ \Lean{atTop}\ (\mathcal{N}\ L)$.
+\end{center}
+
+\noindent in which \Lean{Tendsto f atTop (nhds L)} is Mathlib's notion of
+``$f(n)\to L$ as $n\to\infty$'', $(\,\cdot\,)^{y}$ denotes \Lean{Real.rpow}, and
+$(\,\cdot\,)^{-1}$ is the inverse in $\R$.  Since $\capf(\F_3^n)\ge 1$ for all $n$
+(\Lean{one\_le\_cap}), the expression $(\Lean{cap}\,n:\R)^{1/n}$ is exactly the positive
+$n$-th root of $\capf(\F_3^n)$.  The statement ``the limit exists and is $<3$'' is expressed in
+the only way a limit can be stated in Lean: there is a real number $L$ to which the sequence
+converges, and $L<3$.  For the reader who prefers source text, the (Unicode-free) ASCII spelling of the statement is
+\begin{quote}\small
+\begin{verbatim}
+theorem main : Exists (fun L : Real => And (LT.lt L 3)
+  (Tendsto (fun n : Nat => HPow.hPow (Nat.cast (cap n)) (Inv.inv (Nat.cast n)))
+     atTop (nhds L)))
+\end{verbatim}
+\end{quote}
+which is the term that the source notation \Lean{exists L, L < 3 /\ Tendsto ...} elaborates to.
+
+\subsection{Faithfulness}
+
+\begin{itemize}
+\item \emph{``Subset with no three-term arithmetic progression.''}  In $\F_3^n$ the progression
+$(a,a+d,a+2d)$ with $d\neq0$ is the generic three-term arithmetic progression; its terms are
+pairwise distinct because $d\neq0$ and $2d\neq0$.  This is exactly \Lean{IsCapSet}.
+Lemma~\ref{lem:equiv} (\Lean{isCapSet\_iff\_sum}) shows that it is equivalent to the form
+usually used in the literature on cap sets: the only $x,y,z\in A$ with $x+y+z=0$ are the
+trivial ones $x=y=z$.
+\item \emph{``Maximal size.''}  \Lean{cap} is defined as a maximum over all subsets, not as an
+asymptotic quantity; the supremum is over a \Lean{Finset}, so it is a genuine finite maximum
+and there is a cap set attaining it (\Lean{exists\_capSet}).
+\item \emph{``The limit exists.''}  Expressed through Mathlib's \Lean{Filter.Tendsto} at
+\Lean{Filter.atTop}, i.e.\ convergence of the sequence indexed by $n\in\N$.
+\item \emph{``Strictly smaller than three.''}  The literal inequality \Lean{L < 3} in $\R$.
+\item \emph{Sanity checks in Lean.}  \Lean{cap\_one : cap 1 = 2} and \Lean{four\_le\_cap\_two :
+  4 <= cap 2} are proved by \Lean{decide} on the definitions themselves (so the definitions are
+  not vacuous and give the right values on $\F_3$ and $\F_3^2$); \Lean{cap\_le\_pow : cap n <= $3^n$} and \Lean{one\_le\_cap} are proved as well.
+\end{itemize}
+
+\subsection{Foundations}\label{sec:foundations}
+
+The command \Lean{\#print axioms TLMC.P00000000029.main} (the last line of
+\Lean{lean/Main.lean}) reports that \Lean{TLMC.P00000000029.main} depends on exactly
+\Lean{[propext, Classical.choice, Quot.sound]} --- the three logical constants of Lean~4 with
+Mathlib that the task permits --- and on nothing else.  Every goal of the proof is closed, and
+no assumption beyond these three is used.  (The numerical inequality on which the final constant
+relies, $7^{30}<3^{24}5^{20}$, is proved by \Lean{decide}, i.e.\ by the kernel's own
+computation.)
+
+\subsection{The modules}
+
+\begin{itemize}\small
+\item \Lean{TLMC.P00000000029.Cap} --- cap sets and cap numbers:
+  \Lean{isCapSet\_iff\_sum} (Lemma~\ref{lem:equiv}), \Lean{cap\_mul\_le} and
+  \Lean{cap\_pow\_le} (Lemma~\ref{lem:super}), \Lean{cap\_le\_pow}, \Lean{one\_le\_cap}, and the
+  sanity checks \Lean{cap\_one}, \Lean{four\_le\_cap\_two}.
+\item \Lean{TLMC.P00000000029.EG} --- the Ellenberg--Gijswijt bound:
+  \Lean{tensor\_expand} (Lemma~\ref{lem:expansion}), \Lean{exists\_large\_support}
+  (Lemma~\ref{lem:maxsupport}), \Lean{card\_le\_three\_mul\_mons} (Theorem~\ref{thm:eg}),
+  \Lean{mons\_card\_mul\_pow\_le} (Lemma~\ref{lem:count}), \Lean{cap\_le\_exp}
+  (Theorem~\ref{thm:exp}), \Lean{cap\_15} and \Lean{rho\_lt}
+  (Propositions~\ref{prop:final} and~\ref{prop:numeric}).
+\item \Lean{TLMC.P00000000029.Main} --- Fekete's lemma and the conclusion:
+  \Lean{main} (Theorem~\ref{thm:main}).
+\end{itemize}
+\Lean{lean/Main.lean} imports all three modules and prints the statement of
+\Lean{TLMC.P00000000029.main} together with the list of the constants it depends on
+(Section~\ref{sec:foundations}).
+
+\section{Proof}\label{sec:proof}
+
+Throughout, $\F_3=\mathbb{Z}/3\mathbb{Z}$; note $-1=2$ and $3x=0$ in $\F_3$.
+For $\alpha=(\alpha_1,\dots,\alpha_n)\in\N^n$ we write $|\alpha|=\alpha_1+\dots+\alpha_n$, and for
+$x\in\F_3^n$, $x^\alpha=\prod_i x_i^{\alpha_i}$.
+
+\subsection{Cap sets and the cap numbers}\label{ssec:cap}
+
+\begin{lemma}[equivalent formulation]\label{lem:equiv}
+For $A\subseteq\F_3^n$ the following are equivalent:
+\begin{enumerate}
+\item[(i)] $A$ contains no $a,d$ with $d\neq0$ and $a,\,a+d,\,a+2d\in A$;
+\item[(ii)] for all $x,y,z\in A$ with $x+y+z=0$ one has $x=y=z$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)$\Rightarrow$(ii): let $x,y,z\in A$, $x+y+z=0$, and suppose $x\neq y$.  Put $d=y-x\neq0$.
+Then $x\in A$, $x+d=y\in A$ and
+$x+2d=x+2(y-x)=2y-x=-y-x=-x-y=z\in A$, contradicting~(i).  The case $y\neq z$ is symmetric
+(take $d=z-y$, then $y+2d=2z-y=-z-y=x$).  Hence $x=y$ and $y=z$.
+
+(ii)$\Rightarrow$(i): if $a,a+d,a+2d\in A$ then $a+(a+d)+(a+2d)=3a+3d=0$, so by (ii) $a=a+d$,
+i.e.\ $d=0$.
+\end{proof}
+
+\begin{lemma}[supermultiplicativity]\label{lem:super}
+$\capf(\F_3^{m+n})\;\ge\;\capf(\F_3^m)\cdot\capf(\F_3^n)$ for all $m,n\ge 0$.
+Consequently $\capf(\F_3^{nk})\ge\capf(\F_3^n)^k$ for all $k$; moreover
+$1\le\capf(\F_3^n)\le 3^n$.
+\end{lemma}
+
+\begin{proof}
+Identify $\F_3^{m+n}\cong\F_3^m\times\F_3^n$ by concatenation of coordinates.  If $A\subseteq\F_3^m$
+and $B\subseteq\F_3^n$ are cap sets, then $A\times B$ is a cap set: if
+$(x_1,x_2)+(y_1,y_2)+(z_1,z_2)=0$ with all entries in $A$ and $B$ respectively, then
+$x_1+y_1+z_1=0$ and $x_2+y_2+z_2=0$, so $x_1=y_1=z_1$ and $x_2=y_2=z_2$ by
+Lemma~\ref{lem:equiv}.  As $|A\times B|=|A|\,|B|$, taking $A,B$ of maximal size gives the
+inequality.  The singleton $\{0\}$ is a cap set, so $\capf(\F_3^n)\ge1$; the trivial bound is
+$|A|\le|\F_3^n|=3^n$.
+\end{proof}
+
+\begin{lemma}[Fekete's lemma, the form used]\label{lem:fekete}
+Let $a_n\ge1$ be integers with $a_{m+n}\ge a_ma_n$.  Then $u_n:=-\log a_n$ is subadditive
+($u_{m+n}\le u_m+u_n$), the sequence $u_n/n$ is bounded below, and
+$u_n/n$ converges to some $L'\in\R$; consequently
+$a_n^{1/n}=\exp(-u_n/n)$ converges to $L:=e^{-L'}$.  Moreover $L'\ge c$ for every real $c$ with
+$u_n/n\ge c$ for all $n\ge1$.
+\end{lemma}
+
+\begin{proof}
+Taking logarithms in $a_{m+n}\ge a_ma_n$ (all numbers are positive) gives
+$\log a_{m+n}\ge\log a_m+\log a_n$, i.e.\ $u_{m+n}\le u_m+u_n$.  From $1\le a_n\le 3^n$ we get
+$0\le\log a_n\le n\log 3$, hence $u_n/n\ge-\log 3$ for $n\ge1$ (and $u_0/0=0$ by convention),
+so $u_n/n$ is bounded below.  Fekete's lemma for subadditive sequences (Mathlib:
+\Lean{Subadditive.tendsto\_lim}) gives the convergence of $u_n/n$; the map $t\mapsto e^{-t}$ is
+continuous, so $a_n^{1/n}=\exp(\tfrac1n\log a_n)=\exp(-u_n/n)$ converges.  The last claim holds
+because a limit of a sequence is $\ge$ any of its eventual lower bounds (\Lean{ge\_of\_tendsto}).
+\end{proof}
+
+\subsection{The Ellenberg--Gijswijt bound}\label{ssec:eg}
+
+Fix $n$ and a cap set $A\subseteq\F_3^n$ with $N=|A|$.  For $d\ge0$ let
+\[
+  m_d(n) \;=\; \#\{\,\alpha\in\{0,1,2\}^n : |\alpha|\le d\,\}
+\]
+be the number of monomials of degree at most $d$ in $n$ variables in which each variable occurs
+to degree $\le 2$ (on $\F_3^n$ one has $x_i^3=x_i$, so these are all the monomial functions).
+
+\begin{theorem}[Ellenberg--Gijswijt]\label{thm:eg}
+If $A\subseteq\F_3^n$ is a cap set and $3d+2\ge 2n$, then $|A|\le 3\,m_d(n)$.
+\end{theorem}
+
+The proof occupies the rest of this subsection.  Write $E=\{\varphi:A\to\F_3\}$, a vector space
+over $\F_3$ of dimension $N$.
+
+\paragraph{Step 1: the tensor as a polynomial.}
+For $x,y,z\in\F_3^n$ define
+\[
+  T(x,y,z)\;=\;\prod_{i=1}^n\Bigl(1-(x_i+y_i+z_i)^2\Bigr).
+\]
+Since $t^2=1$ for $t\in\F_3\setminus\{0\}$, each factor is $1$ if $x_i+y_i+z_i=0$ and $0$
+otherwise; hence
+\begin{equation}\label{eq:indicator}
+  T(x,y,z)=\begin{cases}1,& x+y+z=0,\\ 0,&\text{otherwise}.\end{cases}
+\end{equation}
+\begin{lemma}[expansion]\label{lem:expansion}
+There is a finite index set $S$, scalars $c_s\in\F_3$ and exponent vectors
+$X(s),Y(s),Z(s)\in\{0,1,2\}^n$ such that
+\[
+  T(x,y,z)=\sum_{s\in S}c_s\,x^{X(s)}\,y^{Y(s)}\,z^{Z(s)},
+  \qquad |X(s)|+|Y(s)|+|Z(s)|\le 2n \ \ (s\in S).
+\]
+\end{lemma}
+
+\begin{proof}
+In $\F_3$, $1-(x+y+z)^2=1-x^2-y^2-z^2+xy+yz+zx$ because $2=-1$.  The seven monomials
+$1,\ x^2,\ y^2,\ z^2,\ xy,\ yz,\ zx$ have coefficients $1,-1,-1,-1,1,1,1$ and total degrees
+$0,2,2,2,2,2,2$.  Take $S=\{1,\dots,7\}^n$: expanding the product over $i=1,\dots,n$ and choosing
+one of the seven monomials in each coordinate gives a sum of $7^n$ monomials
+$x^{X(s)}y^{Y(s)}z^{Z(s)}$, each of total degree $\le 2n$, with coefficient $c_s$ equal to the
+product of the chosen coefficients.  In Lean this is \Lean{tensor\_expand}; the per-coordinate
+identity is \Lean{one\_sub\_sq} and the degree bound is \Lean{deg\_sum\_le}.
+\end{proof}
+
+\paragraph{Step 2: the diagonal matrix attached to a functional.}
+For $\varphi\in E$ and $\gamma\in\{0,1,2\}^n$ put $\widehat\varphi(\gamma)=\sum_{c\in A}\varphi(c)\,c^{\gamma}$,
+and let
+\[
+  U \;=\; \{\,\varphi\in E:\ \widehat\varphi(\gamma)=0\text{ for all }\gamma\text{ with }|\gamma|\le d\,\}.
+\]
+This is the kernel of the linear map $E\to\F_3^{m_d(n)}$, $\varphi\mapsto(\widehat\varphi(\gamma))_{|\gamma|\le d}$,
+so by the rank--nullity theorem
+\begin{equation}\label{eq:dimU}
+  \dim U \;\ge\; N-m_d(n).
+\end{equation}
+For $\varphi\in E$ define the $N\times N$ matrix over $\F_3$ indexed by $A\times A$,
+\[
+  \M_{a,b}\;=\;\sum_{c\in A}T(a,b,c)\,\varphi(c),\qquad a,b\in A.
+\]
+By \eqref{eq:indicator}, $\M_{a,b}=\varphi(c)$ if $a+b+c=0$ for some $c\in A$, and $0$ otherwise.
+If $a=b$ then $c=-2a=a\in A$; if $a\neq b$ then $c=-a-b$ cannot lie in $A$, because then
+$a+b+c=0$ with $a,b,c\in A$ and $a\neq b$, contradicting Lemma~\ref{lem:equiv}.  Hence
+\begin{equation}\label{eq:diag}
+  \M\;=\;\operatorname{diag}\bigl(\varphi(a)\bigr)_{a\in A},
+  \qquad \rank \M=|\supp\varphi|.
+\end{equation}
+
+\paragraph{Step 3: $\rank\M\le 2m_d(n)$ for $\varphi\in U$.}
+Insert the expansion of Lemma~\ref{lem:expansion} and interchange the summations:
+\begin{equation}\label{eq:Msum}
+  \M_{a,b}\;=\;\sum_{s\in S} c_s\,\widehat\varphi\bigl(Z(s)\bigr)\,X(s)(a)\,Y(s)(b),
+\end{equation}
+where $\gamma(x):=x^{\gamma}$ denotes the monomial function.  Partition $S=S_1\sqcup S_2\sqcup S_3$
+with
+\[
+  S_1=\{s:|X(s)|\le d\},\quad
+  S_2=\{s:|X(s)|>d,\ |Y(s)|\le d\},\quad
+  S_3=S\setminus(S_1\cup S_2).
+\]
+For $s\in S_3$ we have $|X(s)|\ge d+1$, $|Y(s)|\ge d+1$ and therefore
+\[
+  |Z(s)|\;\le\;2n-|X(s)|-|Y(s)|\;\le\;2n-2d-2\;\le\;d,
+\]
+where the last inequality is exactly the hypothesis $3d+2\ge 2n$.  Hence
+$\widehat\varphi(Z(s))=0$ for $\varphi\in U$, and the $S_3$-part of \eqref{eq:Msum} vanishes.
+Write $M_1$, $M_2$ for the $S_1$- and $S_2$-parts.  Then $\M=M_1+M_2$, and:
+\begin{itemize}
+\item every column of $M_1$ is a linear combination of the functions $X(s)\big|_A\in\F_3^A$ with
+$s\in S_1$, because $(M_1)_{\cdot,b}=\sum_{s\in S_1}\bigl(c_s\widehat\varphi(Z(s))\,Y(s)(b)\bigr)\,X(s)$.
+The column space of $M_1$ is therefore contained in the span of the $m_d(n)$ functions
+$\{\gamma|_A:|\gamma|\le d\}$, so $\rank M_1\le m_d(n)$.
+\item every row of $M_2$ is a linear combination of the functions $Y(s)\big|_A$ with $s\in S_2$,
+because $(M_2)_{a,\cdot}=\sum_{s\in S_2}\bigl(c_s\widehat\varphi(Z(s))\,X(s)(a)\bigr)\,Y(s)$.
+The row space of $M_2$ is contained in the span of $\{\gamma|_A:|\gamma|\le d\}$, so
+$\rank M_2\le m_d(n)$ (rank equals the rank of the transpose).
+\end{itemize}
+By subadditivity of the rank, $\rank\M\le\rank M_1+\rank M_2\le 2m_d(n)$.  Together with
+\eqref{eq:diag}:
+\begin{equation}\label{eq:support}
+  |\supp\varphi|\;\le\;2m_d(n)\qquad\text{for every }\varphi\in U.
+\end{equation}
+(In Lean: \Lean{Mmat\_eq\_diagonal}, \Lean{Mmat\_eq\_add}, \Lean{span\_col\_M1\_le},
+\Lean{span\_col\_M2\_le}, \Lean{rank\_add\_le}.)
+
+\paragraph{Step 4: a vector of large support.}
+
+\begin{lemma}[maximal support]\label{lem:maxsupport}
+Let $U\subseteq\F_3^A$ be a subspace.  Then there is $\varphi\in U$ with
+$|\supp\varphi|\ge\dim U$.
+\end{lemma}
+
+\begin{proof}
+Choose $\varphi\in U$ with $|\supp\varphi|$ maximal and put $S=\supp\varphi$.  Suppose
+$|S|<\dim U$.  The restriction map $U\to\F_3^S$, $\psi\mapsto\psi|_S$, has image of dimension at
+most $|S|$, so its kernel is nontrivial: there is $\psi\in U$ with $\psi\neq0$ and $\psi|_S=0$.
+Then $\supp\psi\neq\emptyset$ is disjoint from $S$, and $\supp(\varphi+\psi)\supseteq S\cup\supp\psi$
+is strictly larger than $S$ although $\varphi+\psi\in U$ --- a contradiction.
+\end{proof}
+
+\paragraph{Conclusion of the proof of Theorem~\ref{thm:eg}.}
+By Lemma~\ref{lem:maxsupport} choose $\varphi\in U$ with $|\supp\varphi|\ge\dim U$.  Then
+\[
+  N \;\stackrel{\eqref{eq:dimU}}{\le}\; m_d(n)+\dim U \;\le\; m_d(n)+|\supp\varphi|
+  \;\stackrel{\eqref{eq:support}}{\le}\; 3\,m_d(n). \qedhere
+\]
+
+\begin{remark}
+Step~3 is the slice rank argument: a monomial of degree $\le2n$ has one of its three degrees
+$\le\lfloor 2n/3\rfloor$, so the tensor $T$ restricted to $A^3$ is a sum of three ``slices'', and
+the diagonal tensor $\delta_{a=b=c}$ on $A$, being the restriction of $T$ to $A^3$ by
+\eqref{eq:indicator} and Lemma~\ref{lem:equiv}, has at least $|A|$ slices.  The functional
+$\varphi$ is the device that disposes of the third slice: instead of summing $T(a,b,c)$ over all
+$c\in A$ we sum the weighted $T(a,b,c)\varphi(c)$, which kills the monomials of low $z$-degree,
+and Lemma~\ref{lem:maxsupport} guarantees a weight of large support.
+\end{remark}
+
+\subsection{Counting monomials}\label{ssec:count}
+
+\begin{lemma}\label{lem:count}
+For all $n,d$ and every real $x$ with $0\le x\le1$,
+\[
+  m_d(n)\,x^d\;\le\;(1+x+x^2)^n .
+\]
+\end{lemma}
+
+\begin{proof}
+Since $x^d\le x^{|\alpha|}$ for $|\alpha|\le d$ and $x\le1$,
+\[
+  m_d(n)\,x^d=\sum_{|\alpha|\le d}x^d\;\le\;\sum_{|\alpha|\le d}x^{|\alpha|}
+  \;\le\;\sum_{\alpha\in\{0,1,2\}^n}\prod_{i=1}^n x^{\alpha_i}
+  \;=\;\prod_{i=1}^n\Bigl(\sum_{j=0}^2x^j\Bigr)=(1+x+x^2)^n. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[exponential bound]\label{thm:exp}
+For all $n\ge0$,
+\[
+  \capf(\F_3^n)\;\le\;3\cdot\Bigl(\frac{49}{25}\Bigr)^{n}\Bigl(\frac53\Bigr)^{\lfloor 2n/3\rfloor}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $d=\lfloor 2n/3\rfloor$.  Then $3d=2n-(2n\bmod 3)\ge 2n-2$, so $3d+2\ge2n$ and
+Theorem~\ref{thm:eg} gives $\capf(\F_3^n)\le3\,m_d(n)$.  With $x=\tfrac35$ we have
+$1+x+x^2=1+\tfrac35+\tfrac9{25}=\tfrac{49}{25}$, so by Lemma~\ref{lem:count}
+$m_d(n)\bigl(\tfrac35\bigr)^d\le\bigl(\tfrac{49}{25}\bigr)^n$, i.e.\
+$m_d(n)\le\bigl(\tfrac{49}{25}\bigr)^n\bigl(\tfrac53\bigr)^d$.
+\end{proof}
+
+\subsection{The limit is below 3}\label{ssec:final}
+
+Recall $a_n=\capf(\F_3^n)\ge1$.  Define
+\[
+  \rho\;:=\;\Bigl(\frac{49}{25}\Bigr)^{15}\Bigl(\frac53\Bigr)^{10}
+  \;=\;\frac{49^{15}\,5^{10}}{25^{15}\,3^{10}}\;=\;\frac{7^{30}}{3^{10}\,5^{20}}\;=\;\Bigl(\frac{7^6}{3^25^4}\Bigr)^{5}
+  \;=\;\Bigl(\frac{117649}{5625}\Bigr)^{5}\approx4.0\cdot10^6 .
+\]
+
+\begin{proposition}\label{prop:final}
+$a_{15n}\le 3\rho^n$ for all $n$, and $a_n^{15}\le 3\rho^n$ for all $n\ge1$.
+Consequently, for every $n\ge1$,
+\begin{equation}\label{eq:logbound}
+  \frac{\log a_n}{n}\;\le\;\frac{\log 3+\log\rho}{15}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For the first claim apply Theorem~\ref{thm:exp} with $15n$: since $\lfloor 30n/3\rfloor=10n$,
+\[
+  a_{15n}\le3\Bigl(\frac{49}{25}\Bigr)^{15n}\Bigl(\frac53\Bigr)^{10n}
+  =3\Bigl[\Bigl(\frac{49}{25}\Bigr)^{15}\Bigl(\frac53\Bigr)^{10}\Bigr]^{n}=3\rho^n .
+\]
+For the second, $a_n^{15}\le a_{15n}$ by Lemma~\ref{lem:super} (with $k=15$).
+For \eqref{eq:logbound}, take logarithms: $15\log a_n\le\log3+n\log\rho$; since $n\ge1$ and
+$\log3>0$ we have $\log3+n\log\rho\le n(\log3+\log\rho)$, and dividing by $15n$ gives the claim.
+\end{proof}
+
+\begin{proposition}[the key numeric inequality]\label{prop:numeric}
+$\rho<3^{14}$, i.e.\ $7^{30}<3^{24}\,5^{20}$.
+\end{proposition}
+
+\begin{proof}
+By definition $\rho=7^{30}/(3^{10}5^{20})$, so $\rho<3^{14}$ is equivalent to
+$7^{30}<3^{24}\,5^{20}$, and indeed
+\[
+  7^{30}=22\,539\,340\,290\,692\,258\,087\,863\,249
+  \;<\;26\,934\,579\,513\,645\,172\,119\,140\,625=3^{24}5^{20}.
+  \qedhere
+\]
+\end{proof}
+
+In Lean, $7^{30}<3^{24}5^{20}$ is proved by \Lean{decide} (\Lean{rho\_lt}); the script
+\Lean{scripts/verify} re-checks it independently.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:fekete} applied to $a_n=\capf(\F_3^n)$ (Lemma~\ref{lem:super} gives the
+supermultiplicativity, and $1\le a_n\le3^n$ the boundedness), the limit
+$L=\lim_n a_n^{1/n}=e^{-L'}$ exists, where $L'=\lim_n u_n/n$.  By \eqref{eq:logbound},
+$u_n/n=-\log(a_n)/n\ge-\frac{\log3+\log\rho}{15}$ for all $n\ge1$, hence by the last clause of
+Lemma~\ref{lem:fekete}
+\[
+  L'\;\ge\;-\frac{\log3+\log\rho}{15},\qquad\text{so}\qquad
+  L=e^{-L'}\;\le\;e^{(\log3+\log\rho)/15}=(3\rho)^{1/15}.
+\]
+By Proposition~\ref{prop:numeric}, $\rho<3^{14}$, hence $3\rho<3^{15}$ and
+\[
+  L\;\le\;(3\rho)^{1/15}\;<\;3 .
+\]
+Finally $(3\rho)^{1/15}=3^{1/15}\bigl(\tfrac{49}{25}\bigr)\bigl(\tfrac53\bigr)^{2/3}=2.96458\ldots$,
+which gives the numerical form of the theorem.
+\end{proof}
+
+\begin{remark}\label{rem:constant}
+\begin{enumerate}
+\item The three losses with respect to the sharp Ellenberg--Gijswijt constant
+$\theta=2.7551\ldots$ are: the choice $x=\tfrac35$ instead of the optimal
+$x=\frac{\sqrt{33}-1}{8}\approx0.5931$ (which changes nothing in the first four decimals),
+the rounding $\lfloor 2n/3\rfloor\le 2n/3$, and the factor $3^{1/15}$ coming from the
+additive constant $3$ in Theorem~\ref{thm:exp}, which is absorbed by passing from $n$ to $15n$
+($15$ is the smallest multiple of $3$ for which $3^{1/k}\theta<3$).
+\item The lower bound mentioned in the conjecture ($\approx2.22$) is irrelevant for the
+statement proved here; the proof only needs the two inequalities $1\le a_n$ and $a_n\le3^n$.
+\item By \eqref{eq:logbound}, $a_n^{1/n}\le(3\rho)^{1/15}<3$ for \emph{every} $n\ge1$; so even
+without Fekete's lemma one obtains $\limsup_n\capf(\F_3^n)^{1/n}<3$, and the existence of the
+limit upgrades this to a statement about the limit itself.
+\end{enumerate}
+\end{remark}
+
+\section{Verification}\label{sec:verify}
+
+\begin{enumerate}
+\item \textbf{Lean.}  \Lean{cd lean \&\& lake build} (Mathlib is prebuilt; do not run
+\Lean{lake update}) compiles the four modules in about $25$ seconds on the machine used and
+prints
+\begin{quote}\small
+\begin{verbatim}
+info: Main.lean:23:0: TLMC.P00000000029.main : exists L < 3,
+  Filter.Tendsto (fun n => (up (cap n)) ^ ((up n)^(-1))) Filter.atTop (nhds L)
+Build completed successfully.
+\end{verbatim}
+\end{quote}
+together with the report of \Lean{\#print axioms} (Section~\ref{sec:foundations}).
+Here \Lean{exists}, \Lean{up} and \Lean{\^{}(-1)} replace the Unicode symbols
+$\exists$, $\uparrow$ and $^{-1}$ of the pretty-printed output.
+(The pretty-printed statement contains Unicode symbols; it is reproduced on page~1.)
+The build emits harmless warnings of the form ``imports \Lean{Mathlib} from package
+\Lean{mathlib}, which is designed for use with the module system''; they concern Mathlib's new
+module system and do not affect the proof.
+\item \textbf{Auxiliary script.}  \Lean{scripts/verify} runs \Lean{scripts/verify.py}, an
+independent Python check of the numerical and combinatorial facts used above; it exits with
+status $0$ iff all checks pass.  It verifies:
+\begin{itemize}
+\item the cap numbers $\capf(\F_3)=2$, $\capf(\F_3^2)=4$, $\capf(\F_3^3)=9$ by exact branch and
+bound (a sanity check on the notion of cap set used in the Lean statement);
+\item the closed form $m_d(n)=\sum_{j+2k\le d}\binom nk\binom{n-k}{j}$ against brute force, and
+the inequality $m_d(n)\,3^d\,25^n\le49^n\,5^d$ (i.e.\ Lemma~\ref{lem:count} at $x=\tfrac35$)
+for all $n\le60$, $d\le2n$;
+\item Theorem~\ref{thm:eg} on $\F_3,\F_3^2,\F_3^3$, and
+$3\bigl(\tfrac{49}{25}\bigr)^n\bigl(\tfrac53\bigr)^{\lfloor2n/3\rfloor}<3^n$ for $13\le n\le399$;
+\item the key inequality $7^{30}<3^{24}5^{20}$ and $(3\rho)^{1/15}\approx2.964581<3$.
+\end{itemize}
+\item \textbf{This report.}  \Lean{latexmk -pdf report.tex}.
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,13 @@
+name = "TlmcSubmission"
+defaultTargets = ["Main"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "Main"
+# The proof lives in TLMC/P00000000029/*.lean and is imported by Main.lean; Lake only
+# builds modules listed here, so they must be named explicitly.
+globs = ["Main", "TLMC.P00000000029.Cap", "TLMC.P00000000029.EG", "TLMC.P00000000029.Main"]
