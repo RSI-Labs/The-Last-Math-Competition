@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\newcommand{\B}{\mathcal B}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\begin{document}
+\begin{center}
+{\Large\bfseries No bramble of the proposed order exists}\\[5pt]
+Disproof of conjecture 00000003951 \quad $\vert$ \quad subPTcon
+\end{center}
+
+The question specifies the order of a bramble $\B$ as $\tau(\B)-1$, where
+$\tau(\B)$ is the minimum number of vertices meeting every member.
+The subtraction in both language versions is decisive. We prove that
+\[
+   \operatorname{tw}(G)\le k \quad\Longrightarrow\quad
+   \tau(\B)\le k+1 \quad\Longrightarrow\quad
+   \operatorname{ord}(\B)\le k .
+\]
+Only the elementary upper bound in bramble duality is needed. We give a
+self-contained proof for finite undirected graphs.
+
+\textbf{Rooted decomposition.}
+Take a tree decomposition of width at most $k$ and root its finite tree $T$
+arbitrarily. Its bags $X_t$ cover the vertices, each edge has both ends in
+some bag, and the nodes whose bags contain any given vertex form a connected
+subtree. Each bag has at most $k+1$ vertices. Write $D_t$ for the descendants
+of $t$, including $t$ itself. If a vertex occurs in bags both inside and
+outside $D_t$, then $t$ has a parent $p$ and the vertex lies in
+$X_t\cap X_p$. Indeed the unique path between those two bags traverses $tp$.
+
+\textbf{Crossing lemma.}
+Say that a connected subgraph $A$ meets a node if it contains a vertex in
+that node's bag. If $A$ meets a node inside $D_t$ and one outside, it
+contains a vertex in $X_t\cap X_p$.
+
+To see this, suppose otherwise. Mark vertices of $A$ occurring in at least
+one bag inside $D_t$. There is a marked vertex, and every occurrence of
+every marked vertex is inside, by the preceding path argument.
+If $x$ is marked and $xy$ is an edge of $A$, a bag containing both
+ends must be inside, so $y$ is marked too. Connectivity marks all of $A$,
+contradicting the outside occurrence. This proves the lemma.
+
+\textbf{A common bag.}
+For every member $A$ of the nonempty bramble choose a shallowest node
+$r_A$ that it meets. Such a node exists by vertex coverage and nonemptiness.
+Every node met by $A$ lies in $D_{r_A}$, since otherwise the crossing
+lemma would give a meeting at the parent of $r_A$.
+
+Choose $A$ maximizing the depth of $r_A$ and put $t=r_A$.
+Every member $B$ touches $A$, so some bag meets both. For intersection
+use a bag covering a shared vertex, and for adjacency use a bag covering
+the joining edge. This bag is inside $D_t$. If $r_B$ is outside $D_t$,
+the crossing lemma shows that $B$ meets $t$. If $r_B$ is inside,
+its depth is at most that of $t$ by maximality, forcing $r_B=t$.
+Thus $X_t$ hits every member, proving the bound. The empty family
+already has an empty hitting set.
+
+\newpage
+\section*{Consequences for the proposed count}
+Order $k+1$ in the question would require a minimum hitting set of size
+$k+2$, contradicting the common bag. In particular, for every $k\ge0$,
+\[
+ \#\{\text{isomorphism classes of minimal brambles of order }k+1
+       \text{ on graphs of treewidth } k\}=0 .
+\]
+This holds separately for each graph and also when pooling graphs of the
+given width. Restricting an empty collection to minimal elements or taking
+its quotient leaves it empty. Exponential growth implies eventual positivity,
+already impossible here. This refutes the conjunction regardless of the
+proposed wheel characterization.
+
+For a check on the shift, the $k+1$ singleton vertices of $K_{k+1}$ form
+a pairwise touching family requiring all $k+1$ vertices to hit it.
+The single bag gives width at most $k$, and the common-bag argument
+forces width at least $k$. Thus order $k$ is attainable under the stated
+definition. Under the alternative convention of calling $\tau$ itself the
+order, the question would change.
+
+\section*{Correspondence with the Lean proof}
+\begin{itemize}
+\item[$\bullet$] \texttt{Decomp} records the bag conditions and the rooted facts used
+above. Its \texttt{cut} field is the single-vertex path property across
+$tp$ proved on page one. It assumes nothing about brambles. The depth
+bound exists by finiteness. Allowing any data satisfying these necessary
+conditions extends the scope of the result.
+\item[$\bullet$] \texttt{Connected} expresses propagation from one vertex along edges
+inside a member. A connected subgraph satisfies this by following paths,
+even if its vertex set induces additional edges. \texttt{Bramble.touch}
+uses equality or adjacency. A member touches itself by nonemptiness.
+\item[$\bullet$] \texttt{crossing} and \texttt{commonBag} implement the two arguments
+on page one. The maximum depth is obtained by minimizing its difference
+from a common upper bound.
+\item[$\bullet$] \texttt{OrderIs} minimizes list length among hitting lists. Every
+finite hitting set can be listed without repetitions, and forgetting
+repetitions never increases size. Thus the minima agree. Natural subtraction
+can truncate only for the empty family, which cannot have positive order
+under either interpretation.
+\item[$\bullet$] \texttt{impossible} rules out even a single witness.
+\texttt{Representatives} only asks for a witness per index, allowing
+repetitions and varying graphs. Any positive class count would supply such
+witnesses. \texttt{zeroCount} excludes every positive index count and
+\texttt{disproof\_00000003951} excludes even eventual positivity.
+\end{itemize}
+\end{document}

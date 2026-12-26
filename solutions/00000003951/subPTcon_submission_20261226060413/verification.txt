@@ -1,0 +1,13 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+ℹ [2/3] Built Main
+info: ././././Main.lean:160:0: 'Bramble3951.commonBag' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:161:0: 'Bramble3951.orderBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:162:0: 'Bramble3951.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:163:0: 'Bramble3951.zeroCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:164:0: 'Bramble3951.disproof_00000003951' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully.
+'Bramble3951.commonBag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bramble3951.orderBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bramble3951.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bramble3951.zeroCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bramble3951.disproof_00000003951' depends on axioms: [propext, Classical.choice, Quot.sound]
