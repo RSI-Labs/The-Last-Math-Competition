@@ -1,0 +1,12 @@
+name = "graph3966"
+version = "0.1.0"
+defaultTargets = ["Graph3966","Compare3966","Cycles3966"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Graph3966"
+roots = ["Book3966","Planar3966","Graph3966","Compare3966","Cycles3966"]
