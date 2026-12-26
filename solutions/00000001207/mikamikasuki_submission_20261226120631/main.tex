@@ -1,0 +1,42 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{An infinite octal game with unbounded, logarithmically bounded peaks}
+\author{TLMC 00000001207}
+\date{}
+\begin{document}
+\maketitle
+We allow an infinite octal code. The statement does not require
+a terminating code. Define
+\[
+ a_j=2^{j^2}\quad(j=0,1,\dots),\qquad
+ D=\{a_j-a_i:0\le i<j\}.
+\]
+Use the normal-play octal game $0.d_1d_2\ldots$ with $d_k=3$ if
+$k\in D$ and $d_k=0$ otherwise. Digit $3=1+2$ allows removing
+$k$ counters and leaving zero or one nonempty heap. No digit permits
+splitting. Hence its one-heap Grundy sequence satisfies
+\[
+ g(n)=\operatorname{mex}\{g(n-k):k\in D,\ 1\le k\le n\}.
+\]
+
+For $i<j$ the heap $a_j$ can move to $a_i$. The mex excludes every
+option value, so $g(a_j)\ne g(a_i)$. Thus the first $r+1$ such heaps
+already give $r+1$ distinct nonnegative values, forcing the running
+maximum $M(n)=\max_{0\le m\le n} g(m)$ to be unbounded.
+
+For $n\ge 2$ write $L=\lfloor\log_2 n\rfloor$. If $a_j-a_i\le n$
+with $i<j$, then $i^2\le j^2-1$ and
+\[
+  2^{j^2-1}\le a_j-a_i\le n,\qquad j^2\le L+1.
+\]
+In particular each digit can be computed by a finite search.
+Both indices lie between zero and $\lfloor\sqrt{L+1}\rfloor$,
+so there are at most $(\lfloor\sqrt{L+1}\rfloor+1)^2\le4(L+1)$
+possible differences up to $n$. The mex of any finite set of
+nonnegative integers is at most its cardinality. Every heap of
+size at most $n$ therefore satisfies the same upper bound, giving
+\[
+ M(n)\le4(L+1)\le\frac{8}{\log 2}\log n.
+\]
+The construction leaves the finite-code variant open.
+\end{document}
