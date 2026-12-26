@@ -1,0 +1,12 @@
+name = "medial685"
+version = "0.1.0"
+defaultTargets = ["Medial685"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Medial685"
+roots = ["Medial685", "Components685", "Degrees685", "Alternation685", "Sphere685", "Count685", "Incidence685", "Regular685", "Disproof685", "Duality685", "Rotation685", "Regions685"]

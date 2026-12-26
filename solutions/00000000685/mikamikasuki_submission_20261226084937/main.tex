@@ -1,0 +1,151 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Checkerboard duality obstructs the proposed cusp count}
+\author{TLMC 00000000685}
+\date{}
+\begin{document}
+\maketitle
+
+The proposed rule assigns to a planar graph the number of vertices of degree
+at least three as the cusp count of its associated alternating link. The cube
+and octahedron give a counterexample. They are dual, their medial alternating
+diagrams have the same underlying projection, but their high-degree vertex
+counts are eight and six, respectively. We verify that the common link
+complement is hyperbolic and has four cusps.
+
+\paragraph{Duality.}
+Put a crossing at the midpoint of every cube edge and join crossings through
+the corners of the cube faces. Each medial arc is indexed by a corner
+\((v,F)\), where a cube vertex \(v\) lies on a face \(F\). The dual
+octahedron has the same corners, with the vertex and face roles exchanged.
+Thus the cube and octahedron give the same embedded four-valent projection.
+The two choices of checkerboard color give alternating crossing assignments;
+on a connected projection they agree or differ by switching every crossing.
+The resulting links are therefore the same or mirror images. Reflection
+identifies their complements, so their cusp counts agree whenever those
+complements are hyperbolic.
+
+\paragraph{An obstruction independent of the cusp computation.}
+Fix the same alternating assignment on both copies of the projection.
+This is allowed because the conjecture specifies no preferred mirror.
+In the flag model below let $a,b,c$ change the endpoint, edge and face,
+respectively. The uncolored diagram records the arc partner $bf$, the
+unordered pair of crossing neighbors $\{af,cf\}$, the opposite flag $caf$,
+and the over-under bit at each half-edge $f$. To retain the full embedding we also record a cyclic order at every
+crossing, as follows.
+
+Orient the sphere and give the triangles of the barycentric subdivision
+a sign $s(f)$ according to the orientation of the ordered triple
+(vertex, edge midpoint, face center). Adjacent triangles have opposite
+signs. The bit used in Lean is the parity of the vertex bits plus the
+permutation parity of the edge direction, face normal and remaining axis,
+modulo two. It changes under all three flag moves, so by connectivity it
+is the orientation sign for one choice of sphere orientation. Mark the
+positive flags over. At a crossing the positive flags are opposite, and
+travel along an arc reverses the sign, as required for alternation.
+
+Choose the sense of rotation so the next half-edge is $af$ at positive
+flags and $cf$ at negative ones. Indeed the four triangles surrounding
+the midpoint share sides alternately towards the face center and towards
+the vertex. For the dual the ordered triple is reversed, hence the sign
+changes, while $a$ and $c$ interchange. Keep the same over-strand.
+Both rules now give exactly the same rotation, the same arc involution
+and the same over-strands. This is equality of oriented rotation systems,
+not merely an isomorphism of abstract projection graphs. Such a system
+specifies the cellular embedding by taking a disk at each rotation cycle,
+joining the disks by untwisted bands according to the arc pairing, and
+capping each boundary circle by a disk. In \texttt{Regions685.lean},
+following an arc and then rotating has exact period three on the 24
+positive flags and four on the 24 negative flags. Thus there are eight
+triangles and six squares. The connected orientable surface has Euler
+characteristic $12-24+14=2$, so it is a sphere.
+
+The theorem \texttt{rotation\_obstruction} in \texttt{Rotation685.lean}
+allows any realization of these diagrams as links and any integer-valued
+function on the resulting links. Equal inputs give equal outputs, which
+cannot simultaneously be 8 and 6. In particular the proposed cusp formula
+fails without having to compute a cusp count. A function defined only on hyperbolic examples
+may be extended arbitrarily elsewhere, since both diagrams here are
+hyperbolic as shown below. No computation of a cusp count is needed
+for this contradiction.
+
+\paragraph{A finite component certificate.}
+The cube has twelve crossings and forty-eight incident half-edges. The
+companion finite check \texttt{Components685.lean} encodes a half-edge by a
+flag \((v,i,j)\): a cube vertex \(v\in\{0,1\}^3\), the direction \(i\)
+of its cube edge, and the normal \(j\) of an incident face, with \(i\ne j\).
+It generates the link-component equivalence relation by following a medial
+arc (\texttt{switchEdge}) and by passing straight through a crossing
+(\texttt{opposite}).
+
+For a flag \(f=(v,i,j)\), define
+\[
+ b_f(r)=v_r\mathbin{\mathsf{xor}}[r=j],\qquad
+ \lambda(f)=\bigl(b_f(0)\mathbin{\mathsf{xor}}b_f(1),
+                    b_f(0)\mathbin{\mathsf{xor}}b_f(2)\bigr).
+\]
+The certificate proves that \(\lambda\) is unchanged by both generators.
+It also gives, by the finite check \texttt{walk f 6}, a path from every flag
+\(f\) to a chosen representative of \(\lambda(f)\); every one of the four
+labels in \(\{0,1\}^2\) has a representative. Hence two flags lie on the
+same link component exactly when their labels agree, so there are exactly
+four components. This is the opposite-half-edge cycle calculation: the
+generators are precisely travel along a medial arc and passage to the
+opposite half-edge at a crossing. The same count holds for the dual diagram
+and its mirror.
+
+\paragraph{Hyperbolicity and cusp count.}
+The medial projection is the line graph of the connected cube, since at a trivalent vertex every pair of incident edges is consecutive. Hence it is connected. The alternating crossing assignment can
+be checked on the same flags: the over-under value flips under
+\texttt{switchEdge} (travel to the next crossing) and is preserved under
+\texttt{opposite} (continue through the crossing). Thus the diagram is
+alternating. To check primeness, partition its crossing
+vertices into two nonempty groups, equivalently partition the cube edges into
+two nonempty sets. Call a cube vertex mixed if its incident edges meet both
+sets. Each mixed degree-three vertex contributes exactly two transitions in
+its cyclic order, hence two edges to the corresponding cut in the medial
+projection. There are at least two mixed vertices: connectivity forces at least one, and if there were only one, deleting that
+mixed vertex leaves the cube connected, forcing all edges away from it
+to have one label; since every neighbor has two other incident edges away
+from it, its three incident edges then have that same label too, a
+contradiction. Thus every nontrivial edge cut of the medial graph has size at
+least four. A two-point curve separating crossings would give a cut of size
+two, so the diagram is prime.
+
+The medial graph has no loop, since each corner joins distinct cube edges. It has no cut
+vertex either: if deleting a degree-four vertex disconnected it, the edges
+from any resulting component to that vertex would be a positive even number
+(sum the degrees in the component), and the sum over all components is four. Thus some component would give a cut of size at most two, a contradiction. The standard projection criteria now show that the
+alternating diagram is reduced. By Menasco's alternating link theorems~\cite{M}, a connected reduced
+alternating projection represents a nonsplit link, diagrammatic primeness
+here implies link primeness, and a nonsplit prime alternating link is
+hyperbolic unless it is
+a two-strand torus link \(T(2,q)\). The four-component certificate rules out
+that exception, since \(T(2,q)\) has at most two components.
+
+In a finite-volume hyperbolic link complement, each link component gives one
+torus cusp and all cusp ends arise this way~\cite{P}. The cube medial link therefore
+has four cusps; its dual link has the same number. The proposed rule instead
+assigns eight to the cube and six to the octahedron, so it fails for both.
+
+\paragraph{Formal model.}
+The principal Lean result is \texttt{Medial685.rotation\_obstruction},
+the equality-based obstruction for any realization and any invariant.
+The additional Lean theorem \texttt{Medial685.disproof685} refutes the strand-count version on cubic spherical quadrangulations. Write $a,b,c$ for changing the endpoint,
+edge and face of a flag. The vertex, edge and face orbits have sizes
+$6,4,8$, respectively, as certified by their distinct flags and closing
+relations. The cube has a transitive flag action and Euler characteristic
+$48/6-48/4+48/8=2$. Its medial strands are the equivalence classes
+generated by $b$ and $ca$. This models peripheral tori directly, since
+removing disjoint open tubular neighborhoods of the components leaves one
+boundary torus per component. The geometric justification of hyperbolicity
+and the identification of these tori with cusp ends are the preceding
+mathematical argument, outside the Lean development.
+
+\begin{thebibliography}{9}
+\bibitem{M} W. Menasco, Closed incompressible surfaces in alternating knot
+and link complements, \emph{Topology} 23 (1984), 37--44.
+\bibitem{P} J. S. Purcell, \emph{Hyperbolic Knot Theory},
+arXiv:2002.12652.
+\end{thebibliography}
+\end{document}
