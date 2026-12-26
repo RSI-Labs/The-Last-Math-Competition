@@ -1,0 +1,12 @@
+name = "tail3657"
+version = "0.1.0"
+defaultTargets = ["Tail3657"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Tail3657"
+roots = ["Tail3657","Limit3657","Law3657","Pareto3657","Index3657"]

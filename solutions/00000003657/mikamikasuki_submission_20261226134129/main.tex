@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A Pareto tail of index three with a Gaussian sum limit}
+\author{TLMC 00000003657}
+\date{}
+\begin{document}
+\maketitle
+Take independent copies $X_i$ of a random variable with density
+$3x^{-4}$ on $(1,\infty)$ and zero elsewhere. For $c\ge1$ and $k<3$,
+\[
+ \int_c^\infty 3x^{k-4}\,dx=\frac{3c^{k-3}}{3-k}.
+\]
+With $k=0$ this gives total mass one and
+$\Pr(X_i>c)=c^{-3}$. Thus the survival function is regularly varying
+with exponent $-3$, i.e.\ the positive tail exponent is $3$.
+The first two moments are $3/2$ and $3$, so the variance is $3/4$.
+
+The classical central limit theorem now gives
+\[
+ \frac{\sum_{i=1}^n X_i-3n/2}{\sqrt n}
+ \ \Longrightarrow\ N(0,3/4).
+\]
+For independent copies $G_1,G_2$ of this limit and positive $a,b$,
+$aG_1+bG_2$ has the law of $\sqrt{a^2+b^2}\,G_1$ by addition of Gaussian
+variances. Thus the stable index is $2$. In particular, setting $a=b=1$
+forces $2^{1/\alpha}=\sqrt2$ by comparison of variances, even if a
+deterministic shift is allowed.
+
+The asserted equality of exponents therefore fails even for iid summands
+and a nondegenerate stable limit. This example concerns the original
+measure's actual power-law tail, without truncating its exponent at two.
+\end{document}
