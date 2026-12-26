@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathbb T}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\title{Conjecture 00000000060: Almost-everywhere convergence at prime frequencies}
+\author{HongLouWang}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Statement and proof}
+\begin{theorem}\label{thm}
+Let $p_0=2,p_1=3,p_2=5,\ldots$ be the primes in increasing order. For every
+complex sequence $c$ with $\sum_{n\ge0}|c_n|^2<\infty$, the trigonometric series
+\[
+  \sum_{n\ge0} c_n e^{2\pi i p_n x}
+\]
+converges for Lebesgue-almost every $x\in\R$.
+\end{theorem}
+
+The conjecture is true. We use the following form of Carleson's theorem
+\cite{carleson}. Section~\ref{sec:analytic} gives the argument used to prove it
+in the accompanying Lean project.
+
+\begin{lemma}\label{circle}
+For $f\in L^2(\T)$, where $\T=\R/\Z$ carries probability Haar measure, put
+\[
+ \widehat f(k)=\int_{\T} f(x)e^{-2\pi ikx}\,dx,\qquad
+ S_M f(x)=\sum_{k=-M}^{M}\widehat f(k)e^{2\pi ikx}.
+\]
+Then $S_Mf(x)\to f(x)$ almost everywhere as $M\to\infty$.
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+Define $a:\Z\to\C$ by $a(p_n)=c_n$ and $a(k)=0$ at all other indices,
+including zero and the negative integers. The primes are distinct, so
+$\sum_{k\in\Z}|a(k)|^2=\sum_{n\ge0}|c_n|^2<\infty$.
+The functions $x\mapsto e^{2\pi ikx}$, $k\in\Z$, are an orthonormal basis of
+$L^2(\T)$. The inverse of the Hilbert basis coordinate map therefore gives
+$f\in L^2(\T)$ with $\widehat f(k)=a(k)$ for every integer $k$.
+
+Choose a representative of $f$. At every point of convergence in
+Lemma~\ref{circle} we have
+\[
+ \sum_{n=0}^{N}c_ne^{2\pi i p_nx}=S_{p_N}f(x)\longrightarrow f(x),
+\]
+since $p_n\le p_N$ exactly when $n\le N$, and $p_N\to\infty$.
+Thus we have convergence of the full sequence of prime partial sums, without
+any rearrangement. On each interval $(j,j+1]$, $j\in\Z$, reduction modulo one
+preserves measure. The exceptional set on the line is consequently a countable
+union of null sets.
+\end{proof}
+
+The proof uses no quantitative information about gaps or the density of primes.
+It works for every strictly increasing sequence of positive integers.
+
+\section{The analytic argument checked in Lean}\label{sec:analytic}
+We explain how the project proves Lemma~\ref{circle} from a restricted
+Carleson estimate. This distinction matters: convergence for continuous
+functions alone does not justify passing to $L^2$ by density.
+Work initially with period $2\pi$, $I=(0,2\pi]$, and Lebesgue measure $m$.
+Write $S_N$ for the corresponding Fourier sums, with characters $e^{iny}$ and
+coefficient normalization $1/(2\pi)$. Write
+$d_h(t)=m\{x:|h(x)|>t\}$ on the line.
+
+\subsection*{The input estimate}
+Set $q=3/2$, $k(u)=(1-|u|)_+/(1-e^{iu})$ away from zero, and define
+\[
+ Uh(x)=\sup_{n\in\Z,\ 0<r<R}
+ \left|\int_{r<|x-y|<R} k(x-y)h(y)e^{iny}\,dy\right|.
+\]
+We use the following special case of the two-sided metric Carleson theorem
+and its Lorentz-space consequence, formalized in the library~\cite{lean}:
+\begin{equation}\label{weak}
+ \sup_{t>0} t\,d_{Uh}(t)^{1/q}
+ \le Bq\int_0^\infty d_h(t)^{1/q}\,dt .
+\end{equation}
+Here $B$ is finite and $h$ is measurable with finite right-hand norm.
+Specifically, the library proves $\int_G U h\le C m(G)^{1/3}m(F)^{2/3}$
+for $|h|\le\mathbf1_F$ and measurable $F,G$. To see the Lorentz estimate,
+decompose $h$ into the positive and negative parts of its real and imaginary
+components. Each part is an integral of superlevel indicators, whose sets
+have measure at most $d_h(t)$. The triangle inequality for every truncation,
+followed by the supremum and Tonelli's theorem, gives
+$\int_G Uh\le 4C m(G)^{1/3}\int_0^\infty d_h(t)^{2/3}\,dt$.
+Taking $G=\{Uh>s\}\cap[-j,j]$, dividing when $m(G)>0$, and letting
+$j\to\infty$ gives~\eqref{weak} with $B=4C/q$.
+
+The Lean proof specializes the following library theorem:
+\begin{center}
+\code{two_sided_metric_carleson_hasLorentzType}.
+\end{center}
+It uses parameter $4$, integer linear phases and the kernel above.
+The lemma \code{Hilbert_strong_2_2} supplies the uniform truncated singular
+integral bound. Both proofs are included in the project.
+
+\subsection*{A finite-window bound}
+Let $J=(-1,2\pi+1)$. For $h$ supported in $J$ and $a>0$ with
+$\norm{h}_2\le a$, Chebyshev's inequality gives
+$d_h(at)\le\min(m(J),t^{-2})$ for $t>0$. Consequently
+\begin{equation}\label{embed}
+ \int_0^\infty d_h(s)^{2/3}\,ds
+ \le a\left(m(J)^{2/3}+\int_1^\infty t^{-4/3}\,dt\right)
+ = aD,\qquad D=m(J)^{2/3}+3.
+\end{equation}
+For a periodic $g\in L^2(I)$ take $h=\mathbf1_Jg$.
+Two adjacent periods starting at $-1$ cover $J$, so
+$\norm{h}_2\le 2\norm{g}_{L^2(I)}$. Let $T$ denote $U$ with $R$ fixed to $1$.
+For $x\in I$ we have $Tg(x)=Th(x)\le Uh(x)$. Given $s,\eta>0$, put
+$b=s\eta^{2/3}/(1+2BqD)$. If $\norm{g}_{L^2(I)}\le b$, then
+\eqref{weak} and \eqref{embed} with $a=2b$ give
+\[
+ s\,m\{x\in I:Tg(x)>s\}^{2/3}\le 2BqDb\le s\eta^{2/3}.
+\]
+This proves the required smallness in measure, also for $\overline g$.
+
+\subsection*{Passage to Fourier partial sums}
+The Dirichlet kernel $D_N(u)=\sum_{n=-N}^Ne^{inu}$ satisfies, for
+$0<|u|\le\pi$,
+\[
+ (1-|u|)_+D_N(u)=e^{-iNu}k(u)+\overline{e^{-iNu}k(u)},\qquad
+ |D_N(u)-(1-|u|)_+D_N(u)|\le\pi.
+\]
+Indeed, sum the geometric series and use $|\sin(u/2)|\ge |u|/\pi$.
+In the convolution over $[x-\pi,x+\pi]$, first omit $|x-y|\le r$.
+The two terms on the right are then controlled by $Tg$ and $T\overline g$
+after removing constant phases. Let $r\downarrow0$ in their sum, which has
+a bounded kernel for fixed $N$. The remainder contributes at most
+$\norm{g}_{L^1(I)}/2$ after normalization. Thus
+\[
+ \sup_N|S_Ng(x)|\le \frac{Tg(x)+T\overline g(x)}{2\pi}
+                  +\frac12\norm{g}_{L^1(I)} .
+\]
+For any $\delta,\varepsilon>0$, the last term is at most $\delta/2$ if
+$\norm{g}_2\sqrt{2\pi}\le\delta$. Apply the preceding bound twice with
+$s=\pi\delta/2$ and $\eta=\varepsilon/2$. For sufficiently small
+$\norm{g}_2$, the set in $I$ where the supremum exceeds $\delta$ has
+measure at most $\varepsilon$.
+
+Now approximate $f\in L^2(I)$ by a smooth periodic $f_0$ in $L^2$. Such
+approximants exist by density of continuous functions and periodic smoothing.
+The Fourier sums of $f_0$ converge uniformly: integration by parts twice
+gives summable coefficient bounds, and completeness identifies the sum.
+For any $\delta,\varepsilon>0$, choose the approximation close enough that
+$|f-f_0|>\delta/4$ and $\sup_N|S_N(f_0-f)|>\delta/2$ each occur on sets
+of measure at most $\varepsilon/2$, by Chebyshev and the preceding estimate.
+For all sufficiently large $N$ we have $|f_0-S_Nf_0|\le\delta/4$ everywhere.
+Outside the union of the two exceptional sets, $|f-S_Nf|\le\delta$ for every
+such $N$. Since $\varepsilon$ was arbitrary, the set where this error exceeds
+$\delta$ infinitely often is null. Take $\delta=1/j$ for positive integers $j$.
+This proves almost-everywhere convergence. Passing to the quotient circle
+and rescaling $y=2\pi x$ preserves normalized Haar measure and takes each
+character to $e^{2\pi inx}$, proving Lemma~\ref{circle}.
+
+\section{Formalization}
+The theorem \code{TLMC.P00000000060.main} in \code{lean/Main.lean} quantifies over
+$c:\mathbb N\to\C$. The hypothesis is summability of $n\mapsto\norm{c_n}^2$.
+The conclusion uses Lebesgue measure on $\R$ and, for almost every $x$,
+asserts existence of a complex limit of the sums over \code{Finset.range N}
+as $N$ tends to infinity. This is ordered convergence, not unconditional
+summability. The prime is \code{Nat.nth Nat.Prime n}, indexed from zero.
+The exceptional set may depend on $c$.
+
+\code{Prime.lean} uses \code{AddCircle.fourierBasis} for the inverse coordinate
+map and proves the cutoff identity. \code{TailBound.lean} proves~\eqref{embed};
+\code{LocalWeak.lean} applies it to Lorentz bounds and proves localization.
+\code{Square.lean} specializes the operator theorem, proves the approximation
+estimate and derives \code{square_carleson}. It adapts the periodic arguments of
+\cite{lean} without invoking general Lorentz interpolation. The Lean dependency
+check for the main theorem returns only \code{propext}, \code{Classical.choice}
+and \code{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{carleson} L. Carleson, On convergence and growth of partial sums of
+Fourier series, \emph{Acta Math.} \textbf{116} (1966), 135--157.
+\bibitem{lean} The Carleson project contributors,
+\emph{Formalization of a generalized Carleson's theorem},
+\url{https://github.com/fpvandoorn/carleson}, revision
+\code{88504dcdf4e449265e78c5ba303f6ce6b2977faa}. Selected modules adapted
+for Lean 4.37.1 under the Apache License 2.0.
+\end{thebibliography}
+\end{document}
