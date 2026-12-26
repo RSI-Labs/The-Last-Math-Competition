@@ -1,0 +1,40 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A degree obstruction to spectral sparsification of stars}
+\author{TLMC 00000003166}
+\date{}
+\begin{document}
+\maketitle
+For the star with $n$ leaves, write the Laplacian energy at center
+value $c$ and leaf values $x_i$ as
+$Q(c,x)=\sum_i(c-x_i)^2$.
+Even allowing new edges between leaves, a nonnegatively weighted
+graph on the same vertices has energy
+\[
+ Q'(c,x)=\sum_i w_i(c-x_i)^2+E(x),
+\]
+where $w_i$ is the weight from the center to leaf $i$ (zero if
+absent), and the leaf-edge energy satisfies $E\ge0$ and $E(0)=0$.
+Require $(1-\varepsilon)Q\le Q'\le(1+\varepsilon)Q$ on all vectors,
+with $0\le\varepsilon<1$.
+
+For a reweighted subgraph, $E=0$. Testing the indicator of each
+leaf gives $w_i\ge1-\varepsilon>0$. Thus every edge must remain.
+For $n>1$ the support cannot be regular of any degree, and its
+maximum degree is $n$. Even the weighted degree of the center is
+strictly larger than that of each leaf.
+
+More generally, the center indicator gives
+$\sum_i w_i\ge (1-\varepsilon)n$. The indicator of leaf $i$ gives
+$w_i\le w_i+E(e_i)\le1+\varepsilon$.
+If $r$ is the number of neighbors of the center, then
+\[
+ (1-\varepsilon)n\le r(1+\varepsilon).
+\]
+For any prescribed degree cap $d$, take $n=3d+1$ and
+$\varepsilon=1/2$. Then $r>d$, even with new leaf edges.
+The degree requirement already fails before imposing any
+near-Ramanujan condition. This addresses regular degree or a
+prescribed maximum degree, without asserting an obstruction to
+a bound on average degree.
+\end{document}
