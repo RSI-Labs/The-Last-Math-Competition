@@ -1,0 +1,57 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Deterministic spectral statistics of the prime-indicator matrix}
+\author{TLMC 00000000142}
+\date{}
+\begin{document}
+\setlength{\emergencystretch}{2em}
+\maketitle
+The central limit assertion fails. We use the usual meaning of a
+central limit theorem for linear spectral statistics, namely convergence
+in distribution of centered and scaled statistics to a nondegenerate
+Gaussian. We also rule out a degenerate Gaussian for the quadratic
+statistic with the explicit centering $n$.
+
+\paragraph{The laws of the statistics.}
+Let $M_n=(\mathbf 1_{i+j\text{ prime}})_{1\le i,j\le n}$ and let
+$\lambda_{n,i}$ be its real eigenvalues counted with multiplicity.
+For any deterministic test functions $f_n$, centers $b_n$ and
+multipliers $a_n$, the statistic
+\[
+ X_n=a_n\left(\sum_{i=1}^n f_n(\lambda_{n,i})-b_n\right)
+\]
+is a constant random variable on every probability space. The test
+functions can include deterministic changes of eigenvalue scale, and
+the multiplier can include division by $n$. The problem specifies
+no randomization of the matrices. Drawing one eigenvalue from the
+empirical distribution would produce a different observable.
+
+The characteristic function of $X_n$ has modulus one at frequency
+one. Convergence in distribution implies pointwise convergence of
+characteristic functions. A Gaussian with variance $v>0$ has modulus
+$e^{-v/2}<1$ there. Thus no such Gaussian limit is possible.
+
+\paragraph{A quadratic obstruction.}
+The standard semicircle law has second moment one, as follows by
+substituting $x=2\sin t$ in
+$\int_{-2}^{2} x^2\sqrt{4-x^2}\,dx/(2\pi)$.
+For the unscaled matrix as stated, subtracting $n$ times this reference moment gives the statistic $T_n=\sum_i\lambda_{n,i}^2-n$.
+By symmetry and the zero-one entries,
+\[
+ T_n+n=\operatorname{tr}(M_n^2)
+ =\#\{(i,j)\in\{1,\ldots,n\}^2:i+j\text{ is prime}\}.
+\]
+Take $n=p-1$ for a prime $p\ge7$. The antidiagonal $i+j=p$
+contributes $n$ entries. Bertrand’s postulate applied to $n/2$ gives a prime
+$n/2<q\le n$, so the disjoint antidiagonal $i+j=q$ gives
+$q-1\ge\lfloor n/3\rfloor$ further entries.
+Thus $T_n$ is unbounded along arbitrarily late indices. A Gaussian
+of variance zero is a point mass. Weak convergence of point masses
+to a point mass implies convergence of their locations, which is
+impossible here.
+
+The conjecture is a conjunction, so failure of the central limit
+assertion suffices. The quadratic estimate alone would not disprove
+weak convergence of the empirical spectral distributions, since
+$x^2$ is unbounded.
+\end{document}
