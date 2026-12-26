@@ -46,5 +46,42 @@ theorem disproof : ¬ ∀ τ : ℝ, 0 < τ → τ < 2 →
   have he := h (1/2) (by norm_num) (by norm_num)
   rw [empty_below_one _ (by norm_num),dimH_empty,packing_empty] at he
   exact he ENNReal.ofReal_zero.symm
+
+/-- Any approximation error bounded above by nearest-integer error
+admits exponent one. This includes absolute rational approximation error. -/
+def levels (err : ℝ → ℕ → ℝ) (τ : ℝ) : Set ℝ :=
+  {x | IsLUB {w : ℝ | ∀ᶠ N : ℕ in atTop, ∃ q : ℕ, 0 < q ∧ q ≤ N ∧
+    err x q < (N : ℝ) ^ (-w)} τ}
+
+theorem robust (err : ℝ → ℕ → ℝ)
+    (h : ∀ x q, 0 < q → err x q ≤ |(q : ℝ)*x - round ((q : ℝ)*x)|) :
+    ∀ τ : ℝ, τ < 1 → dimH (levels err τ) = ENNReal.ofReal (packingDim (levels err τ)) := by
+  intro τ ht
+  have hempty : levels err τ = ∅ := by
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    intro x hx
+    apply ht.not_ge
+    apply hx.1
+    change ∀ᶠ N : ℕ in atTop, ∃ q : ℕ, 0 < q ∧ q ≤ N ∧ err x q < (N : ℝ) ^ (-(1:ℝ))
+    filter_upwards [dirichlet x] with N hN
+    obtain ⟨q,hq,hqn,he⟩ := hN
+    exact ⟨q,hq,hqn,(h x q hq).trans_lt he⟩
+  rw [hempty,dimH_empty,packing_empty,ENNReal.ofReal_zero]
+
+noncomputable def rationalError (x : ℝ) (q : ℕ) : ℝ :=
+  |x - (round ((q : ℝ)*x) : ℝ) / q|
+
+theorem rational_levels :
+    ∀ τ : ℝ, τ < 1 → dimH (levels rationalError τ) =
+      ENNReal.ofReal (packingDim (levels rationalError τ)) := by
+  apply robust
+  intro x q hq
+  have hq' : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hpos : (0 : ℝ) < q := by positivity
+  unfold rationalError
+  rw [show x - (round ((q : ℝ)*x) : ℝ) / q =
+      ((q : ℝ)*x - round ((q : ℝ)*x)) / q by field_simp, abs_div,abs_of_pos hpos]
+  exact div_le_self (abs_nonneg _) hq'
 end Uniform326
 #print axioms Uniform326.disproof
+#print axioms Uniform326.rational_levels

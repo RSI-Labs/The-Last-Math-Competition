@@ -32,6 +32,16 @@ $\widehat W(1/2)=\varnothing$. The empty set has Hausdorff and
 packing dimensions zero. This disproves the first clause and therefore
 the conjunction, independently of the proposed limiting behavior.
 
+\paragraph{Other normalizations.}
+The same argument works for every error function $E(x,q)\le\|qx\|$
+with the threshold $N^{-w}$. In particular the best absolute rational
+approximation error with denominator $q$ is
+$\min_{m\in\mathbb Z}|x-m/q|=\|qx\|/q$, also bounded by $\|qx\|$.
+Thus either error convention gives the same empty level at $1/2$.
+Using a real bound $Q$ in place of $N$ also works by taking
+$N=\lfloor Q\rfloor$, since $1/(N+1)<1/Q$.
+Neither language version restricts the assertion to nonempty levels.
+
 \paragraph{Formalization.}
 \texttt{Uniform326.lean} uses Mathlib's Dirichlet approximation theorem
 and Hausdorff dimension. For packing dimension it uses the critical
