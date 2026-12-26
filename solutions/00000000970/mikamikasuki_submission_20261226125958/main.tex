@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A formally quadratic word with a unit spectral atom}
+\author{TLMC 00000000970}
+\date{}
+\begin{document}
+\maketitle
+We take degree in the formal noncommutative $*$-polynomial,
+before evaluating the variables. The question places no restriction
+on cancellation after evaluation. Consider
+\[
+ P(X)=X X^* .
+\]
+Its word has length two and is fixed by reversal followed by
+interchange of the two letters $X$ and $X^*$.
+
+Let $u$ be a canonical free-group generator in the left regular
+representation. It acts by a permutation of the group basis, so
+$u^*=u^{-1}$ and $P(u)=1$. This computation uses just one generator
+and works in every positive rank. The canonical trace of a group
+element is one at the identity and zero elsewhere, by taking its
+matrix entry at the identity basis vector.
+
+Consequently the spectral probability measure $\mu$ of $P(u)$
+has moments $\int t^k\,d\mu(t)=1$ for every integer $k\ge0$.
+The point mass at one realizes these moments, and already the
+first two imply
+\[
+ \int (t-1)^2\,d\mu(t)=1-2+1=0.
+\]
+Thus $\mu(\{1\})=1$, exceeding the proposed total atomic mass bound
+of $1/2$.
+
+This refutes the bound for formal quadratic $*$-polynomials.
+If degree is measured instead by reduced group-word length, the
+example has degree zero and the restricted question is different.
+\end{document}
