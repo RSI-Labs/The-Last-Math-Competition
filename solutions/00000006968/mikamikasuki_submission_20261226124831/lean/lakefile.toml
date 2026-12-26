@@ -1,0 +1,12 @@
+name = "condition6968"
+version = "0.1.0"
+defaultTargets = ["Condition6968"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Condition6968"
+roots = ["Condition6968"]
