@@ -1,0 +1,12 @@
+name = "period88"
+version = "0.1.0"
+defaultTargets = ["Period88"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Period88"
+roots = ["AllLoops88", "Charts88", "Dynamics88", "Finite88", "Lift88", "Local88", "PairBound88", "Period88", "Periods88", "PseudoAnosov88", "Representative88", "Signs88","Compact88","Surface88","Restrict88","Natural88","Cone88","FlatModel88","Germ88","Rigidity88","Foliation88","Branch88","Prongs88","Disk88","Final88"]
