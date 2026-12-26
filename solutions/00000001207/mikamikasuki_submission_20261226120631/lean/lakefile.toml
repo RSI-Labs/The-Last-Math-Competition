@@ -1,0 +1,12 @@
+name = "octal1207"
+version = "0.1.0"
+defaultTargets = ["Octal1207"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Octal1207"
+roots = ["Sub1207","Sparse1207","Octal1207","Log1207"]
