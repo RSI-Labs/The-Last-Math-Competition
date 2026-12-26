@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A second-level counterexample for the Brownian signature}
+\author{TLMC 00000004001}
+\date{}
+\begin{document}
+\maketitle
+\setlength{\emergencystretch}{3em}
+Let $B$ be standard real Brownian motion on $[0,1]$, with the geometric
+(Stratonovich) signature and the Euclidean tensor norm. In dimension
+one the second level has just one coordinate. On a straight segment
+with increment $u$, this coordinate is $u^2/2$, by integration over
+the ordered simplex of area $1/2$. Concatenating two paths of
+increments $u,v$ adds their second levels and the cross term $uv$,
+since an ordered pair of times can also straddle the join. Induction
+therefore gives $(\sum_j u_j)^2/2$ for any polygonal path.
+Every polygonal interpolation of $B$ including both endpoints gives
+the same value. Hence the geometric second level, obtained in the
+limit along refining partitions, is $(B_1-B_0)^2/2$.
+Since $B_0=0$ almost surely and $B_1$ is standard normal,
+\[
+ \mathbb E\|S^2\|^2=\tfrac14\mathbb E B_1^4
+ =\tfrac34\ne 2!\binom{2}{2}=2 .
+\]
+Indeed the coefficient of $t^4$ in the moment generating function
+$\exp(t^2/2)$ is $1/8$, so the fourth moment is $4!/8=3$.
+
+\paragraph{An independent obstruction.}
+Even without choosing a signature convention, the two assertions
+are incompatible for an ordinary generating function.
+Fix any integer $d\ge1$. The proposed coefficients
+$a_n=n!\binom{d+n-1}{n}$ are positive and increasing, with
+$a_{n+1}=(d+n)a_n$. If $F(z)=\sum_{n\ge0}a_n z^n$ were rational as
+a formal power series over $\mathbb C$, write $QF=P$ for polynomials
+with $Q(0)\ne0$ (cancel common powers of $z$).
+Writing $Q=\sum_{i=0}^D q_i z^i$, comparison in sufficiently high
+degree $n>D$ gives
+\[
+ |q_0|a_n=\left|\sum_{i=1}^D q_i a_{n-i}\right|
+ \le a_{n-1}\sum_{i=1}^D |q_i|.
+\]
+Division by $a_{n-1}$ contradicts $a_n/a_{n-1}\ge n$.
+This argument concerns the proposed coefficients only. The
+second-level counterexample already refutes the formula independently
+of the generating-function convention.
+\end{document}

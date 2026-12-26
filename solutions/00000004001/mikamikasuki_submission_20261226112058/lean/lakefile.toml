@@ -1,0 +1,12 @@
+name = "brown4001"
+version = "0.1.0"
+defaultTargets = ["Brown4001"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Brown4001"
+roots = ["Growth4001","Brownian4001","Rational4001","Series4001","Signature4001","Counter4001","Moment4001"]
