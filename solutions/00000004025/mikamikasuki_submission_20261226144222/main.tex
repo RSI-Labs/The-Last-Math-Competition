@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A scalar obstruction to the proposed signature LIL constant}
+\author{TLMC 00000004025}
+\date{}
+\begin{document}
+\maketitle
+Use standard Brownian motion starting at zero, its geometric
+(Stratonovich) signature and a norm dominating the absolute first
+coordinate, normalized to give $e_1$ norm one.
+In one dimension the iterated integrals are $B_t^k/k!$ by induction
+using the Stratonovich chain rule. Hence the signature is the tensor
+exponential of $B_t e_1$ and the log signature is $B_t e_1$. The
+classical Brownian law of the iterated logarithm gives the constant
+$\sqrt2$ for the denominator $\sqrt{t\log\log t}$, whereas the
+proposed constant is $1/\sqrt2$.
+
+For a direct contradiction we only need the first coordinate.
+For a scalar signature $S$ with constant coefficient one, the coefficient
+of degree one in $\log S$ comes entirely from $S-1$ since $(S-1)^j$
+starts in degree at least $j$. Thus the norm is at least $|B_t|$,
+also for every positive Euclidean truncation.
+A finite limsup entails eventual boundedness of the normalized values.
+Put $t_n=100^n$, $r_n=\sqrt{t_n\log\log t_n}$ for $n\ge1$, and
+\[
+ Z_n=\frac{B_{t_{n+1}}-B_{t_n}}{\sqrt{t_{n+1}-t_n}}.
+\]
+These are independent standard normal variables. For large $n$,
+the interval $[\sqrt{2\log n}-1,\sqrt{2\log n}]$ has length one
+and lies on the positive half-line, so its probability is at least
+$1/(n\sqrt{2\pi})$ by the density at the right endpoint.
+The second Borel--Cantelli lemma yields infinitely many hits almost surely.
+Moreover
+\[
+ \frac{\sqrt{t_{n+1}-t_n}(\sqrt{2\log n}-1)}{r_{n+1}}
+ =\sqrt{99/100}\,
+ \frac{\sqrt{2\log n}-1}{\sqrt{\log((n+1)\log 100)}}
+ \rightarrow \sqrt{198/100}>1 .
+\]
+Thus infinitely many absolute increments exceed $r_{n+1}$. If the
+claimed limsup held, eventually $|B_{t_n}|\le(4/5)r_n$. Since
+$r_n\le r_{n+1}/10$, the triangle inequality would bound each such
+increment by $(22/25)r_{n+1}$, a contradiction.
+\end{document}

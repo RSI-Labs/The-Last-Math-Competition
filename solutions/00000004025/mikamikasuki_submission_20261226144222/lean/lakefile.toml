@@ -1,0 +1,12 @@
+name = "lil4025"
+version = "0.1.0"
+defaultTargets = ["Lil4025"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Lil4025"
+roots = ["Window4025","Growth4025","Endpoint4025","Events4025","Signature4025","Obstruction4025","BC4025","Limsup4025","Increments4025","Lil4025"]
