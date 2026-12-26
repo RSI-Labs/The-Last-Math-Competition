@@ -1,0 +1,60 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Sharp degree cost of polynomial covers of a punctured grid}
+\author{TLMC 00000009492}
+\date{}
+\begin{document}
+\maketitle
+\paragraph{Statement.}
+We use the Alon--F\H{u}redi covering convention: the grid is a finite
+Cartesian product $G=\prod_{i\in I} S_i$ over a field $K$, and the
+exceptional grid point $u$ must remain uncovered. Here $I$ is finite,
+$u\in G$, and $d_i=|S_i|-1$. The sets need not have equal size.
+For a finite family of polynomials $L_j\in K[X_i:i\in I]$ whose zero sets
+cover $G\setminus\{u\}$ and avoid $u$, we prove
+\[
+ \sum_j \deg L_j\ \ge\ N:=\sum_i d_i.
+\]
+All degrees are total degrees. Thus even allowing arbitrary hypersurfaces
+instead of hyperplanes cannot reduce the degree cost. Affine hyperplanes
+attain equality. The omission condition matters: the two hyperplanes
+$X_1=0, X_1=1$ cover the entire binary three-cube at cost $2<3$.
+
+\paragraph{Proof.}
+Set $P=\prod_j L_j$ and
+\[
+ D=\prod_{i\in I}\prod_{b\in S_i\setminus\{u_i\}}(X_i-b).
+\]
+Both polynomials vanish on the punctured grid and neither vanishes at $u$.
+The coefficient of $X^d=\prod_i X_i^{d_i}$ in $D$ is one: choosing the
+variable term from every factor is the only way to reach degree $N$.
+In particular $\deg D=N$.
+
+Suppose $\deg P<N$. The polynomial
+$Q=D(u)P-P(u)D$ vanishes everywhere on $G$. Its degree is at most $N$
+and its coefficient of $X^d$ equals $-P(u)\ne0$, so its degree is $N$.
+The combinatorial Nullstellensatz (N. Alon, \emph{Combinatorial
+Nullstellensatz}, Combinatorics, Probability and Computing 8 (1999),
+Theorem 1.2) gives a nonzero evaluation on $G$ because $|S_i|>d_i$ for
+each $i$. This contradiction gives $N\le\deg P\le\sum_j\deg L_j$.
+
+Each affine equation has degree at most one, so at least $N$ equations
+are necessary. The $N$ hyperplanes $X_i=b$ indexed by the factors of
+$D$ avoid $u$ and cover any other grid point by a coordinate where it
+differs from $u$. This also handles $N=0$ with the empty cover.
+
+\paragraph{More than one uncovered point.}
+If $u$ is uncovered and a polynomial $R$ is nonzero at $u$ but vanishes
+at every other uncovered grid point, applying the same argument to $RP$
+gives $N\le\deg R+\sum_j\deg L_j$. No condition is imposed on $R$ at
+covered points.
+
+\paragraph{Lean verification.}
+In namespace \texttt{Grid9492}, \texttt{grid\_bound} proves the
+single-polynomial bound. Theorems \texttt{sharp\_cover\_bound},
+\texttt{affine\_cover\_bound} and \texttt{sharp\_degree} give the
+cost, hyperplane bound and degree of $D$. The coordinate construction
+is verified by \texttt{coordCover\_iff\_ne\_target} and
+\texttt{card\_coordIndex}. Apply \texttt{separator\_cost} with
+\texttt{grid\_bound} for the final extension.
+\end{document}
