@@ -1,0 +1,12 @@
+name = "uniform326"
+version = "0.1.0"
+defaultTargets = ["Uniform326"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Uniform326"
+roots = ["Uniform326"]

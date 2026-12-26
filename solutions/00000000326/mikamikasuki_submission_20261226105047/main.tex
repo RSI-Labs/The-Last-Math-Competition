@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{An empty level of the uniform approximation spectrum}
+\author{TLMC 00000000326}
+\date{}
+\begin{document}
+\setlength{\emergencystretch}{2em}
+\maketitle
+The asserted dimension gap fails at $\tau=1/2$. In fact both
+dimensions are zero for every $0<\tau<1$.
+
+\paragraph{Convention.}
+For a real number $x$ write $\|x\|$ for its distance to the nearest
+integer. We use the ordinary one-dimensional uniform exponent, the
+supremum of the real $w$ such that for every sufficiently large
+integer $N$ there exists an integer $1\le q\le N$ with
+$\|qx\|<N^{-w}$. The level set $\widehat W(\tau)$ requires $\tau$
+to be a finite least upper bound. Thus a number with infinite exponent
+belongs to no finite level set.
+
+\paragraph{Proof.}
+For every $N\ge1$, the $N+1$ fractional parts of $jx$ for
+$0\le j\le N$ on the unit circle have two entries at circular
+distance at most $1/(N+1)$. Indeed the cyclic gaps sum to one,
+including zero gaps if entries coincide. The absolute difference of
+the two indices gives $1\le q\le N$ with
+\[
+  \|qx\|\le\frac1{N+1}<\frac1N.
+\]
+Hence $1$ is admissible for every real $x$, and
+$\widehat W(1/2)=\varnothing$. The empty set has Hausdorff and
+packing dimensions zero. This disproves the first clause and therefore
+the conjunction, independently of the proposed limiting behavior.
+
+\paragraph{Other normalizations.}
+The same argument works for every error function $E(x,q)\le\|qx\|$
+with the threshold $N^{-w}$. In particular the best absolute rational
+approximation error with denominator $q$ is
+$\min_{m\in\mathbb Z}|x-m/q|=\|qx\|/q$, also bounded by $\|qx\|$.
+Thus either error convention gives the same empty level at $1/2$.
+Using a real bound $Q$ in place of $N$ also works by taking
+$N=\lfloor Q\rfloor$, since $1/(N+1)<1/Q$.
+Neither language version restricts the assertion to nonempty levels.
+
+\paragraph{Formalization.}
+\texttt{Uniform326.lean} uses Mathlib's Dirichlet approximation theorem
+and Hausdorff dimension. For packing dimension it uses the critical
+exponent form of countably modified upper box dimension. One takes
+the infimum of $s\ge0$ for which the set is covered by countably many
+pieces, each coverable by at most $C r^{-s}$ closed intervals of radius
+$r$ for $0<r<1$, with $C$ depending on the piece.
+Only the empty set is evaluated. Empty pieces and empty interval
+families witness admissibility of $s=0$, and every admissible
+exponent is nonnegative.
+\end{document}
