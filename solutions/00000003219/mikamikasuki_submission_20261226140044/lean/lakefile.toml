@@ -1,0 +1,12 @@
+name = "flat3219"
+version = "0.1.0"
+defaultTargets = ["Flat3219"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Flat3219"
+roots = ["Flat3219","Graded3219","Fiber3219","Tensor3219","Family3219"]
