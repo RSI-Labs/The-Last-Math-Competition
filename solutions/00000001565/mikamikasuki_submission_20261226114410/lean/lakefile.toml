@@ -1,0 +1,12 @@
+name = "poly1565"
+version = "0.1.0"
+defaultTargets = ["Poly1565"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Poly1565"
+roots = ["Cube1565","Tail1565","Coupon1565","Poly1565","Mean1565","Limit1565","Scale1565","Disproof1565"]
