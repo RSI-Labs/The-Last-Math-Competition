@@ -1,0 +1,42 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A fat Cantor set of vertical segments from two circle maps}
+\author{TLMC 00000002390}
+\date{}
+\begin{document}
+\maketitle
+Let $\mathbb T=\mathbb R/\mathbb Z$ carry normalized Lebesgue measure
+$m$. This is a common invariant probability for $T_2,T_3$, where
+$T_k(x)=kx\bmod 1$: on each of the $k$ equal half-open intervals
+of $[0,1)$ the inverse branch scales length by $1/k$.
+Choose a dense open $U\subset\mathbb T$ with $m(U)<1/4$ by outer
+regularity applied to the countable dense set of rational classes.
+The closed set
+\[
+ S=\mathbb T\setminus(T_2^{-1}U\cup T_3^{-1}U)
+\]
+has measure at least $1-2m(U)>1/2$ by the two invariances.
+
+Let $F=\{x\in[0,1]:x\bmod 1\in S\}$. This compact set has positive
+length, since reduction modulo one pushes length on $(0,1]$ to $m$.
+It contains no open interval: the image of such an interval under
+$x\mapsto 2x\bmod 1$ would be a nonempty open set missing $U$.
+By Cantor--Bendixson, $F$ is the union of a perfect set $A$ and a
+countable set. Thus $A$ is compact and has positive length. Every
+connected subset of $A$ is a singleton or empty, since two distinct
+points would force an interval. Hence $A$ is a fat Cantor set.
+
+Take $K=A\times[0,1]$. This compact nowhere dense set contains
+a vertical segment for each $a\in A$, so it is not totally disconnected.
+Its planar Lebesgue measure is positive by the product formula,
+giving $\dim_H K=2$. The sup norm used for the coordinate plane in
+Lean and the Euclidean norm are bi-Lipschitz equivalent.
+For any unit vector $u$, the orthogonal projection onto its line is
+isometric in scalar coordinates to the image under
+$x\mapsto\langle x,u\rangle$. Every subset of the real line has
+Hausdorff dimension at most $1<2$.
+
+The comparison here is with $\dim_H K$ itself, as stated in the
+question. In particular it does not require projections of dimension
+below one.
+\end{document}
