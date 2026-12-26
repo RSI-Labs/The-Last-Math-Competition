@@ -1,0 +1,121 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\R}{\mathbb R}
+\newcommand{\code}[1]{\texttt{#1}}
+\newtheorem*{result}{Counterexample}
+\setlength{\emergencystretch}{3em}
+\title{A counterexample to the prime rotation central limit theorem}
+\author{HongLouWang}
+\date{}
+\begin{document}
+\maketitle
+\begin{quote}
+\textbf{Conjecture 00000000065.} \emph{A central limit theorem for prime rotations: for every
+irrational $\alpha$ and every smooth $f$ with $\int f = 0$, the sum
+$S(x) = \sum_{p\le x} f(\{\alpha p\})$ satisfies $S(x)/\sqrt{x/\log x} \Rightarrow N(0,\sigma^2(f))$
+with $\sigma^2(f)$ explicit.}
+\end{quote}
+
+
+\begin{result}
+There is an irrational $\alpha$ such that, for $f(t)=\cos(2\pi t)$, there are integers $X_k\to\infty$ with
+\begin{equation}\label{eq:escape}
+ Z(x):=\frac{S(x)}{\sqrt{x/\log x}}\le -\frac{k}{2}
+ \qquad (X_k\le x\le 2^k X_k,\quad k\ge 2).
+\end{equation}
+In particular no centered Gaussian, even of variance zero, is a distributional limit in any of the three senses below.
+\end{result}
+
+\section{What is random?}
+For fixed $\alpha$ and $f$ the displayed sum in the question is deterministic. No source of randomness is specified. Taken literally, $Z(X)$ has law $\delta_{Z(X)}$. Two other natural readings sample the cutoff $x$ uniformly on $[X,2X)$ or on $[1,X)$. We disprove all three separately. For $X>1$ their distribution functions are
+\begin{align*}
+ F_0(X,t)&=\mathbf{1}_{\{Z(X)\le t\}},\\
+ F_1(X,t)&=X^{-1}\,\big|\{x\in [X,2X): Z(x)\le t\}\big|,\\
+ F_2(X,t)&=(X-1)^{-1}\,\big|\{x\in [1,X): Z(x)\le t\}\big|,
+\end{align*}
+where $|\cdot|$ denotes Lebesgue measure. The sum is constant between consecutive integers, so $Z$ is measurable. Its value at $1$ does not matter. A different model adding a random phase or randomizing $\alpha$ would change the problem.
+
+Write $\gamma_v=N(0,v)$, with $\gamma_0=\delta_0$. By the distribution function criterion for weak convergence on $\R$, the precise condition for reading $i$ is
+\begin{equation}\label{eq:limit}
+ \forall t\in\R\text{ with }\gamma_v(\{t\})=0,\quad
+ F_i(X,t)\longrightarrow \gamma_v(({-}\infty,t])\quad (X\to\infty).
+\end{equation}
+We will use just $t=-1$, a continuity point even when $v=0$.
+
+\section{Choosing the approximations}
+The bias comes from a missing residue class. For a prime $q$ and $q\nmid A$, the geometric series with ratio $e^{2\pi i A/q}\ne 1$ sums to zero over $q$ terms. Taking real parts and removing the term for zero gives
+\begin{equation}\label{eq:cos}
+ \sum_{c=1}^{q-1}\cos(2\pi A c/q)=-1.
+\end{equation}
+Apart from $q$ itself, every prime belongs to one of these nonzero classes. To make their counts accurate enough, put
+\[
+ \pi(x;q,c)=\#\{p\le x:p\text{ prime},\ p\equiv c\pmod q\},\qquad
+ M_q(x)=\frac{x}{(q-1)\log x}.
+\]
+For each prime $q$ let $T(q)$ be the least nonnegative integer such that for every real $x\ge T(q)$ and every $1\le c<q$,
+\begin{equation}\label{eq:pnt}
+ \big|\pi(x;q,c)-M_q(x)\big|\le \frac{M_q(x)}{8q}.
+\end{equation}
+This exists by the prime number theorem in arithmetic progressions for \emph{fixed} $q$ (Mathlib's \code{Nat.isEquivalent\_card\_prime\_modEq}): each ratio $\pi(x;q,c)/M_q(x)$ tends to $1$, and there are finitely many $c$. One can take the ceiling of the maximum of the individual cutoffs and $2$. In fact no threshold below $2$ works, by considering $x=3/2$. Set $T(1)=0$ for initialization, matching the vacuous residue condition.
+
+Start with $A_0=Q_0=1$. At step $k\ge 0$, put $q=Q_k$, $A=A_k$ and define
+\[
+ X_k=\max\{T(q),4k^4q^4\},\qquad Y_k=2^k X_k.
+\]
+Take $Q_{k+1}$ to be the \emph{least} prime satisfying
+\begin{equation}\label{eq:choice}
+ Q_{k+1}>2^{10}Y_k^2+2q+1,\qquad q\mid 1+A Q_{k+1},
+\end{equation}
+and set $A_{k+1}=(1+A Q_{k+1})/q$. For $q=1$ there is no congruence restriction. Otherwise, inductively $\gcd(A,q)=1$, so the class $-A^{-1}\bmod q$ is a unit. Dirichlet's theorem (\code{Nat.forall\_exists\_prime\_gt\_and\_eq\_mod}) gives arbitrarily large primes in that class. The identity
+\[
+ A_{k+1}Q_k-A_k Q_{k+1}=1
+\]
+ensures coprimality at the next step. The order of choices matters: $Y_k$ already incorporates the threshold for $q$ before we select the next prime. We need no bound on the growth of $T(q)$.
+
+Let $r_k=A_k/Q_k$ and $d_k=1/(Q_k Q_{k+1})$. Then $r_{k+1}=r_k+d_k$ and $Q_{k+1}>2Q_k$, so $Q_k\ge 2^k$ and $d_{k+1}\le d_k/2$. Thus $r_k$ increases and is bounded above by $r_0+2d_0$. Our explicit choice is
+\begin{equation}\label{eq:alpha}
+ \boxed{\alpha=\sup_{k\ge 0}r_k},\qquad 0<d_k\le \alpha-r_k\le 2d_k,
+\end{equation}
+where the upper bound sums a geometric tail and the lower bound uses $r_{k+1}\le\alpha$. If $\alpha=a/b$ with integers $a,b$ and $b>0$, then $aQ_k-bA_k=bQ_k(\alpha-r_k)$ is a \emph{positive integer} by \eqref{eq:alpha}. Hence $1\le 2b/Q_{k+1}$ for all $k$, impossible. This proves irrationality. The definition fixes a unique real number without requiring an effective prime number theorem.
+
+\section{Uniform negative bias on a long interval}
+Fix $k\ge 2$ and $X_k\le x\le Y_k$. Write $q=Q_k$, $A=A_k$, $M=M_q(x)$ and $D=\sqrt{x/\log x}$. We have $q$ prime and $x\ge 4k^4q^4>1$. The inequality $\log x=2\log\sqrt x\le 2\sqrt x$ gives
+\begin{equation}\label{eq:size}
+ D^2\ge \frac{\sqrt x}{2}\ge k^2 q^2,\qquad
+ M=\frac{D^2}{q-1}\ge k^2 q\ge 8,\qquad \frac{M}{D}=\frac{D}{q-1}\ge k.
+\end{equation}
+The cosine is one-periodic in its argument $t$ in $f(t)$, so fractional parts may be omitted. First use the rational rotation $A/q$. Grouping primes other than $q$ by residue class, \eqref{eq:cos} and \eqref{eq:pnt} imply
+\begin{align*}
+ \sum_{\substack{p\le x\\p\ne q}} f(Ap/q)
+ &=\sum_{c=1}^{q-1}\pi(x;q,c)\cos(2\pi Ac/q)=-M+R,\\
+ |R|&\le \sum_{c=1}^{q-1}|\pi(x;q,c)-M|\le (q-1)\frac{M}{8q}\le \frac{M}{8}.
+\end{align*}
+Here and below $p$ runs over primes. Since $|f'(t)|\le 2\pi$, replacing $A/q$ by $\alpha$ changes this sum by at most
+\[
+ 2\pi |\alpha-r_k|\sum_{p\le x}p
+ \le \frac{4\pi x^2}{qQ_{k+1}}
+ \le \frac{q}{8}\le \frac M8.
+\]
+Indeed there are at most $x$ primes up to $x$, and $32\pi x^2\le 2^{10}Y_k^2<Q_{k+1}$ by \eqref{eq:choice}. The exceptional prime $q$ contributes at most $1$. Therefore
+\[
+ S(x)\le -M+\frac M8+\frac M8+1=-\frac{3M}{4}+1\le -\frac M2.
+\]
+Dividing by $D$ and using \eqref{eq:size} proves \eqref{eq:escape}.
+
+\section{Contradiction to convergence}
+Both $X_k$ and $Y_k$ tend to infinity since $Y_k\ge X_k\ge 4k^4$. For $k\ge 2$, \eqref{eq:escape} gives $Z(x)\le -1$ on $[X_k,Y_k]$. In particular
+\[
+ F_0(X_k,-1)=F_1(X_k,-1)=1,\qquad
+ 1\ge F_2(Y_k,-1)\ge\frac{Y_k-X_k}{Y_k-1}\ge 1-2^{-k}.
+\]
+The first two equalities use $2X_k\le Y_k$; the last estimate uses the length of $[X_k,Y_k)$ inside $[1,Y_k)$. Thus for each reading the distribution function at $-1$ tends to $1$ along the indicated sequence. The endpoints are integers, so the same contradiction applies if the scale $X$ is restricted to integers.
+
+For $v>0$, the Gaussian density is strictly positive and continuous, so $\gamma_v(\{-1\})=0$ and $\gamma_v((-1,\infty))>0$. For $v=0$, the unit mass at zero also has these properties. In either case \eqref{eq:limit} would force a limit strictly less than $1$ at $-1$, contradicting uniqueness of limits. Finally, $f$ is smooth and one-periodic, and its integral over $[0,1]$ is $[\sin(2\pi t)/(2\pi)]_0^1=0$. Thus this pair satisfies all the hypotheses.
+
+\section{Correspondence with Lean}
+All declarations are in \code{TLMC.P00000000065}. The modules \code{Threshold}, \code{Liouville} and \code{SumBound} establish \eqref{eq:pnt}, the construction \eqref{eq:alpha} with \code{alpha\_irrational}, and \code{normalized\_blowup\_neg}, respectively. \code{Main.lean} imports all three. Its \code{S} sums over \code{primesLE} of the natural floor of $x$ and uses \code{Int.fract}; \code{N} is $Z$. The definitions \code{F0}, \code{F1}, \code{F2} above use the Dirac measure and ratios of Lebesgue volumes, with values in the extended nonnegative reals. On probabilities this gives the usual topology. \code{GaussianLimit} is \eqref{eq:limit}, using \code{gaussianReal 0 v} and the filter \code{atTop} on real scales.
+
+The proposition \code{Conjecture} says that for every irrational $a$ and every smooth ($C^\infty$), one-periodic $g:\R\to\R$ of integral zero on $[0,1]$, some $v\ge0$ works for \emph{at least one} of the three readings. This is deliberately weaker than requiring a particular reading or an explicit formula depending only on $g$. Restricting to smooth circle functions also suffices if smoothness is meant only on the unit interval. The theorems \code{not\_F0}, \code{not\_F1} and \code{not\_F2} refute each alternative for the same $\alpha$ and \code{kcos}. The theorem \code{counterexample} packages these facts and the hypotheses, and \code{TLMC.P00000000065.main} proves the negation of \code{Conjecture}.
+\end{document}

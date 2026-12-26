@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Numerical sanity check for the disproof of conjecture 00000000065.
+
+The formal counterexample uses a non-computable Liouville-type number alpha, so this
+script does NOT verify the Lean proof.  It verifies the numerics of the mechanism
+with a *toy* Liouville-type alpha (small prime denominator, tiny perturbation):
+
+  1. for a prime q and (A, q) = 1 the cosine sum over a residue system vanishes and
+     the sum over the nonzero residues equals -1  (Ramanujan sum c_q(A) = -1);
+  2. the primes are equidistributed over the reduced residue classes mod q;
+  3. on the "good interval" [lo, hi] = [4 k^4 q^4, 2^k * 4 k^4 q^4] (k = 2, q = 7) the
+     prime sum S(x) = sum_{p <= x} cos(2 pi {alpha p}) satisfies the two inequalities
+     proved in SumBound.lean (prime_sum_bound and normalized_blowup_neg):
+
+         S(x) <= -(3/4) * x / ((q-1) log x) + 1        and
+         S(x) / sqrt(x / log x)  <=  -k/2 .
+
+Exit status 0 iff all checks pass.
+"""
+import math
+import sys
+
+
+def sieve(n):
+    """Return the list of primes <= n (Erathosthenes sieve)."""
+    is_c = bytearray(n + 1)
+    for i in range(2, int(n ** 0.5) + 1):
+        if not is_c[i]:
+            is_c[i * i :: i] = b"\x01" * len(range(i * i, n + 1, i))
+    return [i for i in range(2, n + 1) if not is_c[i]]
+
+
+def frac(x):
+    return x - math.floor(x)
+
+
+def prime_sum(alpha, primes):
+    return sum(math.cos(2 * math.pi * frac(alpha * p)) for p in primes)
+
+
+def main():
+    ok = True
+
+    # ---- 1. cosine sums over residue systems -------------------------------
+    for q in (7, 101, 1009):
+        for A in range(1, q):
+            full = sum(math.cos(2 * math.pi * A * c / q) for c in range(q))
+            nonzero = sum(math.cos(2 * math.pi * A * c / q) for c in range(1, q))
+            ok = ok and abs(full) < 1e-8 and abs(nonzero + 1) < 1e-8
+    print("[1] cosine sums over residue classes:            %s"
+          % ("ok" if ok else "FAILED"))
+
+    # ---- 2. equidistribution of primes over reduced classes mod q ------------
+    k, q, A = 2, 7, 3
+    lo = 4 * k ** 4 * q ** 4            # 153664
+    hi = (2 ** k) * lo                  # 614656
+    primes = sieve(hi)
+    counts = [0] * q
+    for p in primes:
+        counts[p % q] += 1
+    reduced = [counts[c] for c in range(1, q)]
+    balanced = max(reduced) / min(reduced) < 1.15 and counts[0] == 1  # only q = 7 itself
+    ok = ok and balanced
+    print("[2] primes equidistributed mod %d up to %d:  %s  (counts %s)"
+          % (q, hi, "ok" if balanced else "FAILED", reduced))
+
+    # ---- 3. the prime sum on the good interval -----------------------------
+    # the "next denominator" Q_{k+1} of the toy construction: a prime so large that the
+    # error 4 pi x^2 / (q Qnext) from replacing alpha by A/q is at most M/8 on [lo, hi]
+    Qnext = 10 ** 9 + 7
+    alpha = A / q + 1 / (q * Qnext)     # toy Liouville-type alpha close to A/q
+    Mhi = hi / ((q - 1) * math.log(hi))
+    assert alpha != A / q and 4 * math.pi * hi ** 2 / (q * Qnext) <= Mhi / 8
+    bad = []
+    step = (hi - lo) // 64
+    grid = list(range(lo, hi, step)) + [hi]
+    for x in grid:
+        P = [p for p in primes if p <= x]
+        Sx = prime_sum(alpha, P)
+        M = x / ((q - 1) * math.log(x))
+        N = math.sqrt(x / math.log(x))
+        if not (Sx <= -(3 / 4) * M + 1 and Sx / N <= -k / 2):
+            bad.append((x, Sx, M))
+    ok = ok and not bad
+    print("[3] prime sum bound on [%d, %d] (k=%d, q=%d):   %s"
+          % (lo, hi, k, q, "ok" if not bad else "FAILED %s" % bad[:3]))
+    if not bad:
+        P = primes
+        Sx = prime_sum(alpha, P)
+        N = math.sqrt(hi / math.log(hi))
+        print("    at x = %d: S(x) = %.1f,  S(x)/sqrt(x/log x) = %.2f"
+              % (hi, Sx, Sx / N))
+
+    if ok:
+        print("all checks passed")
+        return 0
+    print("SOME CHECKS FAILED")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
