@@ -1,0 +1,57 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Five vertices suffice for a nonplanar graph of book thickness three}
+\author{TLMC 00000003966}
+\date{}
+\begin{document}
+\maketitle
+We interpret smallest by graph order (number of vertices).
+For a fixed spine order, edges with four distinct endpoints conflict
+precisely when their endpoints alternate. Indeed, alternating endpoints
+force an intersection in a half-plane by separation, while disjoint or
+nested intervals can be drawn by semicircles on the same page.
+
+Take $K_5$. Label the vertices $1,\ldots,5$ in any proposed spine order.
+Completeness guarantees all ten edges in these labels. Three pages suffice:
+\[
+ \{12,13,14,15,23,34,45\},\qquad
+ \{24,25\},\qquad \{35\}.
+\]
+On the first page the consecutive edges cannot alternate with any edge,
+and the remaining edges share vertex $1$. The second page is a star.
+Conversely the edges
+\[
+ 13,\quad 24,\quad 35,\quad 14,\quad 25
+\]
+form an odd cycle of conflicts, including $25$ with $13$.
+Two pages would force colors to alternate around this cycle, which
+is impossible. This argument applies to every spine order.
+
+By Kuratowski's theorem a finite simple graph is planar exactly when
+it contains no subdivision of $K_5$ or $K_{3,3}$. We use this combinatorial
+characterization in Lean. In each forbidden graph the identity on
+vertices and the one-edge paths witness its own subdivision. Conversely
+any nonplanar graph needs at least five distinct branch vertices.
+Thus $K_5$ attains the minimum order, whereas $K_{3,3}$ has six vertices.
+This disproves the first clause under the order convention. The example
+does not settle a minimum by edge count or the separate bound for
+1-planar graphs.
+\section*{The comparison graph}
+For completeness, $K_{3,3}$ also has book thickness three.
+Place one part before the other and use one page for each of the
+three stars centered in the first part. For the lower bound label
+positions $1,\ldots,6$. Let $A$ be the part containing position $1$.
+Each row lists an odd cycle of pairwise consecutive conflicts, with
+the last edge conflicting with the first. Every listed edge joins $A$
+to its complement, so the table covers all spine orders.
+\[
+\begin{array}{c|l@{\qquad}c|l}
+ A & \text{cycle} & A & \text{cycle}\\ \hline
+123 &14,25,36 &135 &14,25,36\\
+124 &13,25,46,15,26 &136 &14,26,15,46,35\\
+125 &13,24,35,14,26 &145 &13,24,35,46,25\\
+126 &14,25,36 &146 &13,24,36,15,26\\
+134 &15,36,24,35,46 &156 &14,25,36
+\end{array}
+\]
+\end{document}
