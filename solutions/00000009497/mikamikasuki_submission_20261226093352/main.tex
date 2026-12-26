@@ -1,0 +1,150 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A smallest-fiber proof of Warning's second theorem}
+\author{TLMC 00000009497}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Interpretation.}
+We take the reference to binomial numbers to mean the binomial expansion
+of the standard Warning II bound in (4). Let
+$K=\mathbb F_q$ be a finite field, let $f_1,\ldots,f_r\in
+K[X_1,\ldots,X_n]$, put $d_j=\operatorname{totaldeg}(f_j)$ (with
+$\operatorname{totaldeg}(0)=0$) and $D=\sum_j d_j$, and let
+\[
+ Z=\{x\in K^n:f_j(x)=0\text{ for every }j\}.
+\]
+If $Z\ne\varnothing$, then
+\[
+ |Z|\ \ge\ q^{\max(0,n-D)}.
+\]
+In particular, when $D<n$, this is the usual lower bound
+$|Z|\ge q^{\,n-D}$.
+
+\paragraph{An isolating polynomial for any finite set.}
+We first prove a finite-set lemma. If $T\ne\varnothing$ is a finite subset
+of $K^n$, there are $u\in T$ and $P\in K[X_1,\ldots,X_n]$ such that
+\[
+ P(u)\ne0,\qquad P(x)=0\quad(x\in T,\ x\ne u),\qquad
+ q^{\deg P}\le |T|^{q-1}.                                      \tag{1}
+\]
+Proceed by strong induction on $|T|$. If $|T|=1$, take $P=1$.
+Otherwise two points of $T$ differ in some coordinate $i$. Let
+$S=\{x_i:x\in T\}$ and $k=|S|$, so $2\le k\le q$. Among the nonempty
+fibers $T_b=\{x\in T:x_i=b\}$, $b\in S$, choose one of minimum size,
+say $U=T_b$, and write $\ell=|U|$. The fibers partition $T$, hence
+\[
+ k\ell\le \sum_{c\in S}|T_c|=|T|,\qquad 0<\ell<|T|.
+\]
+By induction choose $u\in U$ and $P_U$ isolating $u$ on $U$, with
+$q^{\deg P_U}\le \ell^{q-1}$. Define the slice polynomial
+\[
+ L_{i,b}(X)=\prod_{c\in S\setminus\{b\}}(X_i-c).
+\]
+For $x\in T$, this factor is nonzero exactly when $x_i=b$: if
+$x_i\ne b$, the factor indexed by $c=x_i$ vanishes; if $x_i=b$, every
+factor is a difference of distinct field elements. Thus
+$P=L_{i,b}P_U$ is nonzero at $u$ and vanishes at every other point of
+$T$. Its degree is at most $(k-1)+\deg P_U$.
+
+For completeness, the numerical inequality used in the induction is
+\[
+ q^{k-1}\le k^{q-1}\qquad(1\le k\le q).                         \tag{2}
+\]
+For $k=1$ it is equality, and for $k=q$ it is equality. If
+$1<k<q$, strict concavity of $\log$ implies that its secant slope from
+$1$ decreases as the other endpoint increases. Thus
+\[
+ \frac{\log q-\log 1}{q-1}
+ < \frac{\log k-\log 1}{k-1},
+\]
+so $(k-1)\log q<(q-1)\log k$, which gives (2). Combining the degree
+estimate, (2), and $k\ell\le |T|$ proves
+\[
+ q^{\deg P}
+ \le q^{k-1}q^{\deg P_U}
+ \le k^{q-1}\ell^{q-1}
+ =(k\ell)^{q-1}
+ \le |T|^{q-1}.
+\]
+This is the smallest-fiber isolation bound formalized by
+\texttt{Warning9497.isolate}.
+
+\paragraph{The binomial identity and the indicator polynomial.}
+Apply (1) to the nonempty zero set $T=Z$, obtaining $u$ and $P$. For
+$a\in K$, the order of the multiplicative group gives $a^{q-1}=1$ when $a\ne0$, while
+$0^{q-1}=0$. Consequently
+\[
+ \mathbf 1_{\{a=0\}}=1-a^{q-1}.
+\]
+The product of these indicators is the polynomial
+\[
+ R(X)=\prod_{j=1}^r\bigl(1-f_j(X)^{q-1}\bigr)
+ =\sum_{A\subseteq\{1,\ldots,r\}}(-1)^{|A|}
+       \prod_{j\in A} f_j(X)^{q-1}.                              \tag{3}
+\]
+The second equality is the distributive (binomial) expansion: from each
+factor choose either $1$ or $-f_j^{q-1}$, with $A$ recording the factors
+from which the second term is chosen. Formula (3) makes clear both the
+degree estimate and the counting interpretation. At a point $x\in K^n$,
+$R(x)=1$ if every $f_j(x)=0$, and $R(x)=0$ otherwise. Also
+$\deg R\le(q-1)D$. Hence $Q=RP$ has degree at most
+$\deg P+(q-1)D$, satisfies $Q(u)\ne0$, and vanishes at every other point
+of the full grid $K^n$: on $Z\setminus\{u\}$ this follows from $P$, and
+off $Z$ it follows from $R$.
+
+\paragraph{Binomial-number form and sharpness.}
+Put $M=\max(0,n-D)$. The binomial theorem gives the exact identity
+\[
+ q^M=(1+(q-1))^M
+ =\sum_{k=0}^{M}\binom{M}{k}(q-1)^k.                            \tag{4}
+\]
+Thus the lower bound is equivalently the binomial sum in (4) being at
+most $|Z|$. For $D\le n$, this is the substantive Warning II bound;
+for $D>n$, $M=0$ and it says only that $Z$ is nonempty.
+
+The estimate is sharp. For any $0\le d\le n$, split the variables as
+$K^n\cong K^d\times K^{n-d}$ and take the $d$ equations
+$X_1=\cdots=X_d=0$. Their total degree is $D=d$, and their common zero
+set has exactly $q^{n-d}$ points because the remaining coordinates are
+arbitrary. These pinning systems are formalized by
+\texttt{Warning9497.pins}; \texttt{pins\_degree} and
+\texttt{pins\_count} verify the degree sum and exact solution count.
+
+\paragraph{Apply the single-point grid bound.}
+The Alon--F\"uredi single-point bound says that a polynomial on the full
+grid $K^n$ which is nonzero at exactly one point has total degree at least
+$n(q-1)$. It follows, for example, from the grid degree bound in
+\texttt{Grid9492.lean}, using
+\[
+ \Delta_u(X)=\prod_{i=1}^n \Delta_{u_i}(X_i),\qquad
+ \Delta_{u_i}(X_i)=\prod_{c\in K\setminus\{u_i\}}(X_i-c).
+\]
+This polynomial vanishes at every grid point except $u$, has degree
+$n(q-1)$, and its coefficient at
+$X_1^{q-1}\cdots X_n^{q-1}$ is $1$. Indeed, if $\deg Q<n(q-1)$, then
+$\Delta_u(u)Q-Q(u)\Delta_u$ vanishes on the grid, yet its degree is
+$n(q-1)$ with coefficient $-Q(u)\ne0$ at this monomial. This contradicts
+the combinatorial Nullstellensatz, since each coordinate set has size
+$q>q-1$. Applying this bound gives
+\[
+ n(q-1)\le\deg Q\le\deg P+(q-1)D.
+\]
+When $D\le n$, this implies $\deg P\ge(n-D)(q-1)$. Combining with (1),
+\[
+ q^{(n-D)(q-1)}\le q^{\deg P}\le |Z|^{q-1},
+\]
+and taking positive $(q-1)$-st roots yields $|Z|\ge q^{n-D}$. When
+$D>n$, nonemptiness gives $|Z|\ge1=q^0$. This proves the stated bound
+in all cases.
+
+\paragraph{Formal scope.}
+\texttt{Isolate9497.lean} proves the smallest-fiber isolation lemma;
+\texttt{Power9497.lean} proves its scalar estimate (2).
+\texttt{Indicator9497.lean} formalizes the product indicator and degree
+bound, while \texttt{Support9497.lean} combines them with the single-point
+grid bound to prove Warning II. \texttt{Warning9497.lean} states that
+bound and its equivalent binomial form (4).
+\texttt{Equality9497.lean} verifies the pinning examples are sharp.
+\end{document}
