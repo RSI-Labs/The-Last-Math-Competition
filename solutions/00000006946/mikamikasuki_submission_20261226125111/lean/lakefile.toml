@@ -1,0 +1,12 @@
+name = "qmc6946"
+version = "0.1.0"
+defaultTargets = ["QMC6946"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "QMC6946"
+roots = ["Cover6946","Star6946","QMC6946"]
