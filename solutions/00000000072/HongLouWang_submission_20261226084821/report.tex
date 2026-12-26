@@ -1,0 +1,173 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\DeclareMathOperator{\coker}{coker}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{No limiting probability law for the full symmetric integer cokernel\\[3pt]
+\large Conjecture 00000000072}
+\author{HongLouWang}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Statement and interpretation}
+\begin{quote}
+Conjecture: The distribution of the cokernel of a random symmetric integer
+matrix: there exists an explicit mass formula (of Cohen--Lenstra type, with
+ a correction for the 2-part) such that $\Prob(\coker M=G)$ converges.
+\end{quote}
+We take ``distribution'' and ``mass formula'' to require a probability
+law on the isomorphism classes of finite abelian groups. We keep the full
+integral cokernel $\Z^n/M_n\Z^n$, as in the question. We disprove existence
+of such a limiting law, regardless of the proposed formula or its
+2-primary correction. This is not a disproof of convergence of each
+individual probability without normalization. It is also not a disproof
+of the nonzero local symmetric-pairing formulas for quotients at a fixed
+prime or a fixed finite set of primes.
+
+For every $n$, take the entries on and above the diagonal independently
+from the same fixed law, uniform on $\{0,1,2,3\}$, and reflect them across
+ the diagonal. These can also be sampled as leading corners of a single
+infinite symmetric array. This is a balanced law: for every prime $p$,
+at most two of the four values belong to the same residue class modulo
+$p$, so each such class has probability at most $1/2$. Neither the law
+nor its support depends on $n$.
+
+\begin{theorem}
+For this ensemble, no function $\mu$ on the isomorphism classes of finite
+abelian groups satisfies all three conditions
+\[
+ \mu(G)\ge0,\qquad \sum_{[G]}\mu(G)=1,\qquad
+ \lim_{n\to\infty}\Prob(\coker M_n\cong G)=\mu(G)\quad\text{for every }G.
+\]
+\end{theorem}
+
+\section{Two elementary estimates}
+\begin{lemma}[Sign sum]
+Let $a_i\in\Z$, let $\epsilon_i$ be independent fair signs, and put
+$S=\sum_i a_i\epsilon_i$ and $V=\sum_i a_i^2$. If $J>0$ and $V\ge2J^2$,
+then $\Prob(|S|>J)\ge 1/12$.
+\end{lemma}
+\begin{proof}
+Independence and zero odd moments give
+\[
+ \E S^2=V,\qquad \E S^4=\sum_i a_i^4+6\sum_{i<j}a_i^2a_j^2\le3V^2.
+\]
+Indeed, expanding the second and fourth powers, only monomials with even
+multiplicity for every sign survive. These same formulas follow by adding
+one independent sign at a time. On $|S|\le J$ we have $S^2\le J^2$, so
+$\E[S^2\mathbf 1_{|S|>J}]\ge V/2$. By Cauchy--Schwarz its square is at
+most $\E S^4\cdot\Prob(|S|>J)$. Since $V>0$, the asserted bound follows.
+\end{proof}
+
+\begin{lemma}[Spread of an invertible integer matrix]
+Suppose $B\in\Z^{n\times n}$ is nonsingular and $n\ge8J^2$ with $J>0$.
+If $u_i=3+2\eta_i$ for independent fair signs $\eta_i$, then
+$\Prob(\sum_i (Bu)_i^2\ge 2J^2)\ge1/4$.
+\end{lemma}
+\begin{proof}
+Every row of $B$ has a nonzero coefficient. Flipping the sign at that
+coordinate changes the row sum by a nonzero amount, so at most one of
+each equally likely pair of sign vectors can have row sum zero. Let $N$
+be the number of nonzero coordinates of $Bu$. Thus $\E N\ge n/2$, and
+$N\le n$. Also $N\le\sum_i(Bu)_i^2$, because the entries are integers.
+On the complement of the specified event this gives $N<2J^2\le n/4$.
+Consequently $n/2\le n/4+n\Prob(\sum_i(Bu)_i^2\ge2J^2)$, proving the claim.
+\end{proof}
+
+\section{Determinant comparison}
+Write the next matrix as $T(v)=\begin{pmatrix}d&v^t\\v&A\end{pmatrix}$
+where $A$ has size $n$, and condition on $A$ and $d$. For nonsingular $A$,
+elimination over $\Q$ (or the adjugate identity over $\Z$) gives
+\[
+ \det T(v)=d\det A-v^t\operatorname{adj}(A)v.
+\]
+In the integral proof, order the border last and multiply on the left by
+$\begin{pmatrix} I&0\\-v^t\operatorname{adj}(A)&\det A\end{pmatrix}$.
+The product is block upper triangular and its last diagonal entry is
+$d\det A-v^t\operatorname{adj}(A)v$. Taking determinants and cancelling
+$\det A$ gives the identity. Because $A$ is symmetric, so is its adjugate
+$B=\operatorname{adj}(A)$, and polarization yields
+\[
+ \det T(w)-\det T(v)=(v-w)^t B(v+w).
+\]
+This cancellation of the mixed terms is where matrix symmetry is used.
+Also $B$ is nonsingular, by $A B=(\det A)I$.
+
+Fix an integer $K\ge1$ and suppose $n\ge8(2K)^2$. Let $x_i,y_i$ be
+independent fair bits, and couple two vectors of entries by
+\[
+ v_i=x_i+2y_i,\qquad w_i=1-x_i+2y_i.
+\]
+Both vectors have the required law and, conditional on $y$, are related
+by a measure-preserving flip on $x$. The difference is $v_i-w_i=2x_i-1$
+and the sum is $v_i+w_i=3+2(2y_i-1)$. Thus the determinant difference is
+a sign sum in $x$ with coefficient vector $B(v+w)$, which depends only
+on $y$. The spread estimate at $J=2K$ gives probability at least $1/4$
+of squared norm at least $2(2K)^2$ over $y$. The sign-sum estimate then
+gives conditional probability at least $1/12$ that the absolute difference
+exceeds $2K$. In total its probability is at least $1/48$, uniformly in
+nonsingular $A$ and in $d$.
+
+If both determinants have absolute value at most $K$, their difference
+cannot exceed $2K$. Their marginal probabilities of having absolute value
+at most $K$ agree. Adding the two indicators of this event and the
+indicator of a difference exceeding $2K$ gives at most two, pointwise.
+Averaging shows that each small-determinant probability is at most
+$1-1/96$. For singular $A$ just use the bound one. Averaging over $A$ and
+$d$, we conclude that
+\begin{equation}
+ \Prob(0<|\det M_{n+1}|\le K)
+ \le 1-\frac{1}{96}\Prob(\det M_n\ne0).
+ \label{eq:step}
+\end{equation}
+
+\section{From the bound to the disproof}
+If $\coker M$ is finite of order $c$, the image lattice contains
+$c\Z^n$, since multiplication by $c$ kills the quotient. In particular
+$M$ is nonsingular: choose preimages of the $c$-multiples of the standard
+basis, obtaining a matrix $D$ with $MD=cI$. The lattice index identity
+then gives $|\det M|=c$ (for example, by Smith normal form).
+
+Let $F$ be any finite set of finite abelian group classes. Take $K$ to be
+the largest order occurring in $F$, or one if $F$ is empty. Write
+$q_n(F)=\Prob([\coker M_n]\in F)$. The index identity gives
+$q_n(F)\le\Prob(0<|\det M_n|\le K)\le\Prob(\det M_n\ne0)$.
+By \eqref{eq:step}, for all $n\ge8(2K)^2$,
+\[
+ q_{n+1}(F)+\frac{1}{96}q_n(F)\le1,
+ \qquad \min\{q_n(F),q_{n+1}(F)\}\le\frac{96}{97}.
+\]
+If the claimed $\mu$ existed, normalization would give a finite $F$ with
+$\sum_{[G]\in F}\mu(G)>96/97$. The events for distinct classes are disjoint,
+so pointwise convergence and finite addition would give
+$q_n(F)\to\sum_{[G]\in F}\mu(G)$. Both adjacent probabilities would then
+eventually exceed $96/97$, a contradiction. No assumptions about the
+individual point-mass limits, about a rate of escape, or about the marginal
+law of the 2-primary part are needed.
+
+\section{Lean encoding}
+The theorem \texttt{TLMC.P00000000072.main} in \texttt{Main.lean} is the
+negation of the three displayed conditions. \texttt{Class} is the quotient
+of bundled finite additive commutative groups by existence of an additive
+isomorphism, so \texttt{HasSum} sums over classes, not presentations.
+\texttt{Coker} is the quotient by the range of the integer matrix map
+\texttt{mulVecLin}; \texttt{event} requires an additive isomorphism to a
+representative and is independent of its choice. \texttt{box} recursively
+samples a principal matrix, the diagonal entry and a border using uniform
+averages of independent pairs of bits. Each assignment of independent
+upper-triangular entries therefore has equal probability.
+
+\texttt{border\_formula}, \texttt{polar}, and \texttt{bound\_step} formalize
+the determinant comparison. \texttt{Spread.lean} proves the estimate for
+$Bu$, and \texttt{Moment.lean} proves the sign-sum estimate.
+\texttt{Index.lean} proves the determinant--index identity in the finite
+quotient case. \texttt{adjacent\_bound} combines them, and the main theorem
+uses convergence of finite partial sums to contradict normalization.
+\end{document}
