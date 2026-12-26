@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\wt}[1]{\lvert #1\rvert}
+\newcommand{\density}{M_n(F)}
+\title{Finite-field Kakeya asymptotics\\\large Proof of conjecture 00000000068}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Statement and formalization}
+
+A Kakeya set in $F^N$ contains an affine line in every nonzero direction.
+The conjecture states that for fixed $N\geq 1$, the smallest cardinality of a
+Kakeya set in $\mathbb{F}_q^N$ is
+\[
+   \bigl(2^{-(N-1)}+o(1)\bigr)q^N \qquad (q\to\infty).
+\]
+We prove this uniformly over all finite fields, without a restriction on their
+characteristics. Write $N=n+1$, let $F$ be a finite field of cardinality $q$,
+and let $\density$ be the least cardinality of a Kakeya set in $F^n\times F$.
+The minimum exists because the ambient set is finite and is itself Kakeya.
+
+\begin{theorem}\label{thm:bounds}
+For every $n\geq 0$ and every finite field $F$ of cardinality $q$,
+\[
+  \frac{q^{n+1}}{2^n}\;\leq\;\density\;\leq\;
+  \frac{q(q+1)^n}{2^n}+q^n.
+\]
+\end{theorem}
+
+The Lean theorem \texttt{TLMC.P00000000068.main} uses $n:\N$ and represents
+$F^{n+1}$ by \texttt{(Fin n \textrightarrow{} F) \texorpdfstring{$\times$}{x} F},
+with \texttt{Field F} and \texttt{Fintype F} instances. The predicate
+\texttt{Kakeya S} says that for every nonzero $v$ there is an $a$ such that
+$a+t v\in S$ for all $t\in F$. The definition \texttt{minCard n F} uses
+\texttt{Nat.find} on the attainable cardinalities of these finite sets.
+The theorem states that for each $n$ and each real $\varepsilon>0$ there is a
+natural $Q$ such that every finite field $F$ with $q\geq Q$ satisfies
+\[
+   \left|\frac{\density}{q^{n+1}}-\frac{1}{2^n}\right|<\varepsilon.
+\]
+Thus Lean quantifies over finite fields themselves, rather than over integers
+and a separate predicate asserting the existence of a field of that size.
+The index $n=0$ includes ambient dimension one.
+
+\section{Lower bound by polynomial interpolation with multiplicities}
+
+The argument below is self-contained. It uses the multiplicity method for
+sharp Kakeya bounds of Bukh and Chao~\cite{bukh-chao}.
+Fix a Kakeya set $K\subset F^n\times F$ and an integer $r\geq 1$. Put
+$m=2r+n$. For a multi-index $i\in\N^n$, write $\wt{i}=\sum_j i_j$ and
+$X^i=\prod_j X_j^{i_j}$. For $\wt{i}<r$ and
+$\beta\in\{0,\ldots,q-1\}^n$, define the slope polynomial
+\[
+  g_{i,\beta}(X)=\prod_{j=1}^n (X_j^q-X_j)^{i_j} X_j^{\beta_j}.
+\]
+For this pair $(i,\beta)$ take all integer degrees $d$ in the range
+\begin{equation}\label{eq:range}
+   q(\wt{i}+n)\leq d < q(2r+n-\wt{i})=q(m-\wt{i}).
+\end{equation}
+There are $2q(r-\wt{i})$ such degrees. Since
+$\deg g_{i,\beta}\leq q\wt{i}+n(q-1)\leq d$, the homogeneous lift
+\[
+ H_d(g_{i,\beta})(X,Z)
+   = Z^d g_{i,\beta}(X/Z)
+   = \sum_{\alpha}[X^\alpha]g_{i,\beta}\;X^\alpha Z^{d-\wt{\alpha}}
+\]
+is an ordinary polynomial; the sum is over the support of $g_{i,\beta}$.
+The expression with $X/Z$ is only notation for the sum and does not require
+evaluation at a nonzero $Z$.
+
+Let $c=(c_{i,\beta,d})$ be any family of scalars on these indices, and set
+$P_c=\sum_{i,\beta,d}c_{i,\beta,d} H_d(g_{i,\beta})$.
+Map $c$ linearly to the coefficients
+\[
+  [U^k W^\ell]P_c(x+U,z+W),\qquad
+  (x,z)\in K,\quad \wt{k}+\ell<m.
+\]
+These are the coefficients of the jets of total order strictly below $m$.
+The number at each point is $\binom{m+n}{n+1}$: add a slack variable to the
+$n+1$ exponents to make their sum exactly $m-1$, and apply stars and bars.
+We prove this linear map is injective.
+
+\subsection*{The highest active degree gives vanishing on the slope grid}
+
+Suppose all these jet coefficients vanish but $c$ is nonzero. Choose the
+largest degree $d$ for which some $c_{i,\beta,d}\ne 0$, and write
+\[
+   g_d = \sum_{i,\beta} c_{i,\beta,d} g_{i,\beta}, \qquad
+   L=m-\lfloor d/q\rfloor .
+\]
+Here and below, coefficients at absent indices are zero. The degree-$d$
+homogeneous part of $P_c$ is $H_d(g_d)$, and \eqref{eq:range} implies
+$\wt{i}<L$ for every active index $i$ at degree $d$.
+
+For every slope $v\in F^n$, the Kakeya property in direction $(v,1)$ gives
+a line $(a+tv,t)$ in $K$ for all $t\in F$. Indeed, one can reparameterize
+its last coordinate to start at height zero. For any $k$ with $\wt{k}<L$,
+consider the univariate polynomial
+\[
+    B_k(Z)=[U^k]P_c(a+Zv+U,Z).
+\]
+If $\wt{k}\leq d$, it has degree at most $d-\wt{k}$, by total degree;
+if $\wt{k}>d$, it is zero. At each $t\in F$, the polynomial
+$P_c((a+tv)+(U+Wv),t+W)$ has no terms of total degree below $m$ in $(U,W)$.
+This follows from the vanishing jets at $(a+tv,t)$ by the linear
+substitution $(U,W)\mapsto (U+Wv,W)$, which preserves total degrees.
+Consequently $B_k(t+W)$ has no terms of degree below $m-\wt{k}$ in $W$.
+Equivalently, $(Z-t)^{m-\wt{k}}$ divides $B_k(Z)$.
+Because the factors for distinct $t$ are coprime, a nonzero $B_k$ would
+have degree at least $q(m-\wt{k})$. But $\wt{k}<L$ gives
+\[
+   d < q(\lfloor d/q\rfloor+1) \leq q(m-\wt{k}),
+\]
+so $B_k=0$.
+
+For $\wt{k}\leq d$, the coefficient of $Z^{d-\wt{k}}$ in $B_k(Z)$ equals
+$[U^k]g_d(v+U)$. To see this, the coefficient of total degree $d$ in
+$(U,Z)$ comes entirely from $H_d(g_d)(Zv+U,Z)$: the constant translation
+$a$ and the lifts of smaller degree cannot contribute there. Expanding each
+monomial of $H_d(g_d)$ gives exactly the stated coefficient. If $\wt{k}>d$,
+then $[U^k]g_d(v+U)=0$ by degree. Therefore
+\begin{equation}\label{eq:slopevan}
+  [U^k]g_d(v+U)=0\quad\text{for all }v\in F^n\text{ and }\wt{k}<L.
+\end{equation}
+
+\subsection*{Grid detection forces all highest-degree coefficients to vanish}
+
+Choose an index $i$ of least weight among those with some
+$c_{i,\beta,d}\ne 0$. The finite-field identity $v_j^q=v_j$ and the fact
+that raising to the $q$th power is an endomorphism in characteristic
+$p$ (where $q$ is a power of $p$) give
+\[
+    (v_j+U_j)^q-(v_j+U_j)=U_j^q-U_j.
+\]
+For every index $i'$, the shifted product of the factors
+$(X_j^q-X_j)^{i'_j}$ is thus divisible by $U^{i'}$, with quotient
+having constant coefficient $(-1)^{\wt{i'}}$.
+An active $i'$ contributing to $[U^i]g_d(v+U)$ must satisfy $i'\leq i$
+coordinatewise, and by minimality of $\wt{i}$ this forces $i'=i$.
+It follows from \eqref{eq:slopevan}, since $\wt{i}<L$, that
+\[
+    0=[U^i]g_d(v+U)=(-1)^{\wt{i}}\sum_{\beta} c_{i,\beta,d}v^\beta
+         \qquad(v\in F^n).
+\]
+A polynomial of degree less than $q$ in each variable cannot vanish on
+all of $F^n$ unless it is zero. For completeness, in one variable this
+is the root bound, and in several variables one fixes all but the last
+variable, applies the root bound in that variable, and inducts on the
+coefficient polynomials. The zero-variable case is the assertion that a
+constant vanishing at the unique empty tuple is zero.
+It follows that all $c_{i,\beta,d}$ are zero for the selected $i$, a
+contradiction. This proves injectivity without having to assume in advance
+that the lifted polynomials are linearly independent.
+
+\subsection*{Dimension comparison and limit}
+
+Each $i$ has $q^n$ choices of $\beta$. The sum
+$\sum_{\wt{i}<r}(r-\wt{i})$ counts pairs $(i,h)$ with
+$\wt{i}+h<r$ and $h\geq 0$; it is $\binom{r+n}{n+1}$ by stars and bars.
+Thus the inequality between the dimensions of the source and target is
+\[
+   2q^{n+1}\binom{r+n}{n+1}
+     \leq |K|\binom{2r+2n}{n+1}.
+\]
+For fixed $n$, dividing by the positive binomial on the right and letting
+$r$ tend to infinity gives $|K|\geq q^{n+1}/2^n$, since
+\[
+    \frac{\binom{r+n}{n+1}}{\binom{2r+2n}{n+1}}
+     =\prod_{j=0}^n\frac{r+n-j}{2r+2n-j}
+     \longrightarrow 2^{-(n+1)}.
+\]
+This limit is taken with $F$ and $K$ fixed; the resulting lower bound holds
+for every finite field.
+
+\section{Upper bound by quadratic slices}
+
+For each $z\ne 0$, let $A_z=\{x^2+zx:x\in F\}$, and set
+\[
+    S=(F^n\times\{0\})\;\cup\;
+            \bigcup_{z\in F\setminus\{0\}}(A_z^n\times\{z\}).
+\]
+Directions with zero last coordinate have lines in the height-zero slice.
+For a nonhorizontal direction $(w,b)$, put $v=w/b$. The line with points
+$((v_j^2+zv_j)_{j=1}^n,z)$ for $z\in F$ has direction $(v,1)$, hence
+also direction $(w,b)$ after the reparameterization $z=bt$.
+At nonzero height $z$ every first coordinate lies in $A_z$ by taking
+$x=v_j$, and at height zero the point lies in the full horizontal slice.
+Thus $S$ is Kakeya.
+
+The involution $x\mapsto -z-x$ preserves $x^2+zx$. Its fixed points solve
+$2x=-z$, so there is at most one: in characteristic two there are none
+because $z\ne 0$, and otherwise there is exactly one. The image therefore
+has size at most the number of orbits, which is at most $(q+1)/2$.
+The height-zero slice has $q^n$ points, and the other slices give
+\[
+     |S|\leq q^n+(q-1)\left(\frac{q+1}{2}\right)^n
+           \leq q^n+q\left(\frac{q+1}{2}\right)^n.
+\]
+This proves the upper bound in Theorem~\ref{thm:bounds}.
+
+\section{Conclusion}
+
+Upon dividing the two bounds by $q^{n+1}$, we obtain
+\[
+      \frac{1}{2^n}\leq\frac{\density}{q^{n+1}}
+          \leq\frac{(1+1/q)^n}{2^n}+\frac{1}{q}.
+\]
+For each fixed $n$, the upper comparison function tends to $2^{-n}$ as
+$q\to\infty$. Both estimates depend on $F$ only through $q$, so for every
+positive $\varepsilon$ one threshold works for all fields of size at least
+that threshold. This proves the conjecture with $n=N-1$.
+
+\begin{thebibliography}{1}
+\bibitem{bukh-chao}
+Boris Bukh and Ting-Wei Chao.
+\newblock \emph{Sharp density bounds on the finite field Kakeya problem}.
+\end{thebibliography}
+
+\end{document}
