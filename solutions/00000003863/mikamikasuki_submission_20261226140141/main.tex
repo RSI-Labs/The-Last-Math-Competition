@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Removable negative-integer singularities in the Selberg--Aomoto family}
+\author{TLMC 00000003863}
+\date{}
+\begin{document}
+\maketitle
+Consider the ordinary unnormalized integral, first with the empty
+partition (insertion $1$). For one integration variable the Vandermonde
+product is empty. On $\Re a,\Re b>0$ the integral is
+\[
+ \int_0^1 x^{a-1}(1-x)^{b-1}\,dx
+ =\frac{\Gamma(a)\Gamma(b)}{\Gamma(a+b)}.
+\]
+It is jointly holomorphic there for \emph{every} complex interaction
+parameter $g=\gamma$, including all negative integers. A degree-one
+insertion $x$ simply replaces $a$ by $a+1$.
+
+The cancellation persists with an interaction. By the Selberg--Aomoto
+evaluation (NIST DLMF, Eq.~5.14.4, https://dlmf.nist.gov/5.14.E4),
+for two variables and no insertion the continuation is
+\[
+ \frac{\Gamma(a)\Gamma(b)\Gamma(a+g)\Gamma(b+g)}
+ {\Gamma(a+b+g)\Gamma(a+b+2g)}
+ \frac{\Gamma(1+2g)}{\Gamma(1+g)} .
+\]
+The gamma recurrence rewrites the last ratio meromorphically as
+\[
+ \frac{\Gamma(3+2g)}{2(1+2g)\Gamma(2+g)}.
+\]
+At $(a,b,g)=(3,3,-1)$ this ratio equals $-1/2$ and all remaining
+gamma arguments are positive. The rewritten expression is therefore
+holomorphic in a full neighborhood in all three variables. Even inserting
+$x_1+x_2$ multiplies the expression only by $2(a+g)/(a+b+2g)$,
+by symmetry and the same evaluation with $m=1$. This factor is regular
+there as well. Thus a negative integer of $g$ need not be a pole.
+\end{document}
