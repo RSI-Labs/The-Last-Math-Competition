@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Numerical sanity check for conjecture 00000000066 (not part of the formal proof).
+
+Conjecture:  for 1 < p < infinity,
+    ||D_N||_p = c_p * N^(1-1/p) * (1 + o(1)),   c_p = 2^(1-1/p) * ((2/pi) * Int_0^inf |sinc t|^p dt)^(1/p),
+where D_N(x) = sum_{k=-N}^N e^(2 pi i k x) is the Dirichlet kernel and ||D_N||_p is the L^p norm
+over one period (Lebesgue measure on [0,1]).
+
+The script
+  * computes J_p = Int_0^inf |sinc t|^p dt  (sinc t = sin(t)/t, sinc 0 = 1) by Simpson's rule on one
+    period after summing the remaining periods with the Hurwitz zeta function,
+  * computes ||D_N||_p by the trapezoidal rule on [-1/2, 1/2] using the closed form
+    D_N(x) = sin((2N+1) pi x) / sin(pi x),
+  * checks the closed values J_2 = pi/2, J_4 = pi/3 (hence c_2 = sqrt 2, c_4 = (16/3)^(1/4)),
+  * checks that ||D_N||_p / (c_p N^(1-1/p)) is close to 1 and gets closer as N grows,
+    for p in {1.5, 2, 3, 4, 7.5} and N in {100, 200, 400, 800}.
+Exit status: 0 if every check passes, 1 otherwise.  Uses only the Python 3 standard library.
+"""
+import math
+import sys
+
+# Bernoulli numbers B_2, B_4, ..., B_24
+BERNOULLI = [1 / 6, -1 / 30, 1 / 42, -1 / 30, 5 / 66, -691 / 2730, 7 / 6,
+             -3617 / 510, 43867 / 798, -174611 / 330, 854513 / 138, -236364091 / 2730]
+
+
+def hurwitz_zeta(s, q, n_direct=20):
+    """Euler-Maclaurin approximation to zeta(s, q) for s > 1 and q > 0."""
+    total = math.fsum((q + n) ** (-s) for n in range(n_direct))
+    x = q + n_direct
+    total += x ** (1 - s) / (s - 1) + 0.5 * x ** (-s)
+    pochhammer = s                      # (s)_{2k-1} = s (s+1) ... (s+2k-2)
+    for k, b in enumerate(BERNOULLI, start=1):
+        total += b / math.factorial(2 * k) * pochhammer * x ** (-s - 2 * k + 1)
+        pochhammer *= (s + 2 * k - 1) * (s + 2 * k)
+    return total
+
+
+def J(p, n_intervals=4096):
+    """Fold the sinc integral onto [0, pi] and apply composite Simpson quadrature."""
+    h = math.pi / n_intervals
+
+    def integrand(i):
+        u = i * h
+        # The first term comes from [0, pi]; zeta sums the remaining periods.
+        return math.sin(u) ** p * (u ** (-p) + math.pi ** (-p) * hurwitz_zeta(p, 1 + u / math.pi))
+
+    # The endpoint limits are 1 at zero and 0 at pi.
+    interior = math.fsum((4 if i % 2 else 2) * integrand(i) for i in range(1, n_intervals))
+    return h / 3 * (1 + interior)
+
+
+def c(p, jp):
+    return 2 ** (1 - 1 / p) * ((2 / math.pi) * jp) ** (1 / p)
+
+
+def norm_p(n_order, p):
+    """Integrate the even kernel on [0, 1/2] and double the trapezoidal sum."""
+    m = 2 * n_order + 1
+    intervals = 128 * m  # 256 subintervals per lobe of the absolute numerator
+    step = math.pi / (2 * intervals)
+    interior = math.fsum(
+        abs(math.sin(m * i * step) / math.sin(i * step)) ** p
+        for i in range(1, intervals)
+    )
+    # The endpoint magnitudes are m at x=0 and 1 at x=1/2.
+    return ((interior + (m ** p + 1) / 2) / intervals) ** (1 / p)
+
+
+def main():
+    failures = []
+
+    def check(ok, message):
+        print(("ok   " if ok else "FAIL ") + message)
+        if not ok:
+            failures.append(message)
+
+    integrals = {p: J(p) for p in (1.5, 2.0, 3.0, 4.0, 7.5)}
+
+    # 1. Closed values of the integral.
+    for p, exact in ((2.0, math.pi / 2), (4.0, math.pi / 3)):
+        jp = integrals[p]
+        check(abs(jp - exact) < 1e-10, f"J_{p:g} = {jp:.12f}, exact pi/{math.pi / exact:.0f} = {exact:.12f}")
+    c2, c4 = c(2.0, integrals[2.0]), c(4.0, integrals[4.0])
+    check(abs(c2 - math.sqrt(2)) < 1e-10, f"c_2 = {c2:.12f} = sqrt 2 = {math.sqrt(2):.12f}")
+    check(abs(c4 - (16 / 3) ** 0.25) < 1e-10, f"c_4 = {c4:.12f} = (16/3)^(1/4) = {(16 / 3) ** 0.25:.12f}")
+
+    # 2. The asymptotics.  For N = 100 the ratio is still about 1.5% off (slowest for p = 1.5);
+    #    it must then be within 0.6% at N = 800 and strictly closer to 1 at every doubling.
+    orders = (100, 200, 400, 800)
+    print(f"\n{'p':>4}  {'J_p':>10}  {'c_p':>10}  " + "  ".join(f"N={n:<5}" for n in orders))
+    for p, jp in integrals.items():
+        cp = c(p, jp)
+        ratios = [norm_p(n, p) / (cp * n ** (1 - 1 / p)) for n in orders]
+        print(f"{p:>4g}  {jp:>10.6f}  {cp:>10.6f}  " + "  ".join(f"{r:<7.5f}" for r in ratios))
+        check(abs(ratios[0] - 1) < 0.02, f"p={p}: ratio at N=100 within 2% of 1 (|r-1| = {abs(ratios[0] - 1):.2e})")
+        for lo, hi in zip(ratios, ratios[1:]):
+            check(abs(hi - 1) < abs(lo - 1), f"p={p}: error decreases from N={orders[ratios.index(lo)]} "
+                                            f"({lo:.5f}) to N={orders[ratios.index(hi)]} ({hi:.5f})")
+        check(abs(ratios[-1] - 1) < 0.006, f"p={p}: ratio at N=800 within 0.6% of 1 ({ratios[-1]:.5f})")
+
+    if failures:
+        print(f"\n{len(failures)} check(s) FAILED")
+        return 1
+    print("\nall checks passed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

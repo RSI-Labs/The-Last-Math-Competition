@@ -1,0 +1,161 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Precise asymptotics of the Dirichlet kernel}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\DeclareMathOperator{\sinc}{sinc}
+\newtheorem*{theorem}{Theorem}
+\title{Precise asymptotics of the Dirichlet kernel}
+\author{HongLouWang}
+\date{The Last Math Competition \enspace$\cdot$\enspace Conjecture 00000000066}
+\begin{document}
+\maketitle
+
+\section{Statement and normalization}
+The conjecture asks whether, for each fixed $1<p<\infty$, the Dirichlet kernel satisfies
+$\norm{D_N}_p=c_p N^{1-1/p}(1+o(1))$ as $N\to\infty$, and asks for an explicit
+expression for $c_p$. We use probability Haar measure on $\R/\mathbb Z$, so that
+\[
+  D_N(x)=\sum_{k=-N}^N e^{2\pi i k x},\qquad
+  \norm{D_N}_p=\left(\int_0^1 |D_N(x)|^p\,dx\right)^{1/p}.
+\]
+Write $\sinc t=\sin(t)/t$ for $t\ne0$ and $\sinc 0=1$.
+
+\begin{theorem}
+For every real $p>1$, the constant
+\begin{equation}\label{constant}
+  \boxed{\displaystyle c_p=2^{1-1/p}\left(\frac{2}{\pi}
+                \int_0^\infty |\sinc t|^p\,dt\right)^{1/p}}
+\end{equation}
+is finite and strictly positive, and
+$\displaystyle\lim_{N\to\infty}\frac{\norm{D_N}_p}{c_p N^{1-1/p}}=1$.
+\end{theorem}
+
+The factor $2^{1-1/p}$ is necessary because $N$ is the highest frequency,
+whereas the kernel has $M=2N+1$ terms. With $M^{1-1/p}$ in place of $N^{1-1/p}$
+this factor disappears. The convention $\sum_{k=-N}^N e^{ik\theta}$ on
+$(-\pi,\pi]$ with measure $d\theta/(2\pi)$ gives the same result by
+$\theta=2\pi x$ and periodicity. With unnormalized $d\theta$, multiply
+\eqref{constant} by $(2\pi)^{1/p}$.
+
+\section{Rescaling the kernel}
+Fix $p>1$. The kernel is continuous and $1$-periodic since each summand is.
+The identity
+\begin{equation}\label{closed}
+  \sin(\pi x) D_N(x)=\sin(M\pi x)
+\end{equation}
+holds even when $x$ is an integer. Indeed, it holds for $N=0$ since $D_0=1$.
+Increasing $N$ by one adds $2\cos(2(N+1)\pi x)$ to $D_N(x)$. After multiplication
+by $\sin(\pi x)$ this adds
+$\sin((2N+3)\pi x)-\sin((2N+1)\pi x)$ by the sine addition formulas,
+proving \eqref{closed} by induction. Also $D_N(0)=M$ directly from the sum.
+
+For $|u|\le\pi/2$ we have $\sinc u\ge 2/\pi$. In fact, concavity of sine on
+$[0,\pi/2]$ puts its graph above the chord from $(0,0)$ to $(\pi/2,1)$.
+Divide by $u$ for $u>0$, then use evenness and $\sinc 0=1$.
+
+\newpage
+\noindent
+Set $t=M\pi x$. For $|t|\le M\pi/2$ the preceding lower bound gives
+$\sinc(t/M)>0$. Taking absolute values in \eqref{closed} and using
+$|\sin u|=|u|\,|\sinc u|$ now yields
+\[
+  \left|D_N\left(\frac{t}{M\pi}\right)\right|
+     =M\left|\frac{\sinc t}{\sinc(t/M)}\right|.
+\]
+For $t\ne0$ the equality follows by cancelling $|t|$; at $t=0$ both sides equal $M$.
+Define a function on the whole real line by
+\[
+ F_N(t)=\begin{cases}
+  \left|\dfrac{\sinc t}{\sinc(t/M)}\right|^p,& -M\pi/2<t\le M\pi/2,\\[5pt]
+  0,&\text{otherwise}.
+ \end{cases}
+\]
+This is measurable because the quotient is continuous on the closed rescaled interval.
+Split the integral over $(0,1]$ at $1/2$ and translate the second half by $-1$.
+Periodicity and the substitution $t=M\pi x$ give the exact identity
+\begin{equation}\label{scaling}
+  \norm{D_N}_p^p=\int_{-1/2}^{1/2}|D_N(x)|^p\,dx
+  =\frac{M^p}{M\pi}\int_{\R}F_N(t)\,dt .
+\end{equation}
+
+\section{An integrable bound and the limit}
+For fixed $t$, eventually $|t|<M\pi/2$, and $\sinc(t/M)\to1$ by continuity at zero.
+Thus $F_N(t)\to |\sinc t|^p$. To pass this limit through the integral, use the
+lower bound on the denominator and $|\sin t|\le\min(|t|,1)$ to obtain, for all $N$,
+\[
+  0\le F_N(t)\le (\pi/2)^p |\sinc t|^p\le B_p(t),\qquad
+  B_p(t)=(\pi/2)^p\begin{cases}1,& |t|\le1,\\ |t|^{-p},& |t|>1.\end{cases}
+\]
+Since $p>1$, $\int_{\R} B_p=2(\pi/2)^p(1+1/(p-1))<\infty$.
+This proves integrability of $|\sinc|^p$ as well. Its integral on $(0,\infty)$,
+called $J_p$, is positive: the integrand is continuous, nonnegative, and has value
+$|\sin 1|^p>0$ at $1$. By dominated convergence and evenness,
+\[
+  \lim_{N\to\infty}\int_{\R} F_N(t)\,dt=\int_{\R}|\sinc t|^p\,dt=2J_p.
+\]
+For $N\ge1$, divide \eqref{scaling} by $N^{p-1}$ and use $M/N=2+1/N\to2$:
+\[
+ \frac{\norm{D_N}_p^p}{N^{p-1}}
+  =\left(\frac{M}{N}\right)^{p-1}\frac{1}{\pi}\int_{\R}F_N(t)\,dt
+  \longrightarrow 2^{p-1}\frac{2}{\pi}J_p=c_p^p.
+\]
+Taking the continuous $p$th root gives $\norm{D_N}_p/N^{1-1/p}\to c_p$.
+Since $c_p>0$, dividing by it proves the claimed ratio limit.\hfill$\square$
+
+\newpage
+\section{Lean formalization}
+\begingroup\raggedright
+The entry point \texttt{lean/Main.lean} imports \texttt{Kernel.lean} and
+\texttt{Asymptotics.lean} from the namespace \texttt{TLMC.P00000000066}.
+The main declaration is \texttt{TLMC.P00000000066.main}. In mathematical notation
+its type is
+\[
+ \forall p\in\R,\quad 1<p\ \Longrightarrow\
+ \operatorname{Tendsto}\!\left(
+   N\mapsto\frac{\norm{D_N}_p}{c_p N^{1-1/p}},\ \mathrm{atTop},\ \mathcal N(1)\right).
+\]
+Here \texttt{atTop} is the filter of tails of the natural numbers and $\mathcal N(1)$
+is the neighborhood filter at $1$ in $\R$. The limit is unaffected by $N=0$:
+all divisions requiring a positive order are justified for $N\ge1$. Subtracting $1$
+from the ratio gives the $o(1)$ term in the question. The companion theorem
+\texttt{main'} gives the limit with $c_p$ on the right.
+
+\paragraph{Kernel and norm.}
+The definition \texttt{dirichletKernel N x} sums \texttt{Complex.exp} over the
+integer interval \texttt{Finset.Icc} from $-N$ to $N$, with argument $2\pi i k x$.
+The lemma \texttt{sin\_mul\_dirichletKernel} proves \eqref{closed} from this sum.
+The real line represents the circle through periodic functions;
+\texttt{torusMeasure} restricts Lebesgue measure to \texttt{Ioc 0 1}, namely $(0,1]$.
+The numerator is Mathlib's \texttt{MeasureTheory.lpNorm} with this measure and
+exponent \texttt{ENNReal.ofReal p}. Since $p$ is real and $p>1$, this represents
+a finite positive exponent in $[0,\infty]$. The lemma
+\texttt{lpNorm\_dirichletKernel} identifies the result with the integral formula in
+Section~1. Continuity on the compact interval $[0,1]$ ensures integrability of
+the $p$th power.
+
+\paragraph{Limit and constant.}
+The definitions \texttt{F} and \texttt{B} encode $F_N$ and $B_p$ using interval
+indicators. The change of variables is \texttt{integral\_Ioc\_eq}.
+The lemmas \texttt{abs\_F\_le\_B}, \texttt{integrable\_B}, \texttt{measurable\_F}
+and \texttt{tendsto\_F} supply the hypotheses of dominated convergence in
+\texttt{tendsto\_integral\_F}. The definition \texttt{cP p} is exactly
+\eqref{constant}, using \texttt{Real.sinc} and the integral on \texttt{Ioi 0},
+that is, $(0,\infty)$. The lemmas \texttt{cP\_pos} and \texttt{cP\_pow} establish
+positivity and the expression for $c_p^p$. The theorem
+\texttt{tendsto\_norm\_pow\_div} proves the limit before taking roots.
+
+\par\endgroup
+\section{Normalization checks}
+Parseval gives $\norm{D_N}_2^2=M$, so $c_2=\sqrt{2}$. For $p=4$, the coefficient
+of frequency $k$ in $D_N^2$ counts pairs of frequencies with sum $k$, hence is
+$M-|k|$ for $|k|<M$ and zero otherwise. Applying Parseval to $D_N^2$ gives
+\[
+ \norm{D_N}_4^4=M^2+2\sum_{j=1}^{M-1}j^2=\frac{2M^3+M}{3}\sim\frac{16}{3}N^3.
+\]
+Thus $c_4=(16/3)^{1/4}$. These checks and the optional numerical script
+\texttt{scripts/verify} are independent of the formal proof.
+\end{document}
