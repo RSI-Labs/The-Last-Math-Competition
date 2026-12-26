@@ -1,0 +1,38 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Random vertex hulls with asymptotically full cube volume}
+\author{TLMC 00000001565}
+\date{}
+\begin{document}
+\maketitle
+The conjecture asserts a universal center and specifies no sample size.
+Even for independent uniform vertices sampled with replacement,
+the proposed center fails for sufficiently many draws.
+
+In dimension $d\ge 1$ put $N=2^d$. Choose an integer $n_d\ge N$ with
+\[
+ N\left(\frac{N-1}{N}\right)^{n_d}<\frac1{d+2}.
+\]
+Such an integer exists by geometric decay. Draw $n_d$ independent
+uniform vertices of $[0,1]^d$ and let $P_d$ be their convex hull.
+Equivalently, each ordered tuple has probability $N^{-n_d}$.
+For a fixed vertex there are $(N-1)^{n_d}$ tuples missing it.
+By the union bound the probability that any vertex is missing is
+less than $1/(d+2)$.
+
+Let $R_d$ be the volume of $P_d$ divided by the cube volume.
+Always $0\le R_d\le1$. When all vertices occur, the hull is the
+whole cube, since the convex hull of a product of finite coordinate
+sets is the product of their convex hulls. Consequently
+\[
+  1-\frac{1}{d+2}<\Pr(R_d=1)\le\mathbb E R_d\le1.
+\]
+Thus the expected ratio tends to one and the ratio itself equals
+one with probability tending to one. In contrast,
+$c_d=\sqrt{\log d}/d\le 1/\sqrt d$ tends to zero.
+For all sufficiently large $d$, on $R_d=1$ we have
+$|R_d-c_d|>1/2$. This excludes concentration in probability at the
+proposed center as well as convergence of the expectation to that
+center. The first assertion therefore fails independently of the
+proposed width bound.
+\end{document}
