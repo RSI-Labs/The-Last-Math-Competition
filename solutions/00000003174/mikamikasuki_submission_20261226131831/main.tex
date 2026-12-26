@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A linear measurement lower bound already at rank one}
+\author{TLMC 00000003174}
+\date{}
+\begin{document}
+\maketitle
+Consider exact uniform recovery of real $n\times n$ matrices of rank
+at most one from a fixed linear map $A$ with $m$ scalar outputs.
+We show that $m\ge 2n-1$ for every decoder. In particular this applies
+to nuclear norm minimization, with any fixed rule for breaking ties.
+
+Let $e$ be the first coordinate vector and write $\tilde y=(0,y)$
+for $y\in\mathbb R^{n-1}$. The linear map
+\[
+ (x,y)\longmapsto A(xe^T-e\tilde y^T),
+ \qquad x\in\mathbb R^n,
+\]
+is injective. Indeed, if the output is zero, the two rank-at-most-one
+matrices $xe^T$ and $e\tilde y^T$ give the same measurements.
+Recovery forces them to coincide. Comparing first columns gives
+$x=0$, and comparing first rows then gives $y=0$.
+The domain has dimension $2n-1$, proving the lower bound.
+
+At rank one with equal side lengths, even the logarithm of the
+full ambient dimension is $\log(n^2)=2\log n=o(n)$.
+Thus no constant multiple of that logarithm suffices for arbitrarily
+large dimensions. This contradicts the asserted logarithmic count
+for uniform recovery. The argument allows arbitrary linear measurements
+and requires no probabilistic assumptions.
+\end{document}

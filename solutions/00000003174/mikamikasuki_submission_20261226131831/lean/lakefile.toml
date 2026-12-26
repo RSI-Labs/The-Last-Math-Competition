@@ -1,0 +1,12 @@
+name = "recovery3174"
+version = "0.1.0"
+defaultTargets = ["Recovery3174"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Recovery3174"
+roots = ["Growth3174","Recovery3174","Limit3174"]
