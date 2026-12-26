@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A tight frame with smaller cumulative coherence than a 3D ETF}
+\author{TLMC 00000003164}
+\date{}
+\begin{document}
+\maketitle
+
+We use the cumulative coherence of J. A. Tropp,
+\emph{Greed is Good: Algorithmic Results for Sparse Approximation},
+preprint p.~5, for unit columns
+$\Phi=(\phi_1,\ldots,\phi_N)$ in $\mathbb R^n$:
+\[
+ \mu_1(k)=\max_i\ \max_{\substack{\Lambda\subseteq\{1,\ldots,N\}\setminus\{i\}\\
+ |\Lambda|=k}}
+ \sum_{j\in\Lambda}|\langle\phi_i,\phi_j\rangle|.
+\]
+Take $n=3$, $N=6$, and let $J$ be the $3\times3$ all-ones matrix. Set
+\[
+ U=I-\frac23J,
+ \qquad \Phi=(e_1,e_2,e_3,u_1,u_2,u_3),
+\]
+where $u_1,u_2,u_3$ are the columns of $U$. Since $J^2=3J$, we have
+$U^T=U$ and $U^2=I$, so $U$ is orthogonal. Thus $\Phi$ is the union of two
+orthonormal bases. All columns are unit, pairwise distinct, and
+$\sum_{\phi\in\Phi}\phi\phi^T=2I$.
+
+The entries of $U$ have diagonal magnitude $1/3$ and off-diagonal magnitude
+$2/3$. Relative to any $e_i$, the five other columns have absolute inner
+products $2/3,2/3,1/3,0,0$. The same multiset occurs relative to each $u_i$.
+Consequently
+\[
+ \mu_1(4;\Phi)=\frac23+\frac23+\frac13+0=\frac53.
+\]
+
+For comparison, every unit-norm ETF with $N=6$ columns in dimension $n=3$
+has coherence $c=1/\sqrt5$. Indeed its Gram matrix $G$ satisfies
+$G^2=(N/n)G=2G$, while its diagonal entries are $1$ and all off-diagonal
+entries have modulus $c$. Therefore
+\[
+ 2=(G^2)_{ii}=\sum_j|G_{ij}|^2=1+5c^2,
+ \qquad c=\frac1{\sqrt5}.
+\]
+Every four-term row sum in such an ETF is $4/\sqrt5$. A real ETF with these
+parameters exists. Normalize the six vectors
+\[
+ (0,1,\varphi),\ (0,1,-\varphi),\ (1,\varphi,0),\ (1,-\varphi,0),\
+ (\varphi,0,1),\ (-\varphi,0,1),
+ \qquad \varphi=\frac{1+\sqrt5}{2}.
+\]
+Each has squared norm $\varphi+2$. Every pair has inner product of absolute
+value $\varphi$, with $\varphi/(\varphi+2)=1/\sqrt5$, and their normalized
+outer products sum to $2I$. Hence their cumulative coherence is exactly
+$4/\sqrt5$. But
+\[
+ \frac53<\frac4{\sqrt5},
+ \qquad\text{since}\qquad \frac{25}{9}<\frac{16}{5}.
+\]
+Thus the ETF value is not the minimum of $\mu_1(4)$ among unit-norm
+six-column dictionaries in dimension three. In particular, a universal
+Welch-type lower boundary for this cumulative-coherence objective cannot be
+attained at that ETF value.
+
+The usual Welch bound for single-pair coherence ($k=1$) is unaffected.
+\end{document}

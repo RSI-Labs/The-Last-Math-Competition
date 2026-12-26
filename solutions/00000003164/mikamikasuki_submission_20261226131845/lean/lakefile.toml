@@ -1,0 +1,12 @@
+name = "frames3164"
+version = "0.1.0"
+defaultTargets = ["Frames3164"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Frames3164"
+roots = ["Base3164","Bases3164","Ico3164","Welch3164","Frames3164"]
