@@ -1,0 +1,22 @@
+\documentclass{article}
+\setlength{\emergencystretch}{2em}
+\usepackage{amsmath,amssymb}
+\title{Prescribing least periods in a transitive binary subshift}
+\author{TLMC 00000000101}
+\begin{document}\maketitle
+Let $S$ be any subset of $\{2,3,\dots\}$. We construct a transitive two-sided subshift with least periods exactly $\{1\}\cup S$. Take $S$ to be the primes for the stated problem.
+
+Give $\{0,1\}^{\mathbb Z}$ the product of discrete topologies and let $T x(i)=x(i+1)$. Impose the following rule on every finite interval whose endpoints are ones. List all positions of ones there as $t_0<\dots<t_m$, with $m\ge1$. Put $M=\max_j(t_{j+1}-t_j)$. If
+\[
+ t_m-t_0> 2M,
+\]
+all successive gaps must equal a single element of $S$. Let $X$ consist of the sequences satisfying every such rule. Violations are open cylinders, so $X$ is closed. Translation in either direction preserves the rule, hence $TX=X$. The zero sequence belongs to $X$.
+
+Equivalently, for every pair of ones at $a<b$ and every integer $h>0$ with $2h<b-a$, test whether every block $(i,i+h]$ inside $[a,b]$ contains a one. This test succeeds precisely when $M\le h$: a gap longer than $h$ leaves the block following its left endpoint empty, and otherwise the first one strictly after $i$ occurs by $i+h$. On success require that on $[a,b]$ the ones are exactly the sites $j$ with $s\mid j-a$ for some $s\in S$. The equivalence follows by taking $h=M$ in one direction and using $2M\le 2h$ in the other.
+
+Take nonempty relatively open sets $U,V$ in $X$. Choose within each a nonempty relative cylinder specified on $[-r,r]$, enlarging the two windows to a common radius $r\ge1$ using actual points. Copy their words onto $[-r,r]$ and $[n-r,n+r]$ respectively for any $n>6r$, filling all other sites with zeros. An interval with both endpoint ones in one window inherits its rule from the source point. For endpoint ones in different windows, the gap between the last one of the first and first one of the second is at least $n-2r$. The span is at most $n+2r<2(n-2r)$. Thus no crossing interval triggers the rule. This also covers all-zero words, where no crossing can occur. The resulting point belongs to $U$ and its $n$th shift to $V$, proving even topological mixing.
+
+If a periodic point of period $h>0$ contains a one at $a$, the interval $[a,a+3h]$ has gaps at most $h$ and span $3h$. Hence its gaps are constant, of size $s\in S$. Translation by multiples of $h$ repeats the pattern globally. Indeed $a+h$ is a one, so $s\mid h$. Every integer $i$ is congruent modulo $h$ to a site in $[a,a+h)$, and reduction modulo $h$ preserves congruence modulo $s$. The ones are exactly $a+s\mathbb Z$, so the least period is $s$. Conversely every such residue-class indicator satisfies the rule and has least period $s$. The all-zero point has least period one.
+
+If all returns including multiples are counted, a fixed point provides every positive return time, making the proposed spectrum impossible. The construction uses least periods.
+\end{document}

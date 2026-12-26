@@ -1,0 +1,12 @@
+name = "periods"
+version = "0.1.0"
+defaultTargets = ["Periods"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Periods"
+roots = ["Periods", "Window", "Subshift", "Splice", "Join", "Residue", "PeriodUpper", "Transitive"]
