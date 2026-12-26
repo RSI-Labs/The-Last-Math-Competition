@@ -1,0 +1,12 @@
+name = "scale82"
+version = "0.1.0"
+defaultTargets = ["Scale82"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Scale82"
+roots = ["Scale82", "Deck82", "Minimum82", "Periods82", "Boost82", "Coordinates82", "Action82", "Compact82", "Index82", "Generators82", "Level82", "Discrete82", "Bound82", "Proper82", "Free82", "Surface82", "Kernel82", "Congruence82", "SurfaceProof82", "Hyperbolic82"]
