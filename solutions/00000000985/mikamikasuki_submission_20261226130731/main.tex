@@ -1,0 +1,49 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A transcendental phase in a Weyl--Heisenberg SIC in dimension three}
+\author{TLMC 00000000985}
+\date{}
+\begin{document}
+\maketitle
+Consider the universal assertion about phases in prime dimensions
+below $50$. Choose a transcendental complex number $z$ of modulus
+one. Such numbers exist because the algebraic numbers are countable
+and the unit circle contains the injective image of $\mathbb R$ under
+$x\mapsto(1+ix)/(1-ix)$.
+
+We use the dimension-three family in H. Zhu,
+{\it SIC POVMs and Clifford groups in prime dimensions},
+arXiv:1003.3591, Eq.~(29), and verify its properties directly.
+Let $w=(-1+i\sqrt3)/2$, let $C$ cyclically shift the last coordinate
+to the front, and put $Z=\operatorname{diag}(1,w,w^2)$. For
+$a,b\in\{0,1,2\}$ define
+\[
+ v_{ab}=C^a(0,1,-zw^b)^T,\qquad \psi_{ab}=v_{ab}/\sqrt2.
+\]
+Since $C^a Z^b\psi_{00}=w^b\psi_{ab}$, these rays form a
+Weyl--Heisenberg orbit.
+
+Each $v_{ab}$ has squared norm two. Different shifts have exactly
+one common nonzero coordinate, giving overlap of modulus one.
+Within a shift the distinct columns have overlap $1+w^{b'-b}$,
+also of modulus one since $1+w+w^2=0$.
+Thus the nine unit vectors have pairwise overlap modulus $1/2$.
+For each $b$ the sum of $v_{ab}v_{ab}^*$ over $a$ has diagonal
+entries two and off-diagonal entries $-zw^b$ or its conjugate.
+Summing over $b$ gives $6I$. Consequently
+$\{\psi_{ab}\psi_{ab}^*/3\}$ is a SIC-POVM.
+
+With conjugation in the first argument,
+$2\langle\psi_{00},C^2\psi_{00}\rangle=-z$.
+Moreover the product of the three normalized overlap phases along
+the cycle $00\to20\to10\to00$ is $-z^3$. Rephasing any of the
+vectors leaves this product unchanged. It is transcendental:
+otherwise $z$ would be algebraic over a finite extension of
+$\mathbb Q$, hence algebraic. Thus even rephasing cannot make all
+overlap phases algebraic. This excludes in particular quadratic
+subfields of cyclotomic extensions.
+
+This refutes the universal phase assertion for $d=3$. It leaves
+open the separate dimension-$43$ claim and makes no assertion about
+a selection of one preferred SIC per dimension.
+\end{document}
