@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Every run in all-on Turning Turtles has length one}
+\author{TLMC 00000001205}
+\date{}
+\begin{document}
+\maketitle
+Represent a position by the finite set $S$ of indices of its lights
+that are on, numbered from zero on the left. In normal-play Turning
+Turtles a move turns off an on-light $i$ and optionally toggles one
+light $j<i$. The weight $\sum_{i\in S}(i+1)$ strictly decreases:
+even if the optional toggle turns a light on, it adds at most $i$,
+while the first change subtracts $i+1$. Thus the Grundy value is
+defined recursively as the least nonnegative integer missing from the
+set of option values.
+
+Let $A_n=\{0,\ldots,n-1\}$ and let $g(n)$ be its Grundy value.
+An off-light to the right of all on-lights can never be toggled,
+so omitting trailing off-lights preserves every continuation.
+From $A_{n+1}$ one may turn off light $n$ alone, leaving exactly
+$A_n$. The mex definition therefore gives
+\[
+                 g(n+1)\ne g(n) \qquad(n\ge0).
+\]
+This argument requires no formula for the individual values.
+
+A run is a maximal consecutive block of equal Grundy values.
+In every nonempty block of $m$ consecutive terms, each term begins
+a new run. There are exactly $m$ runs and the average length is
+$m/m=1$. The limiting average is therefore one, contradicting the
+asserted three. The empirical distribution is a point mass at one,
+which corresponds to the endpoint parameter $p=1$ if that parameter
+is allowed for the geometric law on positive integers.
+\end{document}
