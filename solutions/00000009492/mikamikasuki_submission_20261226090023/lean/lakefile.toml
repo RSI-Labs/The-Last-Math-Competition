@@ -1,0 +1,12 @@
+name = "grid9492"
+version = "0.1.0"
+defaultTargets = ["Grid9492"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Grid9492"
+roots = ["Grid9492","Delta9492","Covers9492","Product9492","Sharp9492","Tight9492"]
