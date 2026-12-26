@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\Li}{Li}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\title{Separating two Chebotarev saturation scales in $S_3$\\[3pt]
+\large A disproof of conjecture 00000000022}
+\author{HongLouWang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+In a family of splitting fields of pure cubics, the transposition count is
+always the same prime count modulo $3$. In contrast, the identity count is
+zero up to an arbitrarily large cutoff $p$. The logarithm of the log
+ discriminant is only $O(\log p)$. This disproves the last assertion with
+both the group and the conjugacy class fixed, for open and closed bands.
+\end{abstract}
+
+\section{Statement and thresholds}
+The problem defines the saturation scale as the smallest $x$ at which the
+ratio of $\pi_C(x)$ to its main term first enters the $1/2$-neighborhood
+and remains there permanently. It conjectures that for zero-free extensions
+this scale is at most $\exp(L^{1+o(1)})$, where $L$ is the logarithm of
+the discriminant; if an exceptional zero $\beta$ exists, the saturation
+delay is at least $(1-\beta)^{-1}$ and at most its square; the delay is
+inversely proportional to the width of the zero-free region with
+proportionality constant $1$; and the difference between the saturation
+scales of a fixed conjugacy class $C$ and of the unit class is at most
+a constant multiple of $\log L$.
+
+Only the final conjunct is needed. For a finite Galois extension $F/\Q$
+with group $G$, write $D=|\operatorname{disc}(F)|$, $L=\log D$ and
+\[
+ M_C(y)=\frac{|C|}{|G|}\Li(y),\qquad \Li(y)=\int_2^y\frac{dt}{\log t},
+ \qquad E_C(y)=\left|\frac{\pi_C(y)}{M_C(y)}-1\right|.
+\]
+Here $\pi_C(y)$ counts unramified rational primes $q\le y$ whose arithmetic
+Frobenius belongs to $C$. For $\diamond$ either $<$ or $\le$, put
+\[
+ A_C^\diamond=\{s\in\mathbb R:s>2,\ \forall y\ge s,\ E_C(y)\diamond 1/2\},
+ \qquad S_C^\diamond=\inf A_C^\diamond.
+\]
+These are infima, not assumed attained. The ordinary Chebotarev density
+theorem in its prime-counting form gives $E_C(y)\to0$ for each fixed field
+and class, so both sets are nonempty and the infima are real. No uniform
+version is being invoked. For the closed band right-continuity gives
+attainment when the infimum is above $2$. For the open band a continuous
+crossing may give an unattained endpoint. Our argument covers both cases.
+
+\section{A fixed pair of classes}
+Fix $G=S_3$, $C$ the three transpositions, and $I=\{1\}$.
+\begin{theorem}
+For every $K\ge0$ and every real $B$ there is an $S_3$-extension with
+$L\ge B$ and $S_C^{<}+K\log L<S_I^{\le}$. In fact there are finite witnesses
+$T,p$ such that
+\[
+ E_C(y)<1/2\quad(y\ge T),\qquad T+K\log L<p,\qquad E_I(p)=1.
+\]
+\end{theorem}
+Since $S_J^{\le}\le S_J^{<}$ for either class $J$, the asserted bound on
+the absolute difference fails under either convention. Even a constant
+chosen specifically for this group and this class cannot work.
+
+\paragraph{Construction.}
+Take a prime $p>18$ with $p\equiv1\pmod3$ and set
+\[
+ a=\prod_{\substack{q\le p\text{ prime}\\ q\not\equiv2\pmod3}}q,
+ \qquad F=\Q(x,z),\qquad x^3=a,\quad z\text{ a primitive cube root of unity}.
+\]
+In particular $3p\mid a$ and $a$ is squarefree. The cubic $X^3-a$ is
+irreducible: a rational root would make $a>1$ a perfect cube. It has one
+real root, so complex conjugation exchanges the other two. Its splitting
+field is $F$ and the transitive group on the roots contains a transposition,
+hence is $S_3$. In particular $[F:\Q]=6$, and only the identity fixes both
+$x$ and $z$.
+
+\paragraph{Ramification at primes dividing $a$.}
+Write $\mathcal O$ for the ring of integers of $F$. If $q\mid a$, write
+$a=qb$ with $(q,b)=1$ and take a prime $P$ over $q$. Then $x$ is integral,
+$x^3\in P$, and $x\in P$. Thus $qb\in P^3\subseteq P^2$ and $q^2\in P^2$.
+Multiplying a B\'ezout identity for $q,b$ by $q$ gives $q\in P^2$.
+The ramification index is at least two, so $q\mid D$. In particular $p\le D$.
+
+\paragraph{Bound on the different.}
+We prove $D\mid(9a)^6$, simultaneously excluding ramification at every
+prime not dividing $3a$. For $u=x,z$ and $\sigma\in G$ put
+\[
+ H_u(\sigma)=u^2+u\sigma(u)+\sigma(u)^2.
+\]
+As $\sigma(u)^3=u^3$, this vanishes unless $\sigma(u)=u$, in which case
+it is $3u^2$. Let $w$ belong to the trace dual
+$\mathcal O^*=\{w\in F:\Tr_{F/\Q}(w\mathcal O)\subseteq\Z\}$.
+For every integral $b$ the sum $\sum_\sigma \sigma(w)\sigma(b)$ is integral.
+This property of the coefficients $f(\sigma)=\sigma(w)$ is preserved on
+multiplying them by $H_u(\sigma)$: the new sum is $u^2$ times the old sum
+at $b$, plus $u$ times the old sum at $ub$, plus the old sum at $u^2b$.
+Apply this twice and take $b=xz$. Only the identity contributes, so
+\[
+ \sum_{\sigma\in G}\sigma(w)H_x(\sigma)H_z(\sigma)\sigma(xz)
+ =9x^3z^3w=9aw\in\mathcal O.
+\]
+Thus $9a\in(\mathcal O^*)^{-1}$, the different. Its absolute norm $D$
+divides the norm $(9a)^6$ of the principal ideal $(9a)$.
+
+\paragraph{Identifying Frobenius.}
+For $q\ne3$ unramified, a Frobenius $\sigma$ at a prime $P$ above $q$
+satisfies $\sigma(z)=z^q$ modulo $P$. Equality holds in $F$ because the
+three roots of $X^3-1$ remain distinct in residue characteristic $q\ne3$.
+If $q\equiv1\pmod3$, $\sigma$ fixes $z$ and sends $x$ to $z^ix$ for some
+$i$, so $\sigma^3=1$. If $q\equiv2\pmod3$, $\sigma$ interchanges $z,z^2$,
+so $\sigma^3\ne1$. In $S_3$ precisely the transpositions have cube different
+from the identity. Every prime $2\bmod 3$ is prime to $3a$, and $3$ itself
+ramifies. Consequently, for every $y>2$,
+\[
+ \pi_C(y)=\#\{q\le y:q\text{ prime},\ q\equiv2\pmod3\},
+ \qquad \pi_I(p)=0.
+\]
+Indeed every prime through $p$ either ramifies or has transposition Frobenius.
+
+\paragraph{Choosing the cutoff.}
+The prime number theorem in the fixed progression $2\bmod3$ gives
+$\pi_C(y)\sim y/(2\log y)$. Integration by parts gives
+$\Li(y)=y/\log y-2/\log2+\int_2^y dt/\log^2t\sim y/\log y$
+(the last integral is $O(y/\log^2 y)$ by splitting at $\sqrt y$).
+As $M_C=\Li/2$, some $T>2$ works for all $y\ge T$ independently of $p$.
+On the other hand $a\le p^{p+1}$, so
+\[
+ \log p\le L\le 6(p+2)\log p\le p^3,\qquad
+ \log L\le3\log p\le6\sqrt p.
+\]
+The last inequalities use $p>18$ and $\log u\le u$ for $u>0$. Choose a
+prime $p\equiv1\pmod3$ above $\max\{18,e^B,(6K+T)^2\}$, possible by
+infinitude of primes in this progression. Then $L>B$ and
+$T+K\log L\le T+6K\sqrt p<p$. Since $E_I(p)=1$, every closed-band
+permanent cutoff for $I$ exceeds $p$. Thus
+\[
+ S_C^{<}+K\log L\le T+K\log L<p\le S_I^{\le},
+\]
+proving the theorem. The gap follows from a specific failure at a finite
+argument, not from any decision about membership at an infimum.
+
+\section{Formalization}
+In \texttt{Main.lean}, the theorem \texttt{TLMC.P00000000022.main} negates
+\texttt{ClassComparison} for each of the two predicates on errors,
+\texttt{openBand} and \texttt{closedBand}.
+Each comparison asks for $K\ge0$ and $B$ working for every Galois number
+field with a specified group isomorphism to $S_3$ and $L\ge B$. It writes
+the absolute difference bound as two additive inequalities. This is the
+fixed-group instance of the last conjunct, so its failure suffices.
+
+The construction is in \texttt{Field.lean}. The files \texttt{Ram.lean} and
+\texttt{Disc.lean} prove the discriminant estimates. In \texttt{Frob.lean}
+the Frobenius condition is Mathlib's \texttt{IsArithFrobAt} on prime
+ideals of the ring of integers.
+The definition \texttt{counted} in \texttt{Compare.lean} checks that the
+rational prime is unramified in the ring of integers. The same file
+identifies the conjugacy class and proves both counting statements.
+\texttt{Tail.lean} proves the common permanent bound using Mathlib's prime
+number theorem in arithmetic progressions.
+
+The definition \texttt{scale} takes the infimum in the extended real line,
+so it is total without a choice of default real or an attainment hypothesis.
+The lemma \texttt{scale\_eq\_real} identifies it with the real infimum for
+nonempty tails. \texttt{witnesses} proves the finite inequalities unconditionally;
+\texttt{counterfamily} and \texttt{main} deduce strict separation and the
+negations without assuming any convergence theorem for the identity.
+For clarity, \texttt{real\_witnesses} also derives nonemptiness and the
+ordinary real absolute-difference violation from pointwise convergence of
+the identity error to zero. This last convergence is the classical Chebotarev
+theorem, not reproved in Lean or used as a premise of \texttt{main}.
+The only dependencies reported by the kernel audit of the main theorem
+are \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{document}
