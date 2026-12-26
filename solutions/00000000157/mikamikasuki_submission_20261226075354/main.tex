@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\setlength{\emergencystretch}{2em}
+\title{A chain of triangular and hexagonal rings}
+\author{TLMC 00000000157}
+\begin{document}\maketitle
+For every $k\ge1$ we construct a simple 3-connected plane graph on $12k$ vertices. Both its vertex degrees and its facial lengths lie in $\{3,5\}$.
+
+\paragraph{The blocks.}
+Block $D$ has two disjoint triangles $(u_i)$ and $(v_i)$ with indices modulo three, and a disjoint hexagon $(w_j)$ with indices modulo six. Add exactly the edges $u_iw_{2i}$ and $v_iw_{2i+1}$. Draw these rings in order on a cylinder, connecting corresponding indices in cyclic order without crossings. The two bands have three pentagons each: the face over $u_i u_{i+1}$ uses the path $w_{2i},w_{2i+1},w_{2i+2}$, and the face at the other end uses the path starting at $w_{2i+1}$. Capping the cylinder by its two triangles gives a sphere. Every vertex has degree three.
+
+Block $A$ has just two triangle rings $(u_i),(v_i)$, with edges $u_iv_i$ and $u_iv_{i-1}$ between them. Draw the three matching edges on a cylinder and insert one diagonal per quadrilateral to obtain the other three edges. The band has six triangles, and all vertices have degree four.
+
+\paragraph{Connectivity of the blocks.}
+Delete at most two vertices of $D$. If at most one hexagon vertex was deleted, the surviving hexagon is connected. Each triangle has a nonempty connected remainder, and at least one of its three disjoint edges to the hexagon survives. If both deletions hit the hexagon, both triangles are intact. Four of the six hexagon vertices remain, so some adjacent pair survives (a set without adjacent vertices has at most three, by pairing consecutive vertices). The pair joins the two triangles, and every surviving hexagon vertex attaches to one triangle. In $A$ both triangle remainders are connected and nonempty, and at least one of the three matching edges survives.
+
+\paragraph{Assembly.}
+Take $k$ copies of $D$, inserting one $A$ between each successive pair. Identify the final triangle of each block with the initial triangle of its successor, matching indices and retaining only one copy of each common edge. Equivalently, keep the $k$ copies of $D$ disjoint. For every $1\le t<k$, add only the six edges from $v_i$ in copy $t$ to $u_i,u_{i-1}$ in copy $t+1$. These are all the new edges since both cap triangles of $A$ already lie in the neighboring copies of $D$. The resulting chain has no wraparound. Concatenate the cylindrical bands and cap only the two free ends. This is a spherical embedding, hence planar. Each ring is simple and the only shared edges are ring edges, so there are no loops or parallel edges. The hexagons separate bands and are never faces.
+
+The seams are disjoint. At every seam vertex the degree is $3+4-2=5$. Every vertex of an $A$ block is on a seam, and all other vertices have degree three. The faces are precisely $6k$ pentagons and $6(k-1)+2$ triangles. After deleting at most two vertices, the remainder of each copy of $D$ is connected. Between consecutive copies, the three edges joining corresponding indices form a matching. Each deletion destroys at most one edge of this matching, so at least one edge still connects the two remainders. Induction along the chain proves connectivity. There are
+\[
+12k+6(k-1)-3\cdot 2(k-1)=12k
+\]
+vertices and $18k+6(k-1)=24k-6$ edges. With $12k-4$ faces the Euler characteristic is two. Hence different $k$ give nonisomorphic graphs. This proves infinitude.
+
+\paragraph{The combinatorial embedding in Lean.}
+In each row, labels $0,1,2$ denote the $u_i$, labels $3$ through $8$ denote the $w_j$, and labels $9,10,11$ denote the $v_i$. The theorem
+\texttt{Rings157.conjecture157} uses oriented polygon boundaries to encode the embedding. Each directed edge occurs exactly once. At each vertex $v$, a consecutive triple $(x,v,y)$ sends the neighbor $x$ to $y$. Unique occurrence of directed edges gives a permutation. Even after forgetting row numbers, none of the 54 corners in the block, seam and end templates has its reverse among those corners. Hence no permutation has a fixed point or a cycle of length two. Since there are at most five neighbors, the permutation consists of a single cycle.
+
+For clarity, the topological interpretation of this certificate is as follows. Glue the oriented polygons along oppositely directed copies of each edge. The single cycle at every vertex makes its neighborhood a disk. The result is a connected closed orientable surface, since the underlying graph is connected. Each edge contributes twice to the total boundary length, so the verified identity $2(V+F)=\sum_f |f|+4$ gives Euler characteristic two. By the classification of closed orientable surfaces this is the sphere. Removing a point in a face gives a plane drawing. The Lean statement uses the combinatorial certificate directly.
+
+For the deletion proof, the accompanying Python scripts generate rooted trees for the $1+12+66=79$ possible deletion sets in one block. Lean checks each parent edge and the strict rank decrease to the root, and uses three disjoint matching edges across each seam.
+\end{document}

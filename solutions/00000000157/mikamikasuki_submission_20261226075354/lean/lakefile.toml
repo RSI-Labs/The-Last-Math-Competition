@@ -1,0 +1,12 @@
+name = "rings"
+version = "0.1.0"
+defaultTargets = ["Rings"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Rings"
+roots = ["Rings", "Bands", "Block", "Chain", "Family", "Octa", "Matching", "Tree", "Connect", "Faces", "Global", "Darts", "Euler", "Templates", "Link", "Local", "Lift", "SimpleFaces", "Assembly", "SeamPerm", "CrossSum", "Corners", "Rotation", "VertexLink", "BridgeCount", "Coverage", "Labels"]
