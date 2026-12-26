@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Two different variances in conditional Monte Carlo}
+\author{TLMC 00000006968}
+\date{}
+\begin{document}
+\maketitle
+In conditional Monte Carlo, one replaces a draw of $X$ by the
+conditional expectation $Y=\mathbb E[X\mid\mathcal G]$.
+For one replication the sampling variance is $\operatorname{Var}(Y)$.
+The conditional variance of the original draw is
+\[
+ \operatorname{Var}(X\mid\mathcal G)
+ =\mathbb E[(X-Y)^2\mid\mathcal G].
+\]
+Even when this last quantity is constant, it need not give the
+sampling variance.
+
+Take two equiprobable outcomes, with $X$ equal to $1$ and $-1$,
+respectively. Condition on a constant variable, so that
+$\mathcal G=\{\varnothing,\Omega\}$. Then $Y=\mathbb E[X]=0$
+on both outcomes. The estimate is unbiased and has variance zero.
+On the other hand $(X-Y)^2=1$ everywhere, so the conditional
+variance is identically one. Its expectation is also one.
+
+Thus the asserted equality fails even with exact evaluation of the
+conditional expectation. Averaging any positive number of such
+replications still gives zero.
+\end{document}
