@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{An obstruction to the proposed exponent formula}
+\author{TLMC 00000003889}
+\date{}
+\begin{document}
+\maketitle
+Work in $R=\mathbb F_2[X]$ and take the proper monomial ideal
+$I=(X)$. For any ideal $J$ write
+$E(J)=\{n\in\mathbb N:X^n\in J\}$, with $0\in\mathbb N$.
+Since $X^{n+1}=X X^n$, membership of $n$ in $E(J)$ implies
+membership of $n+1$.
+
+The proposed exponent set is
+\[
+ S=\{2n:n\in E(I)\}\cap\operatorname{Newt}(I),
+\]
+where we identify natural numbers with their real images and
+$\operatorname{Newt}(I)$ is the convex hull of $E(I)$ in $\mathbb R$.
+Here $1\in E(I)$, so $2$ lies in the dilated set.
+Also $2\in E(I)$, so $2$ lies in its convex hull. Thus $2\in S$.
+But $3\notin S$ because $3$ is odd. Consequently $S$ cannot equal
+$E(J)$ for any ideal $J$.
+
+In particular the intersection of ideals in the question cannot
+have the claimed exponent set. This argument needs no choice of
+which Frobenius expansions to intersect. It also applies to any
+initial ideal for this example, since that too is an ideal.
+The contradiction concerns the stated set of multiples $pE(I)$.
+Taking its upward closure would change the formula.
+\end{document}
