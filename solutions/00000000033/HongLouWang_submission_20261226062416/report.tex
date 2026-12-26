@@ -1,0 +1,142 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F_p}
+\title{Sumsets of multiplicative subgroups in prime fields\\[3pt]
+\large Proof of conjecture 00000000033}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\section{Statement and reduction}
+The conjecture asks for a constant $c>0$ such that for each $\varepsilon>0$,
+each prime $p$ and each multiplicative subgroup $H\leq\F^\times$ with
+$1\leq |H|\leq p^{2/3-\varepsilon}$, one has $|H+H|\geq c|H|^{3/2}$.
+Here $H+H=\{u+v:u,v\in H\}$ counts distinct field elements. We prove a
+bound independent of $\varepsilon$ and include the endpoint.
+
+\begin{theorem}
+Let $H\leq\F^\times$ have order $n$, with $n^3\leq p^2$. Then
+\[
+             |H+H|\ \geq\ \frac{1}{72}n^{3/2}.
+\]
+\end{theorem}
+
+Write $b=\lfloor\sqrt n\rfloor$. We will prove $bn\leq36|H+H|$.
+For $1\leq n\leq4$ this follows from $bn\leq8$ and $1+1\in H+H$.
+Henceforth $n\geq5$. Set
+\[
+ S=H\setminus\{-1\},\qquad T=\{(1+x)^n:x\in S\}.
+\]
+For each $z\in T$, choose $a_z\in S$ with $(1+a_z)^n=z$. The map
+\[
+ T\times H\longrightarrow H+H,\qquad (z,u)\longmapsto u(1+a_z)
+\]
+is well defined since $ua_z\in H$. Taking the $n$th power recovers $z$
+by Lagrange's theorem, and then division by $1+a_z\neq0$ recovers $u$.
+Thus $|H+H|\geq n|T|$. It suffices to prove $b\leq36|T|$.
+
+\section{A linearly independent family}
+We use a polynomial with many prescribed multiple roots (Stepanov's method).
+The inequalities $b^2\leq n$ and $(bn)^2\leq n^3\leq p^2$ ensure that
+we can count its free coefficients without any hidden linear relations.
+
+\begin{lemma}
+If the nonnegative integers $m_1,\ldots,m_s$ are pairwise distinct modulo $p$
+and $(X+1)^s$ divides $B=\sum_{i=1}^s a_i X^{m_i}$ in $\F[X]$, then
+all the $a_i$ vanish.
+\end{lemma}
+\begin{proof}
+Induct on $s$, the empty case being immediate. For $s>0$ the product rule
+shows that $(X+1)^{s-1}$ divides
+\[
+ XB'-m_sB=\sum_{i<s}(m_i-m_s)a_iX^{m_i}.
+\]
+Induction gives $a_i=0$ for $i<s$ since $m_i-m_s$ is nonzero in $\F$.
+Now $0=B(-1)=a_s(-1)^{m_s}$ gives $a_s=0$ as well.
+\end{proof}
+
+\begin{lemma}
+The $b^3$ polynomials $f_{kji}=X^{jn+i}(X+1)^{kn}$, indexed by
+$0\leq k,j,i<b$, are linearly independent over $\F$.
+\end{lemma}
+\begin{proof}
+In a putative nontrivial relation, group the terms as
+$\sum_k B_k(X)(X+1)^{kn}=0$, where $B_k=\sum_{j,i}c_{kji}X^{jn+i}$.
+Choose the least $k$ with a nonzero coefficient. Cancel $(X+1)^{kn}$;
+every later term contains $(X+1)^n$, so $(X+1)^n\mid B_k$.
+The $b^2$ integers $jn+i$ are distinct by division with remainder since
+$i<b\leq n$. They are less than $bn\leq p$. As $b^2\leq n$, the preceding
+lemma forces every coefficient of this block to vanish, a contradiction.
+\end{proof}
+
+\section{Prescribing the roots}
+Suppose $36|T|<b$. Set $d=4b$, so $d\leq bn\leq p$, and put $E=X(X+1)$.
+For $f=X^a(X+1)^e$ we have $Ef'=Lf$ with $L=a(X+1)+eX$.
+For each $r\geq0$ there is a polynomial $Q_r$ of degree at most $2r$ with
+\[
+ E^r f^{(r)}=fQ_r.
+\]
+Indeed $Q_0=1$. Differentiating the identity and multiplying by $E$ yields
+\[
+ Q_{r+1}=(L-rE')Q_r+EQ_r'.
+\]
+This recurrence works also for $r=0$ and raises the degree by at most two;
+no division by a field element is needed. Write $Q_{kji,r}$ for the result
+with $f=f_{kji}$.
+
+Seek $F=\sum_{k,j,i} c_{kji} f_{kji}$. For each $z\in T$ and $0\leq r<d$,
+impose the polynomial identity
+\begin{equation}\label{eq:constraints}
+ \sum_{k,j,i} c_{kji}\,z^k X^i Q_{kji,r}(X)=0.
+\end{equation}
+The left side has degree less than $b+2d$. Setting its coefficients to zero
+therefore costs at most $b+2d$ homogeneous linear equations. The total is
+\[
+ |T|d(b+2d)=36|T|b^2<b^3.
+\]
+Consequently there is a nonzero coefficient vector: the map from $b^3$
+coefficients to the list of left-side coefficients has fewer possible outputs
+than inputs, and subtracting two inputs with equal outputs gives the desired
+vector. By independence, $F\neq0$. Each summand has degree $jn+i+kn\leq3bn$,
+so $\deg F\leq3bn$.
+
+For $x\in S$ we have $x^n=1$ and $z=(x+1)^n\in T$. Then
+$f_{kji}(x)=x^iz^k$. Evaluating \eqref{eq:constraints} at $x$ gives
+$E(x)^r F^{(r)}(x)=0$. Since $x\neq0,-1$, all derivatives of orders
+$0,\ldots,d-1$ vanish at $x$. If its multiplicity were $m<d$, writing
+$F=(X-x)^mG$ with $G(x)\neq0$ would give $F^{(m)}(x)=m!G(x)\neq0$
+because $m<p$. Thus $F$ has at least $d|S|$ roots with multiplicity. This gives
+\[
+ 3bn\ \geq\ \deg F\ \geq\ 4b|S|\ \geq\ 4b(n-1)\ >\ 3bn,
+\]
+where the strict inequality uses $n\geq5$. This contradiction proves
+$b\leq36|T|$ and hence $bn\leq36|H+H|$.
+
+Finally $\sqrt n<b+1\leq2b$ for $n\geq1$, so $n^{3/2}\leq72|H+H|$.
+The conjectured hypothesis implies $n\leq p^{2/3}$ by monotonicity in the
+exponent, hence $n^3\leq p^2$. This proves the conjecture.
+
+\section{Lean formalization}
+The theorem \texttt{TLMC.P00000000033.main} in \texttt{Main.lean} quantifies
+one positive real $c$ before all real $\varepsilon>0$, primes $p$ and subgroups.
+The witness is $1/72$. The instance \texttt{Fact p.Prime} makes
+\texttt{ZMod p} a prime field. The subgroup is a \texttt{Subgroup} of its
+units; \texttt{Nat.card H} is its order. The function \texttt{elements}
+takes the image under the underlying field map, which preserves cardinality
+by injectivity. The function \texttt{sumset} uses \texttt{Finset.image$_2$}
+with addition, so repeated sums are counted once. Both fractional powers
+in the statement are real powers.
+
+The modules \texttt{Indep}, \texttt{Jets} and \texttt{Roots} respectively
+prove independence, construct the constrained polynomial and count roots with
+multiplicity. In \texttt{Main}, \texttt{pack} proves the injection and
+\texttt{manyLabels} gives the contradiction. The intermediate theorem
+\texttt{integerBound} proves $bn\leq36|H+H|$ under $n^3\leq p^2$.
+Lean reports only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound} as logical dependencies of the main theorem.
+\end{document}
