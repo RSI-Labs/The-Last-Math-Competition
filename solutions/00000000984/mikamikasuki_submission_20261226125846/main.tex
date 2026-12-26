@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Equal symbol products with different commutators}
+\author{TLMC 00000000984}
+\date{}
+\begin{document}
+\maketitle
+Use the Hardy basis $e_j=z^j$, $j\ge0$, on the unit circle.
+Identify the negative modes $z^{-1-i}$ with $e_i$ by the linear
+flip. Thus the Toeplitz and Hankel matrices for a symbol $f$ have
+entries $\widehat f(i-j)$ and $\widehat f(-1-i-j)$, respectively.
+For $f=z^k$, acting on coefficients $x$ extended by zero at negative
+indices, the outputs in slot $i$ are $x_{i-k}$ and $x_{-1-i-k}$.
+
+Write $A(f,g)=H_f T_g-T_g H_f$. Compare
+\[
+ (f,g)=(z^{-1},1)\quad\text{and}\quad (f,g)=(z^{-2},z).
+\]
+Both products equal $z^{-1}$. The first commutator vanishes since
+$T_1$ is the identity. In the second pair, $T_z$ is the forward
+shift and $H_{z^{-2}}$ exchanges $e_0,e_1$ and kills the remaining
+basis vectors. Hence $A(z^{-2},z)e_0=e_0-e_2$.
+In particular this finite-rank commutator has positive Schatten norm.
+
+If $cB(fg)\le\|A(f,g)\|_{S_p}\le C B(fg)$ with positive constants,
+the first pair forces $B(z^{-1})\le0$ and the second forces
+$B(z^{-1})>0$. This rules out even an arbitrary quantity depending
+only on the product, including its Besov norm.
+
+The formal proof works on coefficient sequences. For monomial
+symbols every Hankel matrix has finite support, as does its
+commutator with a shift or backward shift. The proof uses only that
+the zero matrix has norm zero and a nonzero entry forces positive
+norm. It suffices to use entry $(0,0)$.
+\end{document}
