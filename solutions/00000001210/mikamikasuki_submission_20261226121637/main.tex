@@ -1,0 +1,49 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{The limiting graph of octal game 4.7}
+\author{TLMC 00000001210}
+\date{}
+\begin{document}
+\maketitle
+\setlength{\emergencystretch}{2em}
+The specified example has box dimension $1$, rather than $1/2$,
+under the affine normalization of the stated windows to the unit square
+and Hausdorff convergence of the resulting compact sets.
+
+\paragraph{Game values.}
+We use the standard octal notation $d_0.d_1d_2\ldots$ of R.~K.~Guy,\linebreak
+\emph{Anyone for Twopins?} (octal code table). In normal play the digit $4$ permits splitting a heap into two
+positive heaps without removal. The digit $7$ permits removing one
+counter and leaving zero, one or two positive heaps. Thus for $n>0$
+the options have values $g(n-1)$ and
+$g(a)\mathbin{\mathrm{xor}}g(b)$ for $a,b>0$ with
+$a+b\in\{n-1,n\}$. Here the empty position has value $g(0)=0$.
+Every component is smaller than $n$. We prove by induction that
+$g(n)=1$ for odd $n$ and $g(n)=2$ for positive even $n$.
+
+The single counter moves only to zero. Thereafter, split values are
+either $0$ (equal parities) or $3$ (opposite parities).
+For even $n$, removing one gives value $1$ and splitting into
+$1,n-1$ gives zero, so the least excluded value is $2$.
+For odd $n\ge3$, removing one gives $2$ and splitting the remainder
+into $1,n-2$ gives zero. The least excluded value is $1$.
+
+\paragraph{Limit and box count.}
+For $N\ge4$ the cutoff $g(n)\le\sqrt N$ retains every point.
+The normalized graph is
+\[
+ W_N=\{((n-N)/N,g(n)/\sqrt N):N\le n\le 2N,\ n\in\mathbb N\}.
+\]
+Each point is within $2/\sqrt N$ of $S=[0,1]\times\{0\}$.
+Conversely for $(x,0)\in S$ take $n=N+\lfloor Nx\rfloor$.
+The horizontal error is at most $1/N$ and the vertical error at most
+$2/\sqrt N$. Thus the Hausdorff distance tends to zero.
+
+At mesh $1/m$, the occupied half-open cells have indices
+$(0,0),\ldots,(m,0)$, including the right endpoint. Hence
+$\log(m+1)/\log m\to1$. These meshes suffice since consecutive
+scales have bounded ratio and each cell of one intersects a bounded
+number of cells of the other at comparable scales. This refutes the
+claim for 4.7. The separate existence question for other games remains
+open here.
+\end{document}
