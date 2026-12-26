@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Four linear measurements suffice for one-jump TV recovery}
+\author{TLMC 00000003181}
+\date{}
+\begin{document}
+\maketitle
+Consider uniform exact recovery by total variation minimization
+with freely chosen noiseless linear measurements. For every signal
+length $n+1\ge2$, put $u_i=x_{i+1}-x_i$ for $0\le i<n$.
+Measure $x_0$ and the three numbers
+\[
+ \sum_i u_i,\qquad \sum_i i u_i,\qquad \sum_i i^2 u_i.
+\]
+The map does not use the location or height of a jump.
+
+Suppose the differences of $x$ vanish outside $j$ and let $a=u_j$.
+Take any $y$ with the same measurements and no larger total variation,
+and write $v_i=y_{i+1}-y_i$. Then
+\[
+ \sum_i v_i=a,\qquad \sum_i |v_i|\le |a|,\qquad
+ \sum_i(i-j)^2v_i=0.
+\]
+The last equality follows by expanding the square and matching the
+three moments. Choose $s=1$ for $a\ge0$ and $s=-1$ otherwise.
+The terms $|v_i|-sv_i$ are nonnegative and their sum is at most
+$|a|-sa=0$. Thus $|v_i|=sv_i$ for every $i$. Multiplying the last
+moment identity by $s$ gives
+$\sum_i(i-j)^2|v_i|=0$. Every term is nonnegative, so $v_i=0$
+away from $j$, and $v_j=a$. Since the first samples agree, $y=x$.
+
+Thus the given signal is the unique minimizer. For one jump the
+minimum measurement count is bounded by four independently of length,
+whereas $\log(n+1)$ diverges. This rules out the proposed necessary
+growth rate. The argument does not impose a random measurement
+ensemble or a noise stability requirement.
+\end{document}

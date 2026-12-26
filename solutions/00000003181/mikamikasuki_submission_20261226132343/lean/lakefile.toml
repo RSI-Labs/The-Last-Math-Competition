@@ -1,0 +1,12 @@
+name = "tv3181"
+version = "0.1.0"
+defaultTargets = ["TV3181"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "TV3181"
+roots = ["Signal3181","Moment3181","TV3181"]
