@@ -1,0 +1,215 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{R(4,k)}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathrm{N}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\ex}{\mathbb E}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{The cubic exponent of $R(4,k)$\\[3pt]\large Proof of conjecture 00000000053}
+\author{HongLouWang}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+\section{Statement and formalization}
+Let $\R$ be the least $N$ such that every simple graph on $N$ vertices contains a
+four-clique or an independent set of size $k$. The conjecture says that $\R$ is
+exactly of order $k^{3+o(1)}$ and that the exponent three cannot be improved.
+\begin{theorem}
+As $k$ tends to infinity through the positive integers,
+\[
+ \lim_{k\to\infty}\frac{\log \R}{\log k}=3.
+ \qquad\text{For all real $a<3$ and $C$, eventually }\R>Ck^a.
+\]
+\end{theorem}
+The first assertion is equivalent to the stated asymptotic: for $k>1$ write
+$\R=k^{3+e(k)}$ with $e(k)=\log \R/\log k-3$. The second rules out even
+an upper bound with an arbitrary constant at any smaller fixed power.
+
+The Lean theorem \code{TLMC.P00000000053.main} in \code{Main.lean} is the
+conjunction displayed above, using \code{Tendsto} and eventual inequalities at
+\code{atTop} on the naturals. In \code{Main/Ramsey.lean}, \code{Forces k N}
+tests every symmetric, irreflexive relation with no four-clique, tested by the six required
+edges, on every finite subset of its domain of size at least $N$. It requires
+an independent subset of size at least $k$ (\code{HasInd}). Irreflexivity forces
+the four vertices in a clique to be distinct. Every finite graph is covered by
+taking the domain to be its vertex set. Conversely, restricting the relation to
+the finite subset gives just such a graph. Testing sizes at least $N$ rather
+than exactly $N$ is equivalent by restriction to $N$ vertices; one can also
+trim any larger independent set to size $k$. The definition \code{R4 k} takes
+the least such $N$ by \code{Nat.find}, using the following existence proof.
+
+\paragraph{Upper bound.}
+Every triangle-free graph on at least $k^2$ vertices has an independent
+$k$-set. Induct from $k=0$. At the step to $k+1$, choose a vertex $v$.
+If it has at least $k+1$ neighbors, they are independent. Otherwise removing
+$v$ and its neighbors leaves at least $(k+1)^2-1-k\ge k^2$ vertices;
+apply induction and add $v$. Similarly every four-clique-free graph on at least
+$(k+1)^3$ vertices has an independent $(k+1)$-set: the neighborhood of $v$
+is triangle-free, so if its size is at least $(k+1)^2$ we are done. Otherwise
+removing it and $v$ leaves at least $(k+1)^3-(k+1)^2\ge k^3$ vertices.
+The same induction proves $\R\le k^3$.
+
+\section{A graph of secants}
+For the lower bound we use the Hermitian unital construction of Mattheus and
+Verstraete~\cite{MV}, with elementary counting estimates sufficient for the
+exponent. We prove all needed properties below. Fix $n\ge1$, $q=2^n$ with
+$64n+8\le q$, and write $\bar x=x^q$ in $F=\F_{q^2}$. This is a field
+automorphism with $\bar{\bar x}=x$ since $x^{q^2}=x$. Put
+$\N x=x\bar x$, $\Tr x=x+\bar x$. Use the points and lines
+\[
+ P=\{(x,y)\in F^2:\Tr y=\N x\},\qquad
+ V=\{(a,b)\in F^2:\N a+\Tr b\ne0\},
+\]
+where $(a,b)$ denotes the line $y=ax+b$. The graph vertices will be the lines.
+
+\paragraph{Incidence counts (\code{Unital}).}
+A trace equation has at most $q$ solutions by the degree of $X^q+X-c$.
+Thus $|P|\le q^3$, and at most $q^3$ lines were excluded, so
+$q^4/2\le |V|\le q^4$. The nonzero norms take values among the nonzero
+fixed elements of conjugation. There are at most $q-1$ such elements by
+$X^q-X$, and at most $q+1$ preimages of each by $X^{q+1}-c$.
+Since $(q-1)(q+1)=q^2-1$, all these bounds must be attained. On a line
+in $V$ the curve equation reads $\N(x-\bar a)=\N a+\Tr b$. Its right
+side is fixed and nonzero, so the line contains $q+1$, in particular at
+least $q$, points of $P$. Two distinct lines have at most one common point.
+
+\paragraph{Edges (\code{Graph}).}
+For every incidence of a line $a$ with a point $p$, choose a bit $c(a,p)$.
+Join lines if they meet in $P$ and their bits there differ. No triangle
+can have two of its intersections equal: then all three coincide by
+uniqueness, requiring three pairwise different bits. We show that no choice
+of the bits gives a four-clique.
+
+\begin{lemma}[\code{noON} in \code{Main/Geometry.lean}]
+Four distinct lines cannot meet pairwise on the curve with no three concurrent.
+\end{lemma}
+\begin{proof}
+Suppose the first three form a triangle with vertices $p,r,u$. Write a point
+$p=(x_p,y_p)$ and put $H(p,r)=y_p+\bar y_r-x_p\bar x_r$, so $H(p,p)=0$
+on the curve. Let $t(p)=y_p-\alpha x_p-\beta$ for the fourth line
+$y=\alpha x+\beta$. None of $t(p),t(r),t(u)$ vanishes. For the intersection
+$z$ of this line with side $pr$, put $A=t(r)$ and $B=t(p)$. In homogeneous
+coordinates $X_p=(x_p,y_p,1)$ one has
+$A X_p-B X_r=(A-B)X_z$: on the side, $t$ is affine in $x$ and vanishes at
+$x_z$, which gives the first coordinate, and the side equation gives the second.
+Evaluating the form $Y\bar Z+Z\bar Y-X\bar X$ on both sides and using the
+three curve equations gives
+\[
+ A\bar B H(p,r)=-B\bar A H(r,p).
+\]
+Multiply this equality around the three sides and cancel the nonzero product
+of the three $t$-values and their conjugates. It follows that
+\[
+ H(p,r)H(r,u)H(u,p)+H(r,p)H(u,r)H(p,u)=0.
+\]
+But the left side is the determinant of the matrix $[H(i,j)]_{i,j=p,r,u}$,
+whose diagonal vanishes. If $M$ has rows $X_p,X_r,X_u$, the matrix is
+$M J\bar M^{\mathsf T}$, where $J$ has entries $J_{11}=-1$,
+$J_{23}=J_{32}=1$ and all others zero. Since $\det J=1$, its determinant is
+$\N(\det M)\ne0$ by noncollinearity. In Lean this last identity is checked by
+expansion, with the signed area
+$(x_p-x_r)(y_u-y_r)-(x_u-x_r)(y_p-y_r)$ in place of $\det M$.
+\end{proof}
+Consequently a four-clique would force a concurrent triangle, already excluded.
+
+\section{Choosing all cuts simultaneously}
+We need the graph to be dense even inside sets much smaller than $V$.
+Give each pair in $V\times P$ an independent fair bit, ignoring the bits on
+nonincidences. We claim that some choice has the following property:
+for every $S\subseteq V$ of size $s\ge 8q^2$ and every $b:P\to\{0,1\}$,
+\begin{equation}\label{eq:cut}
+ \sum_{p\in P}|\{v\in S:p\in v,\ c(v,p)\ne b(p)\}|\ \ge\ qs/8 .
+\end{equation}
+Here $p\in v$ means incidence. For fixed $S,b$ there are $m\ge qs$ incidences
+under consideration. If $L$ counts matches with $b$, then
+$\ex 4^L=(5/2)^m$ by multiplying the two-choice averages.
+Failure implies $L>7m/8$, so its probability is at most
+$(5/2)^m4^{-7m/8}\le 2^{-m/4}$, using $5^4\le 2^{10}$.
+In \code{Random}, the same estimate is used for integral exponents $j$ with
+$4j\le m$, after clearing denominators.
+
+Take $j=2+4n+4ns+q^3$. Indeed $4j\le qs$: we have $4q^3\le qs/2$
+and $8+16n+16ns\le (32n+4)s\le qs/2$ since $s\ge2$.
+There are at most $q^4+1\le 2^{1+4n}$ possible sizes, at most
+$q^{4s}=2^{4ns}$ sets of each size, and at most $2^{q^3}$ functions $b$.
+Summing the failure bounds $2^{-j}$ first at fixed size, then over sizes,
+gives at most $1/2$. Fix bits satisfying~\eqref{eq:cut}.
+
+For each such $S$, let $b(p)$ be a majority bit among the lines of $S$
+through $p$, breaking ties arbitrarily. Let $f_p$ count lines on the other
+side of the cut. At least $f_p^2$ ordered edges run from that side to the
+majority side, and different points contribute disjoint ordered edges.
+Writing $D_S$ for the sum of the degrees in $S$, Cauchy--Schwarz gives
+\[
+ q^2s^2\le64\Big(\sum_p f_p\Big)^2\le64|P|\sum_p f_p^2\le64q^3 D_S.
+\]
+Thus some vertex in $S$ has degree at least $s/(64q)$ (\code{dense}).
+
+\section{Covering independent sets and taking a sample}
+Write $N=|V|$, $d=64q$, $m_0=8q^2$. A container is simply a vertex subset;
+we want a small family such that every independent set lies in one member.
+
+\paragraph{One step (\code{Container}).}
+For any $S$, we can cover all its independent sets by at most $|S|+1$
+subsets $T\subseteq S$, each satisfying
+\[
+ |T|\le m_0\quad\text{or}\quad (d+1)|T|\le d|S|.
+\]
+If $|S|\le m_0$, take $S$. Otherwise choose $v$ with at least $|S|/d$
+neighbors in $S$. Independent sets containing $v$ lie in $S$ minus these
+neighbors, leaving at most $(1-1/d)|S|\le d|S|/(d+1)$.
+For those omitting $v$, recurse on $S\setminus\{v\}$. Induction gives the
+asserted count and size bounds, since the recursive parent is smaller.
+
+Starting at $V$, replace each container by this cover for $h=256qn=4nd$
+steps. We get at most $(N+1)^h$ containers. Any final container larger than
+$m_0$ must have shrunk at every step, hence has size at most
+$N(d/(d+1))^h\le q^4/2^{4n}=1$ by $(1+1/d)^d\ge2$, a contradiction.
+In particular the resulting family $\mathcal C$ satisfies the relaxed bound
+$|T|\le 8q^2+256qn\le12q^2$ used in the next step.
+
+\paragraph{Sampling (\code{Sample}).}
+Color the vertices independently and uniformly with $q$ colors. For fixed
+$T\in\mathcal C$ and color $i$, let $X_{T,i}$ count the vertices of $T$ of
+color $i$. The product of the one-vertex averages yields
+\[
+ \ex 2^{X_{T,i}}=(1+1/q)^{|T|}\le \exp(12q)\le 2^{24q}.
+\]
+Put $K_n=4096qn^2$. Since $N+1\le q^5$, the expected sum over all pairs
+$(T,i)$ of these weights is at most
+\[
+ (N+1)^h q\,2^{24q}\le 2^{1280qn^2+n+24q}<2^{K_n}.
+\]
+Some coloring therefore has $X_{T,i}<K_n$ for every pair. Its largest color
+class has at least $N/q\ge q^3/2$ vertices. In the induced graph on this
+class every independent set is still in a container, hence has size less
+than $K_n$. This proves the finite lower bound used in \code{R4\_lower}:
+for every $k\ge K_n$, $2\R\ge q^3$.
+
+\section{Passing to all integers}
+The condition $64n+8\le2^n$ holds for $n\ge10$ by induction. For large $k$
+choose $n$ with $K_n\le k<K_{n+1}$; then $n\to\infty$. We have
+\[
+ \log \R\ge 3n\log 2-\log 2,\qquad
+ \log k\le \log 4096+(n+1)\log 2+2\log(n+1).
+\]
+For fixed $a<3$ and real $D$, put $b=\max(a,0)$. Subtracting $D$ and $b$
+times the second right side from the first gives a quantity tending to
+$+\infty$, since $(3-b)\log 2>0$ and $\log(n+1)=o(n)$. Eventually
+$\log \R>D+a\log k$. Taking $D=0$ and using $\R\le k^3$ gives the claimed
+limit; taking $D=\log\max(C,1)$ gives the strict power comparison.
+This is \code{growth}, applied in \code{main}. The Lean dependency check
+returns only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+
+\begin{thebibliography}{1}
+\bibitem{MV} S.~Mattheus and J.~Verstraete,
+The asymptotics of $r(4,t)$, \emph{Annals of Mathematics} \textbf{199} (2024), 919--941.
+\end{thebibliography}
+\end{document}
