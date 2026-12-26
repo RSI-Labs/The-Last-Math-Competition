@@ -1,0 +1,79 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem*{theorem}{Theorem}
+\newcommand{\T}{\mathbb T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\begin{document}
+\begin{center}
+{\small THE LAST MATH COMPETITION \quad / \quad 00000000061}\par\medskip
+{\LARGE\bfseries Prime gaps rule out a prime spectral set}\par\medskip
+HongLouWang
+\end{center}
+
+\section*{Statement}
+Equip $\T=\mathbb R/\Z$ with Haar probability measure $\mu$. Write $e_j(x)=e^{2\pi i jx}$ for $j\in\Z$ and let $\mathbb P$ be the positive primes.
+\begin{theorem}
+There is no measurable $E\subseteq\T$ for which the exponentials
+$\{e_\lambda|_E:\lambda\in\Lambda\}$, with $\Lambda=\{0\}\cup\mathbb P\cup(-\mathbb P)$,
+form an orthogonal basis of $L^2(E,\mu;\C)$.
+\end{theorem}
+
+\section*{Proof}
+Suppose such an $E$ exists. Write $r=\mu(E)$ and $v_j=e_j|_E$. Since $|e_j|=1$, every $v_j$ has squared norm $r$. In particular $r>0$: the vector $v_0$ belongs to the basis and cannot be zero.
+
+\paragraph{Two uses of Parseval.}
+The Fourier coefficients of the indicator of $E$ are
+\[
+ A(k)=\int_E e^{-2\pi i kx}\,d\mu(x),\qquad k\in\Z.
+\]
+With the inner product conjugate-linear in the first argument, we have
+$\langle v_\lambda,v_n\rangle=A(\lambda-n)$.
+The vectors $v_\lambda/\sqrt r$ for $\lambda\in\Lambda$ form an orthonormal basis.
+Applying Parseval in $L^2(E)$ to $v_n$, for \emph{any} integer $n$, gives
+\[
+ r=\|v_n\|^2=\sum_{\lambda\in\Lambda}
+ \left|\left\langle \frac{v_\lambda}{\sqrt r},v_n\right\rangle\right|^2
+ =\frac1r\sum_{\lambda\in\Lambda}|A(\lambda-n)|^2.
+\]
+Thus the nonnegative weights $w(k)=|A(k)|^2$ satisfy
+\begin{equation}\label{shift}
+ \sum_{\lambda\in\Lambda} w(\lambda-n)=r^2 \qquad(n\in\Z).
+\end{equation}
+On the other hand, Parseval on the \emph{whole torus}, applied to $\mathbf 1_E$, gives
+\[
+ \sum_{k\in\Z}w(k)=\|\mathbf 1_E\|_{L^2(\T)}^2=r<\infty.
+\]
+Consequently there is a finite $S\subset\Z$ such that
+\begin{equation}\label{tail}
+ \sum_{k\notin S} w(k)<r^2.
+\end{equation}
+Equations \eqref{shift} and \eqref{tail} force every translate $n+S$ to meet $\Lambda$:
+otherwise the distinct integers $\lambda-n$ would all lie outside $S$, and the sum in \eqref{shift} would be at most the tail in \eqref{tail}.
+
+\newpage
+\paragraph{A translate missing all frequencies.}
+Choose an integer $R\geq 0$ with $S\subseteq[-R,R]$, and set
+\[
+ M=2R+2,\qquad n=M!+R+2.
+\]
+For every $k\in S$ the integer $n+k$ has the form $M!+d$, where
+$d=R+2+k$ satisfies $2\leq d\leq M$. Hence $d$ divides $M!$ and so divides $M!+d$.
+Since $1<d<M!+d$, this number is composite. It is also positive, excluding both zero and the negative primes. Thus $(n+S)\cap\Lambda=\varnothing$, the required contradiction.\hfill$\square$
+
+\section*{Formalization}
+The Lean theorem \texttt{TLMC.P00000000061.main} in \texttt{lean/Main.lean} negates the existence of a set $E$ satisfying both measurability and the orthogonal basis property. Its definitions and the two Parseval arguments are in \texttt{TLMC/P00000000061/Analytic.lean}.
+
+\paragraph{Space and functions.}
+\texttt{Torus} is Mathlib's \texttt{AddCircle} of period $1$, with the normalized measure \texttt{haarAddCircle}. The space is the complex \texttt{Lp} space of exponent $2$ for the restriction of this measure to $E$. This is the usual $L^2(E)$: values off $E$ do not affect the equivalence class and a function on $E$ can be extended by zero. The predicate \texttt{MeasurableSet} uses the Borel structure. If measurability is taken in the Lebesgue completion, every such set agrees almost everywhere with a Borel set. Replacing it by that representative leaves the restricted measure and all the exponential classes unchanged, so the same conclusion holds.
+
+\paragraph{Basis condition.}
+The subtype \texttt{PrimeSpectrum} indexes zero and the two signs of each natural prime. The vector \texttt{expLp E j} is the class of \texttt{AddCircle.fourier j}, which is $e_j$ at period $1$. The predicate \texttt{IsOrthoBasis} requires nonzero vectors, pairwise orthogonality, and that only zero be orthogonal to the entire family. The last condition is equivalent to density of the linear span, since in a Hilbert space the double orthogonal complement of a subspace is its closure. No unit-norm hypothesis is imposed.
+
+\paragraph{Proof correspondence.}
+\texttt{parseval} normalizes the family, constructs a Hilbert basis from the trivial orthogonal complement, and proves $r>0$ and \eqref{shift}. The lemma \texttt{hasSum\_sq\_A} applies Mathlib's circle Parseval theorem to the indicator. In \texttt{Main.lean}, \texttt{gap} constructs the factorial translate, and \texttt{small\_shift} uses the injection $\lambda\mapsto\lambda-n$ into the complement of $S$ to bound the shifted sum. The main theorem applies this bound with threshold $r^2$.
+
+\paragraph{Verification.}
+The project builds with \texttt{lake build} in \texttt{lean/}. The dependencies reported for the theorem are \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{document}
