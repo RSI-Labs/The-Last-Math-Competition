@@ -1,0 +1,12 @@
+name = "graph1210"
+version = "0.1.0"
+defaultTargets = ["Graph1210"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Graph1210"
+roots = ["Box1210","Window1210","Octal47","Graph1210"]
