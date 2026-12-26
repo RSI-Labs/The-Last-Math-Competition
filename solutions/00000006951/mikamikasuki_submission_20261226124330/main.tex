@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath}
+\title{The sign of the integrand does not determine an optimal proposal}
+\author{TLMC 00000006951}
+\date{}
+\begin{document}
+\maketitle
+Consider one-draw importance sampling on two points, with uniform
+target measure. We minimize variance among full-support proposals
+$(q,1-q)$, where $0<q<1$. For integrand values $(a,b)$ the
+importance-weighted estimate takes the values
+\[
+ \frac{a}{2q}\quad\text{and}\quad\frac{b}{2(1-q)}
+\]
+with probabilities $q$ and $1-q$. Its expectation is $(a+b)/2$.
+
+Take $(a,b)=(1,2)$ or $(2,1)$. In both cases the variance is
+\[
+ q\left(\frac{a}{2q}-\frac32\right)^2+
+ (1-q)\left(\frac{b}{2(1-q)}-\frac32\right)^2.
+\]
+Both weights are positive. The sum is zero precisely when both
+estimates equal $3/2$, or equivalently when $q=a/3$. This gives
+the unique minimum, since all other proposals have positive variance.
+
+The two integrands have identical signs $(+,+)$ but their unique
+optimal first-point probabilities are $1/3$ and $2/3$. No rule based
+only on the sign can therefore supply an optimal distribution for both.
+\end{document}
