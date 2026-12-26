@@ -1,0 +1,12 @@
+name = "star3166"
+version = "0.1.0"
+defaultTargets = ["Star3166"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Star3166"
+roots = ["Star3166"]
