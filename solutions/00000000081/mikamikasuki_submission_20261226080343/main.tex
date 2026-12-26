@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Prime gaps obstruct an exponential counting law}
+\author{TLMC 00000000081}
+\date{}
+\begin{document}
+\maketitle
+Let $N(x)$ count primitive closed geodesics of length at most $x$ whose
+length is exactly a prime integer. The asserted order of growth is impossible
+even if one allows arbitrary multiplicities at the primes. In fact this
+obstruction applies to any collection of objects with a real length function
+and any predicate selecting the objects to count.
+
+Write $H(x)=e^x/(x^2\log x)$ for $x>1$. Suppose that there are constants
+$a,b>0$ and $X$ such that
+\[
+ aH(x)\le N(x)\le bH(x)\qquad(x\ge X,\ x>1).
+\]
+This two-sided comparison is already weaker than an asymptotic equivalent
+with a positive leading constant. Choose a positive integer $d$ with
+$e^d>8b/a$. Choose an integer $r\ge d+1$ sufficiently large that
+$x=r!+1\ge\max\{X,2,d\}$. The interval $(x,x+d]$ contains no prime:
+each integer there is $r!+j$ for $2\le j\le d+1$, and $j$ is a proper
+divisor. Thus the sets counted at the two endpoints are identical.
+In particular $N(x+d)=N(x)$.
+
+Since $x+d\le 2x\le x^2$, we have $(x+d)^2\le4x^2$ and
+$\log(x+d)\le2\log x$. Consequently
+\[
+ bH(x)\ge N(x)=N(x+d)\ge aH(x+d)
+ \ge \frac{ae^d}{8}H(x)>bH(x),
+\]
+a contradiction. If the cutoff is taken strictly, the same argument works
+because $x$ can also be chosen composite by taking $x=r!+2$ and $r\ge d+2$.
+
+\paragraph{Formal statement.}
+The theorem \texttt{Prime81.conjecture81} quantifies over the type of objects,
+the real length function and the selection predicate. Take the objects to be
+closed geodesics of the given modular surface and the predicate to be
+primitivity. No geometry of this surface enters the proof. A finite upper
+bound on the count requires finite counting sets at large cutoffs, hence at
+all cutoffs by inclusion. The proof compares the sets themselves before
+taking their cardinalities. It does not decide whether any prime length occurs.
+\end{document}
