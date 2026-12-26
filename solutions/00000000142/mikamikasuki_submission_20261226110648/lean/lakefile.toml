@@ -1,0 +1,12 @@
+name = "prime142"
+version = "0.1.0"
+defaultTargets = ["Prime142","PrimePairs142","Trace142","Quadratic142"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Prime142"
+roots = ["NoCLT142","Escape142","PrimeMatrix142","Prime142","PrimePairs142","Trace142","Quadratic142"]
