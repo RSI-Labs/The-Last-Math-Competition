@@ -1,0 +1,12 @@
+name = "exponents3889"
+version = "0.1.0"
+defaultTargets = ["Exponents3889"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Exponents3889"
+roots = ["Exponents3889"]
