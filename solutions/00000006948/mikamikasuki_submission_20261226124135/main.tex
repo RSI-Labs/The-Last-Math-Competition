@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A one-point test for the proposed variance identity}
+\author{TLMC 00000006948}
+\date{}
+\begin{document}
+\maketitle
+Use the usual star discrepancy in dimension one. Start with the
+single point $0$ in base two. This is a $(0,0,1)$-net, since the
+only elementary interval of volume one is the whole unit interval
+$[0,1)$. Apply Owen scrambling and denote the resulting point by $X$.
+The argument works for every random point, independently of the
+distribution of its digits.
+
+For the integrand $f\equiv 1$, the one-point estimate $f(X)$ is
+identically one. Its expectation equals the integral of $f$ on
+$[0,1)$ and its variance is zero. Yet for each point $x$,
+\[
+ D^*(\{x\})=\sup_{0\le t\le1}
+ \left|\mathbf 1_{\{x<t\}}-t\right|\ge \tfrac12 .
+\]
+Indeed, at $t=1/2$ the indicator is either zero or one, and either
+choice gives absolute error $1/2$. Thus the squared discrepancy
+is at least $1/4$ for every realization. This disproves the claimed
+equality while preserving unbiasedness in the example.
+\end{document}
