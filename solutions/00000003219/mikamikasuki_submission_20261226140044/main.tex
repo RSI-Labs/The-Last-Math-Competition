@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Constant fiber Hilbert polynomial over a nonreduced base}
+\author{TLMC 00000003219}
+\date{}
+\begin{document}
+\maketitle
+Let $A=\mathbb Z/4\mathbb Z$, $I=(2)$, and $B=A/I$.
+Over $S=\operatorname{Spec} A$ take the closed subscheme
+$X=\operatorname{Spec} B$ of $\mathbb P^0_S=S$. Thus the family is
+projective and of finite presentation.
+
+Every prime contains the nilpotent element $2$, and $B$ is a field,
+so $S$ has a single point. For every field $K$ over $A$ we have
+$B\otimes_A K=K/2K=K$. The corresponding fiber is the whole
+$\mathbb P^0_K$, with homogeneous coordinate ring $K[T]$.
+Each degree $n\ge0$ has basis $T^n$, so the Hilbert function and
+Hilbert polynomial are both identically one, even on geometric fibers.
+
+On the other hand, tensor the injection $I\hookrightarrow A$ with $B$.
+The induced map
+\[
+ I\otimes_A B=I/I^2\longrightarrow A\otimes_A B=B
+\]
+is zero, and its source is nonzero since $I^2=0$ and $2\ne0$ in $A$.
+Hence $B$ is not flat over $A$, disproving the converse as stated.
+The fiber calculation loses the nilpotent direction, which explains
+why checking all graded dimensions cannot repair the converse here.
+\end{document}
