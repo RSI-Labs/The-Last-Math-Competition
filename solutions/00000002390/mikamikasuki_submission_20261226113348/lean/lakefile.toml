@@ -1,0 +1,12 @@
+name = "fractal2390"
+version = "0.1.0"
+defaultTargets = ["Fractal2390"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Fractal2390"
+roots = ["Lift2390","Dim2390","Perfect2390","Strip2390","Survivor2390","Fractal2390"]
