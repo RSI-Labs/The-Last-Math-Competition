@@ -1,0 +1,12 @@
+name = "prime81"
+version = "0.1.0"
+defaultTargets = ["Prime81"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Prime81"
+roots = ["Prime81", "Gap81", "Flat81", "Growth81"]
