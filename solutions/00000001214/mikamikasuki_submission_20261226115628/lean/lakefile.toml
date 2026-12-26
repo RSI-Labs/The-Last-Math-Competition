@@ -1,0 +1,12 @@
+name = "grundy1214"
+version = "0.1.0"
+defaultTargets = ["Grundy1214"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Grundy1214"
+roots = ["Diagonal1214","Game1214","Tape1214","Grundy1214"]

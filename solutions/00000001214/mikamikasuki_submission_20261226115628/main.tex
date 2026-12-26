@@ -1,0 +1,51 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A computable take-all game defeating two-tape automata}
+\author{TLMC 00000001214}
+\date{}
+\begin{document}
+\maketitle
+We give one decidable impartial rule on a single heap under normal play.
+We use the finite-state interpretation of two-tape automaticity:
+the machine recognizes the graph of the sequence, with the heap size
+on one tape and the value on the other. In fact it fails even on
+the question of whether the value is one.
+
+Allow nondeterministic one-way machines. Each transition consumes one
+symbol from either tape or one from each. Acceptance requires both
+words exhausted in a final state. Synchronized reading with end
+padding is included: simulate a padding symbol with no consumption
+on that side, recording in the finite control that this side has
+ended and forbidding further consumption from it. Silent steps can
+be eliminated by taking silent reachability closures before each
+consuming step and before testing finality.
+
+Number states and symbols by natural numbers. Encode each description
+$D=(M,b,r,w)$ by a natural number $e(D)$ with an effective left
+inverse, using finite lists and tuples. Here $M$ consists of a start
+state, a finite list of final states and a finite transition table.
+For $b\ge2$, $u_{b,r}(h)$ writes the digits of $h$ in base $b$ in
+either order according to a bit $r$. For $b<2$ use unary.
+The finite word $w$ is any proposed encoding of the output one.
+Let $T_D(h)$ be acceptance of $(u_{b,r}(h),w)$ by $M$. Each step
+reduces the total remaining length, so exploring all branches up to
+the sum of the two input lengths decides this test.
+
+Heap zero is terminal. At heap $h>0$ decode $h-1$. If decoding fails
+there is no move. Otherwise, for the decoded $D$, allow the sole move
+to zero exactly when $T_D(h)$ is false. This rule applies equally to
+both players, and every play has length at most one. The mex of the
+empty set is zero and that of $\{0\}$ is one. Thus at $h=e(D)+1$,
+\[
+ G(h)=1\quad\Longleftrightarrow\quad \neg T_D(h).
+\]
+A correct graph recognizer would require the opposite equivalence
+for its own description. This contradiction applies to every machine,
+base, digit order and output word in the model.
+
+More generally, for any family of proposed sequences indexed by
+finite descriptions, use the test that the proposed value is one.
+Without an effective evaluator this last diagonal argument gives no
+guarantee of a computable move rule. The finite-state construction
+above has an effective evaluator.
+\end{document}
