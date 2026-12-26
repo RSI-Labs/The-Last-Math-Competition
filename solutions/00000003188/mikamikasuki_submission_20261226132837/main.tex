@@ -1,0 +1,58 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Exact four-sample Prony recovery below the DFT grid spacing}
+\author{TLMC 00000003188}\date{}
+\begin{document}
+\maketitle
+
+We interpret a two-frequency signal sampled at integer times as
+\[
+ s_j=a\lambda^j+b\mu^j,\qquad j=0,1,2,3,
+\]
+where $a,b\ne0$ and $\lambda,\mu$ are distinct points on the unit circle.
+For any integer $M>4$, take $t=1/M$ and $q=e^{2\pi i t}$.
+Then $0<t<1/4$, and $q\ne1$. The two-frequency signal
+\[
+ s_j=1+q^j=P(q^j),\qquad P(X)=1+X,
+\]
+has frequencies $0$ and $t$, separated by less than the four-point DFT-bin
+spacing $1/4$, while both lie in the standard Nyquist interval
+$[0,1)$ modulo integers.
+
+Four consecutive exact samples uniquely determine any such two-frequency
+representation. Indeed, if $A=\lambda+\mu$ and $B=\lambda\mu$, then
+\[
+ s_{j+2}=A s_{j+1}-B s_j\quad(j=0,1).
+\]
+The two recurrence equations determine $(A,B)$ uniquely whenever
+\[
+ \Delta=s_0s_2-s_1^2\ne0,
+\]
+since their coefficient matrix is
+$\begin{pmatrix}s_1&-s_0\\s_2&-s_1\end{pmatrix}$, whose determinant is
+$\Delta$. For the displayed samples,
+\[
+ \Delta=2(1+q^2)-(1+q)^2=(q-1)^2\ne0.
+\]
+The recurrence coefficients are therefore uniquely
+$A=1+q$ and $B=q$. Any candidate frequency nodes are the roots of
+$z^2-Az+B=(z-1)(z-q)$, so their unordered set is exactly $\{1,q\}$.
+Because the nodes are distinct, $s_0=a+b$ and $s_1=a\lambda+b\mu$ then
+uniquely determine the two amplitudes. Thus exact recovery succeeds although
+the frequency separation is below $1/4$.
+
+Equivalently, this is sparse polynomial evaluation: the degree-one polynomial
+$P(X)=1+X$ has two nonzero coefficients, and the four observations are its
+values at $1,q,q^2,q^3$. More generally, every polynomial of degree less than
+$M$ with at most two terms yields such a sequence with nodes $q^r$
+for exponents $0\le r<M$. These nodes identify the exponents since
+$q$ has order $M$. A single term or the zero polynomial has $\Delta=0$,
+so neither can compete. Taking $M$ arbitrarily large makes the separation
+smaller than any prescribed positive bound with the same sample count.
+
+Both versions leave the threshold undefined. This contradicts a necessary
+positive separation for exact recovery at fixed sample count, in particular
+the four-point Fourier spacing. The dictionary step $1/M$ is distinct
+from that spacing. Integer shifts still alias, and the determinant
+tends to zero, so this argument gives no uniform noise stability.
+\end{document}
