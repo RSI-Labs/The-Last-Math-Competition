@@ -1,0 +1,199 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem*{theorem}{Theorem}
+\newcommand{\T}{\mathbb T}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ee}{\mathrm e}
+\title{A power saving for prime-time rotation averages\\[3pt]\large Proof of conjecture 00000000076}
+\author{HongLouWang}
+\date{}
+\begin{document}
+\maketitle
+\section{Statement and correction}
+\begin{quote}
+Definition: The prime-time Birkhoff mean denotes the time average taken along the
+sequence of primes. Conjecture: For the rotation $x\mapsto x+\alpha$
+($\alpha$ badly approximable) and Lipschitz $f$, the difference between the
+prime-time mean and the full-time mean is an explicit power of $x$ divided by log.
+(quantitative rate for prime Birkhoff averages)
+\end{quote}
+We use $N$ for the time cutoff and $x$ for the starting point. The quantitative
+rate is an upper bound, not an identity. The previous submission excluded exact
+equality with a power divided by a logarithm. Repetitions of the discrepancy
+at different cutoffs, the basis of that argument, are compatible with decay.
+Here we prove the upper bound instead.
+
+Write $\T=\R/\Z$, $\norm y$ for distance to zero on $\T$, and
+$\ee(y)=\exp(2\pi i y)$. Let $\pi(N)$ count the primes up to $N$.
+\begin{theorem}
+Suppose $c>0$ and $q|q\alpha-p|\ge c$ for every integer $q\ge1$ and
+$p\in\Z$. For any $K$-Lipschitz $f:\T\to\R$, uniformly in $x\in\T$,
+\[
+ D_N(x):=\frac{1}{\pi(N)}\sum_{\substack{p\le N\\p\ \mathrm{prime}}} f(x+p\alpha)
+ -\frac1N\sum_{n=1}^N f(x+n\alpha)
+ =O_{\alpha,f}\!\left(\frac{N^{-1/2000}}{\log N}\right).
+\]
+\end{theorem}
+We use elementary exponential sum bounds and a decomposition of the von
+Mangoldt function. The small exponent lets us bound each short block of a
+bilinear sum separately, with no need for a sharp estimate over primes.
+
+\section{Scale and geometric sums}
+Set $T=\lceil N^{1/1000}\rceil$. We work throughout with sufficiently large
+$N$, so that $T\ge\max(200000,2^{1000})$ and $cT^2\ge1$. Then
+\begin{equation}\label{scale}
+ T^{999}\le N\le T^{1000},\qquad \log(T^{1000})\le T^2.
+\end{equation}
+Indeed, $T\le2N^{1/1000}$ gives $T^{1000}\le 2^{1000}N\le TN$, and
+$1000\log T\le1000T$. Fix $1\le k\le T^2$ integral and put $z=\ee(k\alpha)$.
+For $1\le d\le T^j$ and every integer $L\ge0$,
+\begin{equation}\label{geo}
+ \left|\sum_{m=1}^L z^{dm}\right|\le T^{j+4}.
+\end{equation}
+In fact $|\ee(y)-1|=2|\sin(\pi y)|\ge 2\norm y$ by reducing to a nearest
+integer and using concavity of sine on $[0,\pi/2]$. Thus
+$dk|z^d-1|\ge 2c$. Multiplying the sum by $z^d-1$ gives the difference
+of two unit complex numbers, whence its absolute value before multiplication
+is at most $dk/c\le T^{j+4}$.
+
+\paragraph{Divisor estimate.}
+For all large $T$ we have $\tau(m)\le T^2$ for $1\le m\le T^{1000}$,
+where $\tau$ counts positive divisors. Choose a fixed integer $C\ge1$ such
+that $(e+1)^{1000}\le C2^e$ for all integers $e\ge0$; this exists since
+exponentials dominate polynomials. For primes $p\ge2^{1000}$ we have
+$(e+1)^{1000}\le(2^e)^{1000}\le p^e$, and for smaller primes the bound
+$Cp^e$ suffices. Multiplying over prime factors gives $\tau(m)^{1000}\le Dm$
+with the fixed $D=C^{2^{1000}}$. Eventually $D\le T^{1000}$, proving the claim.
+
+\section{The bilinear estimate}
+Let $U=T^{100}$, $X\le N$ a nonnegative integer, and $|A_m|,|B_n|\le T^2$.
+We claim
+\begin{equation}\label{bil}
+ \left|\sum_{\substack{m,n>U\\mn\le X}} A_m B_n z^{mn}\right|\le 10000 T^{982}.
+\end{equation}
+There is no contribution from $m>T^{900}$. Split the rest into the 800 strips
+$T^j<m\le T^{j+1}=b$, $100\le j<900$. On a strip $n\le T^{1000-j}$.
+Starting just after $U$, take $T^{952-j}$ consecutive blocks of length
+$H=T^{48}$, setting summands to zero whenever $mn>X$. This covers every
+relevant $n$, even if it pads the sum at the end.
+
+For one such block $I$, put $F_m=\sum_{n\in I} B_n z^{mn}\mathbf{1}_{mn\le X}$.
+Expanding $\sum_m|F_m|^2$ on the strip gives a sum over $n,n'\in I$.
+For each pair the two product conditions restrict $m$ to an interval.
+The diagonal contributes at most $HT^4 b$. For $n\ne n'$ the frequency
+$|n-n'|$ lies between $1$ and $H$. Subtracting two initial sums in
+\eqref{geo} with exponent $48$, and conjugating if necessary, bounds the
+inner sum over $m$ by $2T^{52}$. Hence
+\[
+ \sum_m |F_m|^2\le T^4(Hb+2H^2 T^{52})\le 3T^4Hb,
+\]
+since $HT^{52}=T^{100}\le b$. Cauchy--Schwarz and
+$\sum_m|A_m|^2\le bT^4$ bound the block by $2bT^{24}T^4$. Summing the
+blocks gives at most
+$2T^{952-j+j+1+24+4}=2T^{981}\le2T^{982}$ per strip. This proves~\eqref{bil}.
+
+\section{From convolutions to primes}
+Let $*$ denote Dirichlet convolution, $\mathbf 1$ the constant one function
+on positive integers, and $\delta$ the convolution unit. Write $\mu$ for
+M\"obius and $\Lambda$ for von Mangoldt. Truncate them to $[1,U]$ to obtain
+$a$ and $b$, respectively. Using $\mathbf1*\Lambda=\log$ gives Vaughan's
+identity in the form
+\begin{equation}\label{vaughan}
+ \Lambda=a*\log+b-a*b*\mathbf1-(a*\mathbf1-\delta)*(\Lambda-b).
+\end{equation}
+This follows simply by expanding the right side. The identity
+$\mathbf1*\Lambda=\log$ follows by summing $\log p$ over the prime powers
+dividing an integer, and $\mu*\mathbf1=\delta$ by inclusion-exclusion.
+
+Put $S(g)=\sum_{r\le X}g(r)z^r$, with all indices positive.
+Regrouping factor pairs gives $S(g*h)=\sum_{mn\le X}g(m)h(n)z^{mn}$.
+We estimate the four terms of~\eqref{vaughan} separately.
+\begin{enumerate}
+\item For $m\le U$, the inner sums of $z^{mn}$ up to any cutoff are bounded
+by $T^{204}$ by~\eqref{geo} with $j=200$. With weight $\log n$ the bound
+is $2T^2T^{204}$: writing $P_l=\sum_{n\le l}z^{mn}$, the weighted sum to $L\ge1$
+is $P_L\log L-\sum_{l<L}P_l(\log(l+1)-\log l)$ and $\log L\le T^2$.
+Thus $|S(a*\log)|\le 2T^{306}$.
+\item $|S(b)|\le UT^2=T^{102}$ since $0\le\Lambda(n)\le\log n$.
+\item $a*b$ vanishes above $U^2=T^{200}$ and
+$|(a*b)(m)|\le(\mathbf1*\Lambda)(m)=\log m$. Summing the geometric bound
+$T^{204}$ against these coefficients gives $|S(a*b*\mathbf1)|\le T^{406}$.
+\item Both factors of the last convolution vanish on $[1,U]$, the first
+by M\"obius inversion. Above $U$ their sizes are at most $\tau(m)$ and
+$\log n$, respectively. On $[1,X]$ both are at most $T^2$; extend by zero
+outside this range and apply~\eqref{bil}.
+\end{enumerate}
+In particular, uniformly for every $0\le X\le N$,
+\[
+ \left|\sum_{n\le X}\Lambda(n)z^n\right|\le 20000T^{982}.
+\]
+For $X\ge1$, Chebyshev's bound $\psi(X)-\theta(X)\le 2\sqrt X\log X$
+controls the total weight of proper prime powers. This is at most
+$2000T^{501}$ by $\sqrt X\le T^{500}$ and $\log X\le1000T$. For $X=0$
+the sums are empty. The partial sums over primes weighted by $\log p$ are
+therefore bounded by $22000T^{982}$. Multiply by the decreasing nonnegative
+weight $w(n)=1/\log(\max(2,n))$. In partial summation the final weight
+plus the sum of successive drops is at most $w(1)<2$. We conclude
+\begin{equation}\label{prime}
+ \left|\sum_{\substack{p\le N\\p\ \mathrm{prime}}} z^p\right|\le 100000T^{982}.
+\end{equation}
+
+\section{Fourier approximation and conclusion}
+Chebyshev's lower bound $\pi(N)\ge N\log 2/\log N$ for $N\ge4$ gives
+$\pi(N)\ge T^{996}$ by~\eqref{scale} and $T\log 2\ge1$.
+The unweighted full sum of $z^n$ is bounded by $T^4$ by~\eqref{geo} with
+$d=1,j=0$. Consequently both normalized sums have magnitude at most
+$100000 T^{982-996}\le 1/(2T^5)$. Their difference is bounded by
+$E=T^{-5}$ for every frequency $1\le k\le T^2$.
+
+Here is the transfer to a Lipschitz function. Suppose any two nonempty finite
+sets of times have their normalized character averages differing by at most
+$E$ at frequencies $1,\ldots,H$. Use probability Haar measure on $\T$ and
+set $W(y)=|\sum_{0\le j<H}\ee(jy)|^2$. Expanding gives $H^2$ characters
+of frequencies $j-l$. Orthogonality gives $\int W=H$, and the geometric
+sum identity and the chord bound give $\norm y^2 W(y)\le1$. Expanding
+$(\sqrt H\norm y-1)^2W(y)\ge0$ thus gives
+\[
+ \norm y W(y)\le (W(y)+H)/\sqrt H.
+\]
+Center $f$ by subtracting $f(0)$, which does not change the difference of
+means. The centered function $g$ satisfies $|g|\le K$. Its smoothing
+$g_H(v)=H^{-1}\int g(y)W(v-y)\,dy$ differs from $g(v)$ by at most
+$2K/\sqrt H$ by the first moment bound and translation invariance.
+For fixed $y$, the averages of $W(x+n\alpha-y)$ differ by at most $H^2 E$:
+zero frequencies cancel, negative ones are conjugates, and translation
+multiplies each character by a number of modulus one. Integrate against
+$g(y)/H$ and add both smoothing errors. The difference in the original
+averages is bounded by $4K/\sqrt H+KHE\le100K(H^{-1/2}+H^2E)$.
+
+With $H=T^2$ and $E=T^{-5}$ this gives $|D_N(x)|\le200K/T$.
+Since $\log N\le 2000N^{1/2000}$, we obtain the explicit eventual estimate
+\[
+ \boxed{\displaystyle |D_N(x)|\le 400000K\,\frac{N^{-1/2000}}{\log N}.}
+\]
+The threshold can depend on $\alpha$ but not on $x$.
+
+\section{Lean formalization}
+In \texttt{TLMC.P00000000076}, \texttt{Torus} is \texttt{AddCircle} of period one,
+and \texttt{BadlyApproximable} existentially quantifies $c$ in the theorem.
+Natural scalar multiplication represents iteration. \texttt{primeMean} filters
+$[1,N]$ by primality and divides by its filtered cardinality;
+\texttt{fullMean} uses all $N$ terms. \texttt{discrepancy} is their signed
+difference. \texttt{main} uses Mathlib's big-$O$ at infinity on $\mathbb N$,
+so only large cutoffs matter. The real norm is absolute value and the exponent
+is real. The stronger \texttt{uniform\_bound} quantifies over $x$ after
+the cutoff threshold.
+
+\texttt{Estimates.lean} handles the scale, divisor, geometric and counting bounds.
+\texttt{Bilinear.lean}, \texttt{Vaughan.lean} and \texttt{Unweight.lean} prove the
+prime estimate. The two Chebyshev inequalities used above are Mathlib's
+\texttt{psi\_sub\_theta\_le} and \texttt{pi\_ge\_of\_four\_le}, both in the
+\texttt{Chebyshev} namespace.
+\texttt{Approx.lean} proves the Fourier transfer; \texttt{Main.lean} imports all
+five modules and combines them. Only \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound} are needed.
+\end{document}
