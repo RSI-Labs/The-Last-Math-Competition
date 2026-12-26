@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\T}{\mathbb T}
+\newtheorem{theorem}{Theorem}
+\title{Large prime terms in Steinhaus partial sums\\[3pt]
+\large A disproof of conjecture 00000000074}
+\author{HongLouWang}
+\date{}
+\begin{document}
+\maketitle
+\section{Statement and interpretation}
+The conjecture proposes that the optimal order of the partial sums of a
+Steinhaus random multiplicative function $f$ is given by
+\[
+ S(x)=\sum_{1\le n\le x} f(n)\ll_\varepsilon x^{1/4+\varepsilon},
+ \qquad\text{with a matching lower bound }x^{1/4-\varepsilon}.
+\]
+We take bounds on a complex sum to mean bounds on its modulus. The statement
+does not specify a probability quantifier. We use the usual almost-sure
+interpretation, allowing even the implied constants and starting points to
+depend on the sample. Thus for almost every sample, for every $\varepsilon>0$,
+there should be positive $C,c$ such that
+\begin{align*}
+ |S(n)|&\le C n^{1/4+\varepsilon} &&\text{for all sufficiently large integers }n,\\
+ |S(n)|&\ge c n^{1/4-\varepsilon} &&\text{for arbitrarily large integers }n.
+\end{align*}
+This uses the subsequence interpretation of the lower bound. The choice is
+immaterial: we refute the upper bound alone. Integer cutoffs suffice since
+$S(x)=S(\lfloor x\rfloor)$ and $x/\lfloor x\rfloor\to1$.
+
+\begin{theorem}
+For arbitrarily large integers $n$,
+\begin{equation}\label{eq:main}
+ \Prob\bigl(|S(n)|>n^{3/8}\bigr)\ge 1/24.
+\end{equation}
+Consequently the proposed upper estimate is not an almost-sure bound.
+\end{theorem}
+
+\section{The probability space}
+Let $\T=\{z\in\mathbb C: |z|=1\}$ and equip the compact group
+$\Omega=\T^{\mathbb N}$ with normalized Haar measure. Write $w_p$ for its
+$p$th coordinate. For any finite set of indices the joint law is invariant
+under every translation of the finite torus: extend the translating element
+by ones on the remaining indices. By uniqueness of Haar probability, this law
+is the product of uniform circle probabilities. In particular the prime
+coordinates are independent and uniform. The unused nonprime coordinates do
+not change their law. Set
+\[
+ f_w(k)=\prod_{p\text{ prime}} w_p^{v_p(k)}\quad(k\ge1),\qquad
+ S_n(w)=\sum_{k=1}^n f_w(k).
+\]
+The empty product gives $f_w(1)=1$ and additivity of prime exponents gives
+complete multiplicativity. This is the Steinhaus model. All finite sums here
+are continuous functions on $\Omega$, so their moments exist and their
+threshold events are measurable.
+
+\section{Proof}
+\paragraph{Many primes in some half intervals.}
+Let $B_n=\{p\text{ prime}:n/2<p\le n\}$ and $m_n=|B_n|$. We claim
+\begin{equation}\label{eq:primes}
+ m_n>2n^{3/4}\quad\text{for arbitrarily large }n.
+\end{equation}
+Otherwise $m_n\le 2n^{3/4}$ for all $n\ge N$ for some $N$. Strong induction
+gives $\pi(n)\le\pi(N)+8n^{3/4}$ for every $n$, where $\pi$ counts primes up
+to its argument. This is clear for $n\le N$. For $n>N$ use
+$\pi(n)=\pi(\lfloor n/2\rfloor)+m_n$ and
+$2^{-3/4}\le 2^{-1/2}\le 3/4$; the coefficient becomes at most
+$8(3/4)+2=8$.
+
+For $n\ge4$, the Chebyshev bound in Mathlib
+(\texttt{Chebyshev.pi\_ge\_of\_four\_le}) gives
+$\pi(n)\ge n\log 2/\log n$. Putting $C=\pi(N)+8$ and using
+$\log n\le 8 n^{1/8}$ yields
+\[
+ n\log 2\le\pi(n)\log n\le 8 C n^{7/8}.
+\]
+This fails once $n^{1/8}>8C/\log 2$, proving \eqref{eq:primes}.
+
+\paragraph{Isolating the prime sum.}
+For any finite set $A$ of indices put $Z_A(w)=\sum_{p\in A}w_p$ and let
+$T_A$ negate just the coordinates indexed by $A$. This is a Haar-preserving
+translation. A prime $p\in B_n$ has no positive multiple up to $n$ except
+$p$ itself. Hence the sign change leaves all composite terms unchanged, and
+\begin{equation}\label{eq:flip}
+ S_n(w)-S_n(T_{B_n}w)=2Z_{B_n}(w).
+\end{equation}
+This identity avoids treating the composite terms as independent.
+
+\paragraph{Two moment estimates.}
+For $|A|=m$ we have
+\begin{equation}\label{eq:mom}
+ \E|Z_A|^2=m,\qquad \E|Z_A|^4\le 3m^2.
+\end{equation}
+Both are immediate for the empty set. To adjoin $i\notin A$, set $a=Z_A(w)$,
+$b=w_i$. By translation by $T_{\{i\}}$, the expectations of the corresponding
+powers of $|a+b|$ and $|a-b|$ agree. Their pointwise squared moduli average to
+$|a|^2+1$. Their fourth powers average to
+\[
+ (|a|^2+1)^2+4\bigl(\operatorname{Re}(a\overline b)\bigr)^2
+ \le |a|^4+6|a|^2+1,
+\]
+since $|b|=1$. Taking expectations gives the second moment $m+1$ and
+fourth moment at most $3m^2+6m+1\le3(m+1)^2$. This proves \eqref{eq:mom}.
+
+\paragraph{A fixed probability of exceeding the threshold.}
+Fix $n$ satisfying \eqref{eq:primes}. Write $m=m_n$, $r=n^{3/8}$,
+$T=T_{B_n}$, $X=|Z_{B_n}|$, and $I(w)=\mathbf{1}_{\{|S_n(w)|>r\}}$.
+We use the pointwise inequality
+\begin{equation}\label{eq:test}
+ 12m X^2\le 6m^2+X^4+36m^2\bigl(I(w)+I(Tw)\bigr).
+\end{equation}
+If both indicators vanish, \eqref{eq:flip} and the triangle inequality imply
+$X\le r$, so $2X^2\le 2n^{3/4}<m$. Thus the first term on the right
+suffices. If either indicator is one, use $(X^2-6m)^2\ge0$ to obtain
+$12mX^2\le X^4+36m^2$. This proves \eqref{eq:test} in both cases.
+By \eqref{eq:mom} and invariance under $T$, integration now gives
+\[
+ 12m^2\le 6m^2+3m^2+72m^2\E I.
+\]
+Since $m>0$, this is \eqref{eq:main}.
+
+\paragraph{Contradiction.}
+If the upper assertion held almost surely, taking $\varepsilon=1/16$ would
+give $|S_n(w)|\le C(w)n^{5/16}$ eventually for almost every $w$.
+As $n^{1/16}\to\infty$, this implies $|S_n(w)|\le n^{3/8}$ eventually.
+The corresponding indicators therefore converge almost surely to zero.
+They are bounded by one, so dominated convergence forces their expectations
+to tend to zero, contrary to \eqref{eq:main}. This also rules out a bound
+with probability tending to one for any fixed implied constant at exponent
+$5/16$. No assertion about independence between different cutoffs is needed.
+\hfill$\square$
+
+\section{Formalization}
+The single file \texttt{lean/Main.lean} defines \texttt{law} as Haar measure
+normalized on the whole compact group. The definition \texttt{f} multiplies
+coordinates along \texttt{Nat.primeFactorsList}, retaining multiplicities;
+\texttt{S} sums over the inclusive interval from $1$ to $n$.
+The predicates \texttt{Upper} and \texttt{Lower} use the eventual and frequent
+quantifiers at infinity, respectively. In these predicates all exponents are
+real. The theorem \texttt{TLMC.P00000000074.main} states
+\[
+ \neg\bigl(\text{for almost every } w\text{ under \texttt{law}},\quad
+ \texttt{Upper}(w)\land\texttt{Lower}(w)\bigr).
+\]
+The lemmas \texttt{many\_primes}, \texttt{flip\_difference}, \texttt{moments}, and
+\texttt{test\_lower} establish the prime count, sign identity, moment bounds,
+and probability estimate. Finally \texttt{not\_upper} applies dominated
+convergence. The main theorem depends only on \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{document}
