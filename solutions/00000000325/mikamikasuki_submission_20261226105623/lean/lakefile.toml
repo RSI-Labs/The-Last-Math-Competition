@@ -1,0 +1,12 @@
+name = "packing325"
+version = "0.1.0"
+defaultTargets = ["Packing325"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Packing325"
+roots = ["Volume325","Lower325","Tail325","Upper325","Residual325","Packing325"]

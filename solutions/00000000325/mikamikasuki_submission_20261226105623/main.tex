@@ -1,0 +1,88 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{A residual-set obstruction to the proposed packing dimension}
+\author{TLMC 00000000325}
+\date{}
+\begin{document}
+\maketitle
+
+For $\tau>0$, set
+\[
+ W(\tau)=\{\alpha\in\mathbb R:\liminf_{q\to\infty}
+ q^{1/\tau}\|q\alpha\|=0\},\qquad
+ \|x\|=\min_{p\in\mathbb Z}|x-p|.
+\]
+We prove that $W(\tau)$ is residual and has packing dimension $1$ for
+every $\tau>0$. The proposed value $2/(1+\tau)$ is therefore false,
+already at $\tau=2$.
+
+For $m,N\ge1$, define
+\[
+ U_{m,N}=\bigcup_{q\ge N}\bigcup_{p\in\mathbb Z}
+ \left(\frac pq-\frac1{m q^{1+1/\tau}},
+       \frac pq+\frac1{m q^{1+1/\tau}}\right).
+\]
+Each $U_{m,N}$ is open and dense: every open interval contains a
+rational $p_0/q_0$, and writing this same rational as
+$(kp_0)/(kq_0)$ gives arbitrarily large denominators. Dividing
+$q^{1/\tau}\|q\alpha\|<1/m$ by $q$ shows
+\[
+ W(\tau)=\bigcap_{m,N\ge1}U_{m,N}.
+\]
+A zero liminf gives arbitrarily large qualifying $q$ for each $m$;
+conversely take $N=m$ to choose $q_m\ge m$ with the expression below
+$1/m$. Thus $W(\tau)$ is residual by the Baire category theorem.
+
+We record why the critical-exponent formulation used in the formal
+proof is the usual packing dimension. Let $N_r(E)$ be the least number
+of closed intervals of radius $r$ covering $E\subseteq\mathbb R$, or
+$\infty$ if no finite cover exists. Put
+\[
+ \overline{\dim}_B E=\limsup_{r\downarrow0}
+ \frac{\log\max(1,N_r(E))}{-\log r},\qquad
+ \dim_P A=\inf_{A\subseteq\bigcup_i E_i}\sup_i\overline{\dim}_B E_i.
+\]
+Write $\mathrm{BB}(s,E)$ when some constant $C>0$ satisfies
+$N_r(E)r^s\le C$ for all $0<r<1$. This implies
+$\overline{\dim}_B E\le s$ by taking logarithms. Conversely, if
+$\overline{\dim}_B E<s$, choose $t$ strictly between the two. The
+limsup definition gives $N_r(E)\le r^{-t}$ at all sufficiently small
+scales. At one such scale $r_0$, $E$ has a finite cover; monotonicity
+then bounds $N_r(E)$ by $N_{r_0}(E)$ for $r_0\le r<1$. Enlarging a
+constant proves $\mathrm{BB}(s,E)$. The strict slack matters: this
+converse need not hold at equality.
+
+It follows that
+\[
+ \inf\{s\ge0:A\subseteq\bigcup_i E_i,\;
+                     \mathrm{BB}(s,E_i)\text{ for all }i\}=\dim_P A.
+\]
+A cover with these uniform bounds has every upper box dimension at
+most $s$. Conversely, for any $s>\dim_P A$, the infimum definition
+gives a countable cover with each upper box dimension strictly below
+$s$, and the slack implication gives the uniform bounds. This proves
+both directions of the equivalence.
+
+If $\mathrm{BB}(s,E)$ for $s<1$, then $E$ is nowhere dense. If its
+closure contained a nondegenerate interval $[a,b]$, every finite
+radius-$r$ cover of $E$ would cover $[a,b]$ after taking the closed
+union. The interval length bound would give
+\[
+ b-a\le 2rN_r(E)\le 2Cr^{1-s},
+\]
+impossible as $r\downarrow0$. A residual set cannot be covered by
+countably many such sets. More generally, if a countable cover had
+$\sup_i\overline{\dim}_B E_i<1$, choose one exponent $s<1$ strictly
+above this supremum. The slack result makes every $E_i$ nowhere dense,
+contradicting residuality. Hence $\dim_P W(\tau)\ge1$.
+
+Finally, $\mathbb R=\bigcup_{n\ge1}[-n,n]$. An interval of length
+$L$ has a radius-$r$ cover with at most $L/(2r)+2$ members, so each
+$[-n,n]$ satisfies $\mathrm{BB}(1,[-n,n])$. Thus the critical
+exponent, and hence packing dimension, is at most $1$. We conclude
+\[
+                         \dim_P W(\tau)=1\quad(\tau>0).
+\]
+At $\tau=2$ this is $1$, not the conjectured $2/3$. The formula also
+fails for all $\tau\ne1$; at $\tau=1$ it agrees with the result.
+\end{document}
