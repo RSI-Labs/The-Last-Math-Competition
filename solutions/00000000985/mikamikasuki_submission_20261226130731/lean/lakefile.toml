@@ -1,0 +1,12 @@
+name = "orbit985"
+version = "0.1.0"
+defaultTargets = ["Orbit985"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Orbit985"
+roots = ["Orbit985","Frame985","Phase985","Cube985","SIC985"]
