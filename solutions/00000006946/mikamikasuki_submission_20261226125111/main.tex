@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Star discrepancy and covering radius have no common singleton minimizer}
+\author{TLMC 00000006946}
+\date{}
+\begin{document}
+\maketitle
+We test the interpretation that minimizing the covering radius
+minimizes star discrepancy. For a singleton $p=(a,b)$ in the unit
+square, take the Euclidean covering radius
+$R(p)=\sup_{x\in[0,1]^2}\|x-p\|_2$ and the star discrepancy
+\[
+ D(p)=\sup_{0\le u,v\le 1}
+ \left|\mathbf1_{\{a<u,\ b<v\}}-uv\right|.
+\]
+The average squared distance from $p$ to the two opposite corners
+$(0,0)$ and $(1,1)$ is
+$1/2+(a-1/2)^2+(b-1/2)^2$. This bounds $R(p)^2$ from below.
+At the center $c=(1/2,1/2)$ every squared distance is at most $1/2$,
+so $c$ uniquely minimizes the covering radius.
+
+For $u=v=11/20$ the box contains $c$ and the error is
+$1-121/400=279/400$. Instead take $q=(3/5,3/5)$.
+A box containing $q$ has area greater than $9/25$, hence error
+at most $16/25$. A box missing $q$ has a side of length at most
+$3/5$, hence error at most $3/5$. Therefore
+\[
+ D(q)\le 16/25 < 279/400 \le D(c).
+\]
+Thus even for one point the two minimization problems have no common
+solution. The question specifies no weighted combination of them.
+\end{document}
