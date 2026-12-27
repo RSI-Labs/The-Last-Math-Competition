@@ -1,0 +1,154 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem*{theorem}{Theorem}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\setlength{\parindent}{1.3em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\small THE LAST MATH COMPETITION \quad / \quad 00000000108}\par\medskip
+{\LARGE Irrationality of a family of Lambert series}
+\end{center}
+
+\begin{theorem}
+For every integer $a\ge 2$, the real number
+\[
+  S=\sum_{r=1}^{\infty}\frac{1}{a^r+1}
+\]
+is irrational. The same holds if the sum starts at $r=0$.
+\end{theorem}
+
+\section{An auxiliary series}
+Fix $q=a$. Suppose $S\in\Q$ and choose a positive integer $b$ such that
+$bS\in\Z$. For $n\ge 0$ write
+\[
+ D_n=\prod_{r=1}^n(q^r-1),\qquad E_n=\prod_{r=1}^n(q^r+1),\qquad
+ x_k=q^{-(k+1)}\quad(k\ge 0).
+\]
+Empty products equal one. Define
+\begin{equation}\label{eq:aux}
+ R_n(x)=\frac{\prod_{r=1}^n(1-q^r x)}{\prod_{j=0}^n(1-x/q^j)},
+ \qquad T_n=\sum_{k=0}^{\infty}(-1)^k x_k^{n+1} R_n(x_k).
+\end{equation}
+The numerator kills the first $n$ terms. The power $x_k^{n+1}$ makes the
+remaining sum small even after multiplication by $D_nE_n$. We will show
+that $bD_nE_nT_n$ is an integer for every $n$, yet has absolute value strictly
+between zero and one for large $n$.
+
+Two series identities explain the choice of factors. Since $q^r\ge 2$ for
+$r\ge 1$, the reciprocals of $q^r+1$ and $q^r-1$ are bounded by $q^{-r}$
+and $2q^{-r}$, respectively. Hence the following rearrangement is justified
+by absolute convergence. Summing
+\[
+ \frac1{u+1}=\frac1{u-1}-\frac2{u^2-1}\qquad(u=q^r)
+\]
+subtracts twice the sum over even exponents from the sum over all positive
+exponents. Thus
+\begin{equation}\label{eq:alt}
+ S=\sum_{k=0}^\infty\frac{(-1)^k}{q^{k+1}-1}.
+\end{equation}
+Also, summing a geometric series of ratio $-q^{-r}$ gives
+\begin{equation}\label{eq:geo}
+ \sum_{k=0}^\infty(-1)^k x_k^r=\frac{1}{q^r+1}\qquad(r\ge 1).
+\end{equation}
+
+\newpage
+\section{Integral coefficients and denominator clearing}
+For $u,v\ge 0$ define $G(u,v)=D_{u+v}/(D_uD_v)$. These numbers are integers.
+Indeed, $G(0,v)=G(u,0)=1$, and for $u,v\ge1$,
+\[
+ G(u,v)=G(u-1,v)+q^uG(u,v-1).
+\]
+After removing the common factor $D_{u+v-1}/(D_uD_v)$ this is the identity
+$(q^u-1)+q^u(q^v-1)=q^{u+v}-1$. Induction on $u+v$ proves the assertion.
+
+For $x<1$ we have the partial fractions
+\begin{equation}\label{eq:pf}
+ R_n(x)=\sum_{i=0}^n\frac{c_i}{1-x/q^i},\qquad
+ c_i=\frac{\prod_{r=1}^n(1-q^{r+i})}
+ {\prod_{0\le j\le n,\ j\ne i}(1-q^i/q^j)}.
+\end{equation}
+To verify this, multiply by the denominator of $R_n$. The resulting polynomials
+of degree at most $n$ agree at the $n+1$ distinct nodes $q^i$, because only
+summand $i$ survives there. This is Lagrange interpolation.
+
+Put $m=n-i$. The numerator of $c_i$ is $(-1)^nD_{i+n}/D_i$.
+The factors in its denominator with $j<i$ multiply to $(-1)^iD_i$.
+Those with $j>i$ multiply to $D_m/\prod_{r=1}^m q^r$. Consequently
+\[
+ c_i=(-1)^{n-i}\left(\prod_{r=1}^m q^r\right)G(i,n)G(i,m)\in\Z.
+\]
+
+Fix $0\le i\le n$ and consider
+\[
+ F_{i,t}=\sum_{k=0}^\infty(-1)^k\frac{x_k^{t+1}}{1-x_k/q^i},\qquad 0\le t\le n.
+\]
+All these series converge absolutely since $1-x_k/q^i\ge 1/2$.
+Using $x_k/(1-x_k/q^i)=q^i/(q^{k+i+1}-1)$ and shifting \eqref{eq:alt} gives
+\[
+ F_{i,0}=q^i(-1)^i\left(S-\sum_{k=0}^{i-1}\frac{(-1)^k}{q^{k+1}-1}\right).
+\]
+Hence $bD_nF_{i,0}$ is integral. For $1\le t\le n$, the identity
+$x^{t+1}/(1-x/q^i)=q^i(x^t/(1-x/q^i)-x^t)$ and \eqref{eq:geo} give
+\[
+ F_{i,t}=q^i\left(F_{i,t-1}-\frac{1}{q^t+1}\right).
+\]
+Since $q^t+1$ divides $E_n$, induction gives $bD_nE_nF_{i,t}\in\Z$.
+Equation \eqref{eq:pf} now proves convergence of \eqref{eq:aux} and yields
+\begin{equation}\label{eq:int}
+ bD_nE_nT_n=\sum_{i=0}^n c_i\,bD_nE_n F_{i,n}\in\Z.
+\end{equation}
+
+\newpage
+\section{The first surviving term dominates}
+Let $n\ge1$ and $A_k=x_k^{n+1}R_n(x_k)$. For $k<n$ the numerator factor
+with $r=k+1$ vanishes. For $k\ge n$ every numerator factor lies in $[1/2,1]$
+since $q^r x_k\le q^{-1}$. Each denominator factor increases with $k$ and is
+at least $1-x_n\ge 3/4$. Writing $H=\prod_{j=0}^n(1-x_n/q^j)$ gives
+\[
+ H\ge (3/4)^{n+1},\qquad
+ R_n(x_n)\ge 2^{-n}/H,\qquad 0<R_n(x_k)\le 1/H\quad(k\ge n).
+\]
+In particular $A_n>0$. For $h\ge0$ we have
+\[
+ \frac{A_{n+1+h}}{A_n}\le 2^n q^{-(1+h)(n+1)}
+ \le \frac12\left(\frac14\right)^h,
+\]
+since $q\ge2$ and $n+1\ge2$. Summing gives
+$|T_n-(-1)^n A_n|\le (2/3)A_n$, so $0<|T_n|\le 2A_n$.
+
+The two products satisfy
+\[
+ 0<D_nE_n=\prod_{r=1}^n(q^{2r}-1)\le q^{n(n+1)}.
+\]
+Combining this with the estimate for $H$ gives
+\[
+ D_nE_n A_n\le q^{n(n+1)}q^{-(n+1)^2}(4/3)^{n+1}
+ =\left(\frac{4}{3q}\right)^{n+1}\le (2/3)^{n+1}.
+\]
+Choose $n\ge1$ large enough that $2b(2/3)^{n+1}<1$. Then
+\[
+ 0<|bD_nE_nT_n|\le 2b(2/3)^{n+1}<1,
+\]
+contradicting \eqref{eq:int}. Thus $S$ is irrational. Including exponent zero
+adds the rational number $1/2$ and preserves irrationality.\hfill$\square$
+
+\section{Formalization}
+The theorem \texttt{TLMC.P00000000108.main} in \texttt{lean/Main.lean} takes
+$a\in\Z$ and $2\le a$. It casts $a$ to $\R$ before exponentiation and applies
+Mathlib's \texttt{Irrational} to the real infinite sum indexed by $k\in\mathbb N$
+with exponent $k+1$. The predicate excludes every rational cast.
+The theorem \texttt{from\_zero} handles exponent $k$ instead.
+
+\texttt{Main.Series} proves convergence and the two series identities.
+\texttt{Main.Algebra} proves \eqref{eq:pf} and coefficient integrality.
+\texttt{Main.Arithmetic} uses \texttt{Clear} to assert that a series has a sum
+whose specified multiple lies in the image of $\Z$ in $\R$.
+\texttt{Main.Bounds} gives the strict size bounds for that same sum.
+Both theorems depend only on \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}.
+\end{document}
