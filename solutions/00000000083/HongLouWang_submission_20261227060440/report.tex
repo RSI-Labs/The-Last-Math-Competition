@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\cd}{\operatorname{cd}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dual}[1]{#1^{\vee}}
+\title{An obstruction to prime character degrees\\[3pt]\large Disproof of conjecture 00000000083}
+\author{TLMC-AutoSolver}
+\date{}
+\begin{document}
+\maketitle
+\section{Statement and result}
+For a finite group $G$, write $\cd(G)=\{\chi(1):\chi\in\Irr(G)\}$ for the set
+of degrees of its irreducible complex characters. With $p_i$ the $i$th prime
+and $p_1=2$, the conjecture asserts that for infinitely many $k$ there is
+a finite group $G$ with
+\[
+  \cd(G)=\{1\}\cup\{p_i:1\le i\le k\}.
+\]
+\begin{theorem}\label{thm}
+If every nonlinear irreducible character of $G$ has prime degree, then
+$2,11,13$ cannot all belong to $\cd(G)$. Consequently the conjectured equality
+requires $k<6$.
+\end{theorem}
+The proof uses a degree-two character to find a nontrivial linear character
+fixing a small irreducible under multiplication. On its kernel, two distinct
+linear characters will give the same twist of each of two irreducibles of
+coprime degrees. Taking determinants then gives a contradiction.
+
+\section{Character calculations}
+For functions on a finite group $G$ set $\dual f(g)=f(g^{-1})$ and
+\[
+ \ip f h_G=\frac{1}{|G|}\sum_{g\in G}f(g)h(g^{-1}).
+\]
+We suppress the subscript for $G$. Inversion in the sum shows symmetry,
+and $\ip{fg}h=\ip f{\dual g h}$. Products are characters of tensor products,
+and $\dual f$ is the dual character. By Maschke's theorem every complex
+representation is a direct sum of irreducibles. Character orthogonality
+therefore identifies $\ip f h$ for characters with the sum of products of
+their corresponding multiplicities. In particular the squared norm
+$\ip f f$ is one exactly for an irreducible. If $z$ is a constituent of
+$xy$ and $y$ is irreducible, then $\ip{\dual x z}y=\ip{xy}z>0$, so
+\begin{equation}\label{dim}
+ y(1)\le x(1)z(1).
+\end{equation}
+A linear character $l$ is a homomorphism into $\mathbb C^\times$, so
+$l\dual l=1$ and multiplication by $l$ preserves squared norms. If $x$ is
+irreducible and $lx=x$, the representation $\rho$ of character $x$ and
+the twist $g\mapsto l(g)\rho(g)$ are equivalent. Indeed their pairing
+is one, giving a nonzero intertwiner, which is bijective by irreducibility.
+Taking determinants and cancelling $\det\rho(g)\ne0$ gives
+\begin{equation}\label{det}
+ l(g)^{x(1)}=1\qquad(g\in G).
+\end{equation}
+
+\section{Finding a small self-twist}
+Assume throughout that every nonlinear irreducible degree is prime.
+\begin{lemma}\label{twist}
+If $a\in\Irr(G)$ has degree two, there exist $x\in\Irr(G)$ of degree
+$p\in\{2,3\}$ and a linear character $l\ne1$ with $lx=x$.
+\end{lemma}
+\begin{proof}
+Write $a\dual a=1+u$. The trivial character occurs once since
+$\ip{a\dual a}1=\ip a a=1$, so $u$ is a character of degree three without
+a trivial constituent. If $u$ is reducible, it contains a linear character
+$l\ne1$. Then $\ip a{la}=\ip{a\dual a}l>0$, hence $la=a$.
+
+Suppose $u$ is irreducible. Since $\ip{ua}a=\ip u{a\dual a}=1$, we have
+$ua=a+v$ with $v$ of degree four and $\ip v a=0$. Degree four is forbidden
+for an irreducible, and a linear constituent of $ua$ would give
+$3\le 2$ by \eqref{dim} applied to $au$. Thus $v$ splits into two
+irreducibles of degree two. Take one of them, $w$. We have $w\ne a$ and
+$\ip{w\dual a}u=\ip w{ua}>0$. Counting degrees gives $w\dual a=u+l$
+for a linear character $l$. Since $\ip w{la}=\ip{w\dual a}l>0$, we obtain
+$w=la$ and $l\ne1$. Substitution yields
+\[
+ u+l=w\dual a=l(1+u)=l+lu,
+\]
+so $lu=u$, as required.
+\end{proof}
+
+\section{Restriction to the kernel}
+Fix $x,p,l$ as in Lemma~\ref{twist} and let $H=\ker l$. Denote restriction
+by $f_H$. Equation~\eqref{det} gives $l^p=1$. Since $p$ is prime and $l\ne1$,
+some value of $l$ has order $p$. Define $W=1+l$ for $p=2$ and
+$W=1+l+\dual l$ for $p=3$. At a point of $H$ its value is $p$, and off $H$
+it vanishes by the geometric sum formula. Thus
+\[
+ \ip{Wf}g=\frac{p|H|}{|G|}\ip{f_H}{g_H}_H.
+\]
+Setting $f=g=1$ gives $p|H|/|G|=1$ by orthogonality. In particular
+\begin{equation}\label{scale}
+ \ip{f_H}{g_H}_H=\ip{Wf}g=p\ip f g\quad\text{whenever }lf=f.
+\end{equation}
+If $y$ is irreducible and $p\nmid y(1)$, then $ly\ne y$ by \eqref{det}
+and the value of order $p$. Also $\dual l y\ne y$. Hence
+$\ip{y_H}{y_H}_H=\ip{Wy}y=1$ and $y_H$ is irreducible.
+
+In contrast, $x_H$ has degree $p$ and squared norm $p$ by \eqref{scale}.
+For $p=2$ or $3$, all its constituent multiplicities must be one, since a
+multiplicity of two would contribute four to the squared norm. There are
+therefore $p$ constituents, all linear by the degree count. Write
+\[
+ x_H=u_1+\cdots+u_p,\qquad u_1\ne u_2.
+\]
+
+\section{Two large degrees give a contradiction}
+Let $y\in\Irr(G)$ have degree $q>9$. Choose any irreducible constituent $z$
+of $xy$, of degree $r$. Inequality~\eqref{dim} gives $pr\ge q>9\ge p^2$,
+so $r>p$. Both $q$ and $r$ are primes greater than $p$. Thus $y_H$ and
+$z_H$ are irreducible. Since $lxy=xy$, equation~\eqref{scale} gives
+\[
+ \sum_{i=1}^p\ip{u_i y_H}{z_H}_H
+ =\ip{(xy)_H}{z_H}_H=p\ip{xy}z\ge p.
+\]
+Each term is zero or one by irreducibility, so each is one. In particular
+$u_1y_H=u_2y_H$. The same linear character $d=\dual u_2 u_1$ of $H$
+therefore fixes $y_H$ for every such $y$. By \eqref{det}, $d(s)^q=1$
+for all $s\in H$.
+
+If $2,11,13$ occur, we can first use degree two to choose $x,l$ and then
+use $q=11$ and $q=13$ with those choices fixed. The order of every $d(s)$
+divides $\gcd(11,13)=1$. This forces $u_1=u_2$, a contradiction.
+The first six primes include $2,11,13$, proving Theorem~\ref{thm} and
+leaving only finitely many possible $k$.
+
+\section{Formalization}
+The proof is in \texttt{lean/Main.lean} in the namespace
+\texttt{TLMC.P00000000083}. The predicate \texttt{Ch f n} uses a finite-dimensional
+complex vector space and a Mathlib representation whose trace function is
+$f$ and whose dimension is $n$. The predicate \texttt{Irr f n} also requires
+\texttt{Representation.IsIrreducible}, meaning that the lattice of invariant
+subspaces is nontrivial and has only the bottom and top elements. Dimension
+equals the trace at the identity. The use of small types loses no examples,
+since finite groups and finite-dimensional complex spaces can be transported
+to finite sets and finite coordinate spaces, respectively.
+
+The set \texttt{degrees G} collects the $n$ for which such an irreducible
+character exists. The set \texttt{target k} inserts $1$ into the image of
+$\{i\in\mathbb N:i<k\}$ under \texttt{Nat.nth Nat.Prime}, which starts at
+index zero. The predicate \texttt{Realized k} quantifies over a type with
+group and finite enumeration structures and requires equality of these sets.
+The lemmas \texttt{selfTwist}, \texttt{restrictFormula}, \texttt{force} and
+\texttt{obstruction} implement the argument above. The lemma \texttt{bound}
+proves $k<6$ for every realization. The theorem
+\texttt{TLMC.P00000000083.main} negates infinitude of the set of such $k$.
+Including zero among the candidate indices has no effect on infinitude.
+\end{document}
