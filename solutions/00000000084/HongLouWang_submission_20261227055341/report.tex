@@ -1,0 +1,102 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\F}{\mathbb F_p}
+\newtheorem*{theorem}{Theorem}
+\newtheorem*{lemma}{Moment lemma}
+\title{Perfectly nonlinear functions on prime fields}
+\author{Conjecture 00000000084 \quad---\quad Proof}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.8em}
+\section{Statement and conventions}
+The conjecture asks whether, for all sufficiently large primes $p$, every perfectly
+nonlinear (PN) function on $\F$ is equivalent to a Dembowski--Ostrom function
+$x\mapsto\sum_i a_i x^{p^i+1}$, with a finite sum over nonnegative indices.
+Here $f:\F\to\F$ is PN if $x\mapsto f(x+h)-f(x)$ is a permutation for each
+$h\ne0$. This is the balanced-difference condition since both sets have size $p$.
+
+We use affine equivalence: $f(x)=\gamma g(\alpha x+\beta)+\delta$ with
+$\alpha\gamma\ne0$. The question does not specify the equivalence relation;
+in fact the two affine maps can both be translations. In particular, the result
+also holds for extended-affine equivalence and affine equivalence of graphs.
+\begin{theorem}
+For every prime $p\ge3$, each PN function on $\F$ has the form
+$f(x)=ax^2+bx+c$ with $a\ne0$. Hence it is equivalent to $g(x)=ax^2$.
+\end{theorem}
+
+\section{Power sums of the graph}
+Put $N=p-1$. In $\F$, the sum $S_j=\sum_{t\in\F}t^j$ vanishes for
+$0\le j<N$, while $S_N=-1$. Indeed $S_0=p=0$ (zeroth powers are $1$);
+for $0<j<N$ multiplication by a generator of $\F^\times$ scales the sum
+by a factor different from $1$, and every nonzero element has $N$th power $1$.
+Thus, for any $B\in\F[T]$ and $0\le n\le N$,
+\[
+ \sum_{t\in\F}(t+B)^n=\sum_{j=0}^n\binom nj B^{n-j}S_j=S_n.
+\]
+Write $L_x=f(x)+xT$ and $M_k=\sum_x L_x^k$ as formal polynomials in $T$.
+Consider $D_n=\sum_{x,y}(L_x-L_y)^n$. For $x=y$ the total contribution is
+zero, even for $n=0$ since then it is $p$. For each fixed $h=x-y\ne0$, the
+PN property makes the constant part of $L_{y+h}-L_y$ run through $\F$ once.
+The other term is $hT$, so the shift identity gives
+\[
+ D_n=\sum_{h\ne0}S_n\qquad(0\le n\le N).
+\]
+In particular $D_n$ is constant and vanishes for $n<N$. On the other hand,
+expanding before summing over the two independent variables gives
+\begin{equation}\label{eq:pairs}
+ D_n=\sum_{i=0}^n(-1)^{n-i}\binom ni M_i M_{n-i}.
+\end{equation}
+\newpage
+\begin{lemma}
+If $2k\le N$ and $M_k\ne0$, then $2k=N$ and $M_k$ is constant.
+\end{lemma}
+\begin{proof}
+Induct strongly on $k$. All $M_i$ with $i<k$ vanish by induction since
+$2i<N$. In \eqref{eq:pairs} with $n=2k$ only the middle term survives:
+\[
+ D_{2k}=(-1)^k\binom{2k}{k}M_k^2.
+\]
+The scalar is nonzero: for $0\le i\le n<p$, none of the factorials in
+$\binom ni=n!/(i!(n-i)!)$ vanish modulo $p$. Since $\F[T]$ is a domain,
+$D_{2k}\ne0$, forcing $2k=N$. Constancy of $D_{2k}$ forces $M_k$ to have
+degree zero by addition of degrees in a nonzero product.
+\end{proof}
+
+\section{Recovering the degree}
+Interpolate $f$ at all $p$ field elements by a polynomial $P\in\F[X]$ of
+degree at most $N$. Suppose its degree $d$ exceeds $2$, and write
+$N=qd+r$ with $q\ge1$ and $0\le r<d$. We claim that
+\[
+ 2(q+r)\le N,\qquad\text{strictly if }r=0.
+\]
+Indeed $N-2(q+r)=q(d-2)-r$. For $q\ge2$ this is at least
+$2(d-2)-(d-1)=d-3\ge0$. For $q=1$, $d+r=N$ is even, so $r<d$
+implies $r\le d-2$. Strictness at $r=0$ follows from $d>2$.
+
+Now $X^rP(X)^q$ has degree exactly $N$. Summing its values kills all but
+the leading term, whose coefficient is multiplied by $S_N=-1$. Consequently
+\[
+ [T^r]M_{q+r}=\binom{q+r}{r}\sum_{x\in\F} x^r f(x)^q
+ =-\binom{q+r}{r}\operatorname{lc}(P)^q\ne0.
+\]
+By the lemma $2(q+r)=N$ and $M_{q+r}$ is constant. The equality forces
+$r>0$, contradicting the nonzero coefficient. Thus $f(x)=ax^2+bx+c$.
+If $a=0$, the difference at increment $1$ is constant, not injective.
+Since $2a\ne0$, setting $u=b/(2a)$ yields
+\[
+ f(x)=a(x+u)^2+(c-au^2).
+\]
+The representative $ax^2$ is the single term with $i=0$, proving the conjecture.
+
+\section{Lean encoding}
+In \texttt{lean/Main.lean}, \texttt{TLMC.P00000000084.main} gives a natural
+threshold (witness $3$) and quantifies over primes above or at it and all
+functions on \texttt{ZMod p}. The predicates \texttt{PN}, \texttt{DOType} and
+\texttt{AffineEquivalent} use respectively bijective differences, a finite set of
+indices with field coefficients, and the affine formula of Section~1.
+The theorems \texttt{quadratic} and \texttt{translate\_square} prove the stronger
+identities before the final witness is chosen. The proof depends only on
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{document}
