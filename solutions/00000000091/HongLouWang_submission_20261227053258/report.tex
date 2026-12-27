@@ -1,0 +1,164 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{result}{Counterexample}
+\title{Arithmetic progressions of elliptic curve abscissas\\[3pt]
+\large A disproof of conjecture 00000000091}
+\date{}
+\author{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\noindent\textbf{Conjecture.} On every elliptic curve $E/\Q$ of rank at least $1$, the
+$x$-coordinates contain rational arithmetic progressions of arbitrary length.
+
+We use the abscissas of affine rational points. A progression of length $n$ has terms
+$a+id$ for $0\le i<n$, with $a,d\in\Q$ and $d\ne0$. The nonzero difference ensures
+that the set contains $n$ distinct terms. Allowing repetitions would make a single
+abscissa suffice for every length.
+
+\begin{result}
+The curve $E\colon y^2=x^3-36x$ has positive rank over $\Q$, and the lengths of
+arithmetic progressions among its rational abscissas are bounded.
+\end{result}
+
+The proof uses two features of this model. Doubling a point gives a sequence of
+distinct rational points, while factoring the equation puts all the abscissas in
+just eight sets of the form $c\Q^2=\{ct^2:t\in\Q\}$. A finite coloring argument
+then reduces the problem to progressions of squares.
+
+\section{Positive rank}
+The discriminant is $-64(-36)^3=2985984\ne0$. Take $P=(12,36)$ on $E$.
+For $Q=(x,y)$ with $y\ne0$ the tangent slope gives
+\[
+ x(2Q)=\left(\frac{3x^2-36}{2y}\right)^2-2x
+       =\frac{(x^2+36)^2}{4x(x^2-36)}.
+\]
+In particular $x(2P)=25/4$. Write $v=v_2(x)$ for the exponent of $2$ in a nonzero
+rational number $x$. If $v<0$, the two summands in $x^2\pm36$ have unequal
+valuations, so both expressions are nonzero and have valuation $2v$. Thus
+$y^2=x(x^2-36)\ne0$, and $v_2(x(2Q))=4v-(2+v+2v)=v-2$. It follows by induction
+that $v_2(x(2^{k+1}P))=-2(k+1)$ for every $k\ge0$. These points are pairwise
+distinct. If $nP=0$ for some positive $n$, then $mP=(m\bmod n)P$ would give at
+most $n$ multiples, a contradiction. Consequently $z\mapsto zP$ embeds $\Z$ in
+$E(\Q)$, proving the rank bound.
+
+\section{The eight colors}
+We claim that every rational abscissa has the form $ct^2$ with
+$c\in\{1,-1,2,-2,3,-3,6,-6\}$ and $t\in\Q$. For $x=0$ take $t=0$.
+Otherwise write $x=u/v$ in lowest terms, $v>0$, and factor $uv=e^2c$ with
+$e\ne0$ and $c$ a signed squarefree integer. The equation gives
+\[
+  (yv^2/e)^2=c(u^2-36v^2).
+\]
+An integer which is a rational square is an integer square, by writing its root
+in lowest terms. Thus the right side is $z^2$ for some integer $z$. Squarefreeness
+implies $c\mid z$ and hence $c\mid u^2-36v^2$. Also $c\mid uv$. Choose integers
+$g,h$ with $gu^3+hv^3=1$. Expanding gives
+\[
+ 36=(36gu-hv)(u^2-36v^2)+(36^2gv+hu)uv.
+\]
+Therefore $c\mid36$ and by squarefreeness $c\mid6$. Now $x=c(e/v)^2$, as claimed.
+
+Suppose the conjecture holds. Apply the finite Hales--Jewett theorem with
+alphabet $\{0,1,2,3,4,5\}$ and eight colors. It supplies a finite set of $m$
+positions such that every coloring of words has a monochromatic combinatorial
+line. Such a line fixes some positions and fills all remaining positions, at
+least one, with a common variable letter $j$.
+Choose an abscissa progression $a+id$ of length $6m+1$ on $E$. For each word
+$v$ let $w(v)$ be the sum of its letters. Since $0\le w(v)\le 5m$, we can
+color $v$ by a representative $c$ for $a+w(v)d$ as above. On a monochromatic
+line the sums are $b+jr$ for $0\le j\le5$, where $b$ sums the fixed letters
+and $r\ge1$ counts the variable positions. Dividing by the common color $c$
+shows that all six numbers
+\[
+ \frac{a+bd}{c}+j\frac{rd}{c}\qquad (0\le j\le5)
+\]
+are rational squares. Their difference $rd/c$ is nonzero.
+
+\section{Two right triangles}
+The inner four terms of a nonconstant progression of six squares are positive,
+since the endpoints are nonnegative and distinct. Write these four terms as
+$U=w^2,\ x^2,\ y^2,\ V=z^2$ in order. Then $3x^2=2U+V$ and $3y^2=U+2V$.
+Set
+\[
+ A=V^2-U^2,\quad D=3wxyz,\quad B=V^2+UV+U^2,\quad C=V^2+4UV+U^2.
+\]
+We have $AD\ne0$. Using $D^2=UV(2U+V)(U+2V)$ and expanding gives
+\begin{equation}\label{eq:pair}
+ A^2+D^2=B^2,\qquad A^2+4D^2=C^2.
+\end{equation}
+These rational equalities yield an integer solution with nonzero legs. Indeed,
+write $A/D=u/v$ in lowest terms. Then $u^2+v^2=(vB/D)^2$ and
+$u^2+4v^2=(vC/D)^2$ are integer squares. The next lemma rules this out.
+
+\begin{lemma}
+There is no integer solution to \eqref{eq:pair} with $AD\ne0$.
+\end{lemma}
+\begin{proof}
+Take absolute values and choose a solution in positive integers with $C$ minimal.
+We have $B<C$. If $g=\gcd(A,D)>1$, then $g^2$ divides $B^2$ and $C^2$, so $g$
+divides both roots. Division throughout by $g$ contradicts minimality. If $A$
+is even then $C$ is even, and $(D,A/2,C/2,B)$ is a solution in the order
+$(A,D,B,C)$ with smaller last entry. Thus $A$ is odd. Reducing the first
+equation modulo $4$ shows that $D$ is even and $B$ odd.
+
+The primitive Pythagorean triple $(A,2D,C)$ has odd leg $A$. The standard
+parametrization gives coprime parameters of opposite parity, say $m$ and $2k$,
+with $m$ odd and $m,k>0$, such that
+\[
+ A=|m^2-4k^2|,\qquad D=2mk,\qquad C=m^2+4k^2.
+\]
+Indeed, $(C+A)/2$ and $(C-A)/2$ are coprime positive integers with product
+$D^2$, hence squares, and their sum $C$ is odd. Put
+\[
+ L=m^2-2k^2,\qquad X=(B+L)/2,\qquad Y=(B-L)/2.
+\]
+Since $L$ and $B$ are odd and $B^2-L^2=12k^4>0$, these are positive integers
+with $XY=3k^4$. They are coprime. Any common prime divisor divides $L=X-Y$
+and $3k^4$. Since $\gcd(L,k)=1$, this prime would have to be $3$. But then
+$9\mid XY=3k^4$ would force $3\mid k$, a contradiction.
+
+By unique factorization $X,Y$ are $s^4,3t^4$ in some order for coprime positive
+integers $s,t$ with $st=k$. They have opposite parity since $X+Y=B$ is odd.
+If $X=3t^4$ and $Y=s^4$, then $m^2=X-Y+2k^2\equiv3\pmod4$, impossible.
+Consequently
+\[
+ m^2=s^4-3t^4+2s^2t^2=(s^2-t^2)(s^2+3t^2).
+\]
+Both factors are positive and odd. They are coprime since their difference is
+$4t^2$ and $\gcd(s,t)=1$. Write them as $r^2,q^2$ respectively, with $r,q>0$.
+Now $r^2+t^2=s^2$ and $r^2+4t^2=q^2$, yet
+\[
+ q\le q^2=s^2+3t^2\le s^4+3t^4=B<C.
+\]
+This contradicts minimality and proves the lemma.
+\end{proof}
+Thus a progression of length $6m+1$ on the specified curve is impossible.
+This disproves the conjecture.
+
+\section{Formalization}
+The Lean theorem \texttt{TLMC.P00000000091.main} proves
+$\neg\,\texttt{Conjecture}$ (logical negation) in \texttt{Main.lean}.
+The definition quantifies over Mathlib's \texttt{WeierstrassCurve} over $\Q$
+with \texttt{IsElliptic} and integer module rank at least one for the group
+\texttt{E.toAffine.Point}, which includes the identity at infinity.
+\texttt{ArbitraryProgressions} quantifies over every natural length and requires
+a rational ordinate satisfying \texttt{E.toAffine.Equation} at each indicated
+abscissa. On an elliptic model all such affine points are nonsingular. A change
+of Weierstrass coordinates acts on abscissas by an invertible affine map, so
+it preserves the progression property.
+
+\texttt{PositiveRank.lean} proves ellipticity and infinite order, and
+\texttt{SquareClasses.lean} proves the eight-color claim.
+\texttt{Main.lean} uses Mathlib's finite Hales--Jewett theorem,
+constructs the two triangles, and applies the descent in \texttt{SquareAP.lean}.
+The only foundational dependencies of the main theorem are
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{document}
