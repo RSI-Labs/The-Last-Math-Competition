@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\T}{\mathbb R/\mathbb Z}
+\newcommand{\dist}[1]{\lVert #1\rVert}
+\newcommand{\e}{\mathrm e}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\begin{center}
+{\Large\bfseries A counterexample to the prime-denominator criterion}\\[5pt]
+{\large Conjecture 00000000152}
+\end{center}
+
+\section{Statement and counterexamples}
+The conjecture asserts that for monotone $\psi$, almost-everywhere solvability
+of $\dist{\alpha p}<\psi(p)$ with prime denominators is completely determined
+by convergence or divergence of $\sum_{p\text{ prime}}\psi(p)/p$, and obeys a
+zero-one law. As in Khintchine's theorem, we take $\dist{t}=\min_{a\in\mathbb Z}|t-a|$
+and consider the set
+\[
+ W(f)=\{\alpha\in\mathbb R: \dist{\alpha p}<f(p)\text{ for infinitely many primes }p\}.
+\]
+Measure on $\mathbb R$ is Lebesgue measure. The conjecture is \textbf{false}:
+two convergent series give opposite answers, even for positive nonincreasing
+functions tending to zero.
+
+Write $p_0=2,p_1=3,\ldots$ for the increasing sequence of primes and put
+$r(n)=\#\{p<n:p\text{ prime}\}$. Our examples are
+\[
+ \psi(n)=\min\left\{\frac12,\frac{2}{(r(n)+1)^{1/8}}\right\},
+ \qquad \phi(n)=2^{-n}.
+\]
+Both have the asserted monotonicity and limit since $r$ is nondecreasing and
+unbounded. As $r(p_j)=j$ and $p_j\ge j+2$, we have
+\[
+ \sum_p\frac{\psi(p)}p\le 2\sum_{j\ge0}(j+1)^{-9/8}<\infty,
+ \qquad \sum_p\frac{\phi(p)}p\le\sum_{n\ge0}2^{-n}<\infty.
+\]
+
+Work on the circle $\T$ with probability measure $\mu$ induced by Lebesgue
+measure on a unit interval. Multiplication by a positive integer $p$ preserves
+this measure: partition a unit interval into $p$ equal subintervals and apply
+the linear change of variable on each. Thus for $0< u\le 1/2$ the event
+$\dist{px}<u$ has measure $2u$, not $2u/p$. For $\phi$ the event measures
+have finite sum. The first Borel--Cantelli lemma, or just the union bound
+on every tail, gives measure zero for infinitely many hits.
+
+\section{Why the larger targets are hit infinitely often}
+For a measurable $S\subseteq\T$ write $d=\mu(S)$, $\e(t)=\exp(2\pi i t)$ and
+$c(k)=\int_S\e(kx)\,d\mu(x)$ for $k\in\mathbb Z$. By Parseval's identity
+for the indicator of $S$, $\sum_{k\in\mathbb Z}|c(k)|^2=d$ (the sign of
+$k$ just reindexes the sum). We need only its finiteness.
+
+\begin{lemma}
+Suppose $d>0$, $m\ge2$ is an integer and $\dist{px}\ge 1/m$ on $S$.
+Then some integer $a$ satisfies
+$0<|a|<m^2$ and $|c(ap)|>d/(2m^2)$.
+\end{lemma}
+\begin{proof}
+The chord bound $|\e(t)-1|=2\sin(\pi\dist{t})\ge4\dist{t}$ follows from
+concavity of sine on $[0,\pi/2]$. Put $L=m^2$. The geometric sum formula gives
+\[
+ \left|\sum_{i=0}^{L-1}\e(ipx)\right|\le\frac{2}{|\e(px)-1|}\le m/2
+ \qquad(x\in S).
+\]
+Integrating the squared modulus yields
+\[
+ 0\le \sum_{0\le i,j<L} c((i-j)p)\le Ld/4.
+\]
+The diagonal alone contributes $Ld$. If every nonzero difference had
+coefficient of modulus at most $d/(2L)$, the entire off-diagonal sum would
+have modulus at most $L^2d/(2L)=Ld/2$. This contradicts the upper bound.
+\end{proof}
+
+Fix a cutoff $N$ and take $S$ to be the set missing all targets for primes
+$p\ge N$, that is, satisfying $\dist{px}\ge\psi(p)$ for all such $p$.
+It is closed. Suppose $d>0$. For any integer $m> N$ with $m\ge2$, take
+all $m^5$ primes of indices $m^5\le j<2m^5$. Each exceeds $N$ and $m^2$,
+and $j+1\le 2m^5\le m^8$ implies $\psi(p_j)\ge 1/m$.
+The lemma supplies a frequency $a_p p$ for each of these primes.
+These frequencies are distinct: if $ap=bq$ for distinct primes in the block,
+then $p\mid b$, impossible because $0<|b|<m^2<p$. Consequently
+\[
+ \sum_{k\in\mathbb Z}|c(k)|^2\ \ge\ m^5\left(\frac{d}{2m^2}\right)^2
+ =\frac{md^2}{4}.
+\]
+The left side is fixed and finite, but $m$ can be arbitrarily large. Hence
+$S$ is null. The countable union over $N$ is still null, so almost every
+point hits infinitely many targets for $\psi$. The quotient map from each
+$(n,n+1]$, $n\in\mathbb Z$, preserves measure, so both conclusions lift to
+$\mathbb R$: $W(\psi)$ is conull and $W(\phi)$ is null.
+
+\section{Lean statement}
+In \texttt{lean/Main.lean}, \texttt{Admissible} requires an antitone, strictly
+positive sequence tending to zero. It suffices to refute the claim on this subclass.
+The predicate \texttt{Converges} tests summability of $f(p)/p$ over \texttt{Nat.Primes}.
+\texttt{Solvable} uses an infinite set of primes and the absolute difference
+from the nearest integer, expressed via \texttt{round}. The lemma
+\texttt{hits\_iff} identifies this with the norm test on \texttt{UnitAddCircle}.
+The lemma \texttt{examples} proves the two opposite almost-everywhere outcomes
+for \texttt{radius} and \texttt{small}.
+
+Writing $C(f)$ for convergence and $A(f)$ for $W(f)$ being conull,
+\texttt{TLMC.P00000000152.main} proves, over admissible pairs,
+\[
+ \neg\,\forall f,g,\quad (C(f)\leftrightarrow C(g))\ \Longrightarrow\
+ (A(f)\leftrightarrow A(g)).
+\]
+Any determination by convergence status would imply the rejected statement.
+This refutes the proposed criterion without disputing a separate zero-one law.
+The proof uses only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{document}
