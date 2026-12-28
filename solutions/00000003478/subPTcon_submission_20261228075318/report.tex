@@ -1,0 +1,179 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{15475A}
+\usepackage[colorlinks=true,urlcolor=ink,pdfauthor={subPTcon},
+  pdftitle={Small bipartite graphs realize every DP-coloring gap}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}The Last Math Competition \enspace / \enspace 00000003478}
+\fancyhead[R]{\small\color{ink}subPTcon}
+\fancyfoot[C]{\small\thepage}
+\newcommand{\dpcol}{\chi_{\mathrm{DP}}}
+\newcommand{\hd}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
+\newcommand{\code}[1]{\texttt{#1}}
+\begin{document}
+{\LARGE\bfseries Small bipartite graphs realize every\\[3pt] DP-coloring gap\par}
+\medskip
+For a finite simple graph $G$, let the gap be $\dpcol(G)-\chi(G)$.
+Write $m(k)$ for the minimum number of vertices of a graph with gap $k$,
+when such a graph exists.
+
+\textbf{Theorem.} The set of gaps is exactly $\mathbb Z_{\ge 0}$. For every
+integer $k\ge 0$ there is a complete bipartite graph of gap $k$ witnessing
+\[
+ \boxed{\quad m(k)\ \le\ 4(k+1)\bigl(\lfloor\log_2(k+1)\rfloor+1\bigr).\quad}
+\]
+Thus the spectrum assertion holds, but the conjectured growth
+$m(k)=2^{\Theta(k)}$ fails. This disproves the conjunction. We need no
+assumption about how a minimizing graph might be obtained from Kneser graphs.
+
+\hd{1. Correspondence coloring}
+A $q$-fold cover gives each vertex its own list of $q$ colors. On each
+edge a matching between the two lists specifies the forbidden pairs.
+These matchings may be partial. A coloring selects one color per vertex
+and avoids all forbidden pairs. In the usual cover graph, the lists are
+cliques and the selection is an independent transversal. Labeling each
+list separately by $0,\ldots,q-1$ describes exactly the same choices.
+
+Call $G$ DP-$q$-colorable if \emph{every} such cover has a coloring.
+The least such $q$ is $\dpcol(G)$.
+It exists by greedy coloring with $|V(G)|$ colors, as each previously
+colored neighbor forbids at most one choice. For an empty vertex set
+take zero colors. The identity matching on every edge
+recovers ordinary coloring, so $\chi(G)\le\dpcol(G)$.
+If $G$ is DP-$q$-colorable and $r\ge q$, restricting each list of any
+$r$-fold cover to $q$ entries proves DP-$r$-colorability.
+
+\hd{2. A cover with no coloring}
+Fix $q=k+1$ and put $L=\lfloor\log_2 q\rfloor+1$ and $M=2Lq$.
+We show that $K_{M,M}$ fails to be DP-$q$-colorable. For $q=1$,
+its edges make an ordinary one-coloring impossible. For $q\ge2$,
+identify the colors with $\mathbb Z/q\mathbb Z$. For each $M\times M$
+matrix $s$ of residues, the matching on edge $ij$ forbids
+\[
+                        b_j=a_i+s_{ij}\pmod q ,
+\]
+where $a_i,b_j$ are the chosen colors on the left and right. Translation
+is a permutation for every $q$, so this is a valid cover.
+
+There are $q^{M^2}$ matrices. Fixing the $2M$ colors excludes precisely
+one shift $b_j-a_i$ at each entry. Consequently at most
+$q^{2M}(q-1)^{M^2}$ matrices admit a coloring, counting a matrix once
+for each coloring if necessary.
+\newpage
+\hd{3. The strict counting inequality}
+Expanding $((q-1)+1)^q$ and keeping the first two terms gives, for $q\ge2$,
+\[
+ q^q\ \ge\ (q-1)^q+q(q-1)^{q-1}\ \ge\ 2(q-1)^q .
+\]
+Since $q<2^L$ and $M=2Lq$, we obtain
+\[
+ q^2(q-1)^M < 2^{2L}(q-1)^M
+              =\bigl(2(q-1)^q\bigr)^{2L}
+              \le q^M .
+\]
+Raising to the positive power $M$ yields
+\[
+                     q^{2M}(q-1)^{M^2}<q^{M^2}.
+\]
+Some matrix therefore defeats every coloring. This is an existence
+argument by finite counting and needs no probabilistic independence
+assumptions or numerical search.
+
+\hd{4. Attaining the exact gap}
+A cover that defeats $q$ colors supplies only a lower bound on the DP
+chromatic number. To attain the desired value exactly, keep the entire
+left part and vary the right part of the graph.
+
+\textbf{Extension lemma.} If $K_{M,u}$ is DP-$q$-colorable, then
+$K_{M,u+1}$ is DP-$(q+1)$-colorable.
+
+\textit{Proof.} Start from an arbitrary $(q+1)$-fold cover of $K_{M,u+1}$.
+Fix a color at the new right vertex $z$. At each remaining vertex
+at most one color conflicts with this choice, since the forbidden pairs
+on each edge form a matching. Retain exactly $q$ compatible colors at
+each old vertex, labeling them afresh. Restricting the old matchings
+to these lists gives a $q$-fold cover on $K_{M,u}$. Color it by
+hypothesis and restore the chosen color at $z$. Every old edge is safe
+by restriction and every new edge is safe by construction. \hfill$\square$
+
+Now choose the \emph{least} $t$ such that $K_{M,t}$ is not
+DP-$q$-colorable. Sections 2 and 3 imply $t\le M$. Since $q\ge1$,
+the edgeless graph $K_{M,0}$ is DP-$q$-colorable, so $t\ge1$.
+Minimality and the lemma applied at $u=t-1$ give an upper bound of $q+1$.
+Monotonicity in list size rules out every value at most $q$. Hence
+\[
+           \dpcol(K_{M,t})=q+1,\qquad \chi(K_{M,t})=2.
+\]
+The second equality follows from the bipartition and the presence of
+an edge. The gap is $(q+1)-2=k$, including when $k=0$.
+The graph has $M+t\le 2M=4qL$ vertices. In particular, the set of
+orders for each $k$ is nonempty and has a least element $m(k)$.
+
+\newpage
+\hd{5. Excluding exponential minimum order}
+For clarity, we give the integer comparison used in the formal proof.
+Exponential order $2^{\Theta(k)}$ would imply, for some positive
+integer $d$ and threshold $N$,
+\[
+                         2^{\lfloor k/d\rfloor}\le m(k)
+                         \qquad(k\ge N).
+\]
+Indeed, given a lower exponential rate $c>0$, take $1/d<c$. Any
+positive constant prefactor is absorbed for large $k$ by the difference
+$c-1/d$. Conversely, the displayed lower bound gives a positive
+exponential rate, since $\lfloor k/d\rfloor\ge k/(2d)$ for $k\ge 2d$.
+
+For any proposed $d,N$, set $r=N+d+5$ and $k=d\,2^r$.
+Induction from $r=5$ gives $4r+3\le 2^r$.
+Thus $k\ge N$, $d<2^r$ and $k+1\le 2^{2r}$.
+Also $q<2^q$ gives $\lfloor\log_2 q\rfloor+1\le q$ for $q\ge1$.
+Our bound now gives
+\[
+ m(k)\le4(k+1)^2\le 2^{4r+2}<2^{4r+3}\le 2^{2^r}
+      = 2^{\lfloor k/d\rfloor},
+\]
+contradicting the proposed lower bound. \hfill$\square$
+
+\hd{6. Formal statement and verification}
+The Lean 4.19.0 project uses only \code{Std}. All declarations below
+are in the namespace \code{DPGap}.
+
+\textbf{Graph.} \code{Graph} is symmetric and loopless. \code{HasOrder}
+requires a bijection with \code{Fin n}. In \code{Cover}, symmetry and
+uniqueness of a forbidden partner enforce the matching condition at
+both ends. \code{Chromatic} and \code{DPChromatic} use least color
+counts. \code{Realizes k n} requires respective counts $a$ and $a+k$
+on the same graph of order $n$. \code{MinOrder} minimizes over all
+such graphs.
+
+\textbf{Counting and bounds.} \code{badShift} enumerates color vectors
+and matrices as lists and proves that the full matrix list has no
+duplicates. \code{countBound} proves the strict estimate of Section 3
+using the inductive inequality $(u+j)u^j\le u(u+1)^j$ at $u=q-1$, $j=q$.
+
+\textbf{Graphs and conclusion.} \code{shifted} builds a cover and
+\code{obstruct} proves failure on the balanced graph. \code{addRight}
+proves the extension lemma for arbitrary covers. \code{exactBipartite}
+and \code{fullSpectrum} supply the witnesses.
+\code{spectrum} characterizes the signed integer gaps.
+
+\textbf{Asymptotics.} \code{minimumBound} gives the bound for the
+least order among all realizing graphs. The final theorems
+\code{noExponentialLower}
+and \code{disproof\_00000003478} rule out the required growth.
+
+\smallskip
+{\small\textbf{Prior submission.} The cyclic-shift counting and vertex
+deletion strategy also appears in gaochengzhecpu's
+\href{https://github.com/RSI-Labs/The-Last-Math-Competition/pull/1284}{PR \#1284}.
+Here we use the asymptotically smaller side length $2qL$ and prove the graph
+and growth statements in Lean, including the steps identified in the
+\href{https://github.com/RSI-Labs/The-Last-Math-Competition/pull/1284\#issuecomment-7272586397}{review}.}
+\end{document}
