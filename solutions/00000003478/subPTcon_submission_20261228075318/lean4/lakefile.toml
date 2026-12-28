@@ -1,0 +1,10 @@
+name = "DPGap"
+version = "1.0.0"
+defaultTargets = ["Main"]
+
+[[lean_lib]]
+name = "Gap"
+globs = ["Gap.+"]
+
+[[lean_lib]]
+name = "Main"

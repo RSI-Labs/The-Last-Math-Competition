@@ -1,0 +1,43 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Lake version 5.0.0-6caaee8 (Lean version 4.19.0)
+$ lake build
+✔ [2/7] Built Gap.Graph
+✔ [3/7] Built Gap.Counting
+✔ [4/7] Built Gap.Bounds
+✔ [5/7] Built Gap.Bipartite
+ℹ [6/7] Built Main
+info: ././././Main.lean:104:0: 'DPGap.gapNonnegative' does not depend on any axioms
+info: ././././Main.lean:105:0: 'DPGap.badShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:106:0: 'DPGap.countBound' depends on axioms: [propext, Quot.sound]
+info: ././././Main.lean:107:0: 'DPGap.obstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:108:0: 'DPGap.addRight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:109:0: 'DPGap.exactBipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:110:0: 'DPGap.fullSpectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:111:0: 'DPGap.spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:112:0: 'DPGap.minimumBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:113:0: 'DPGap.noExponentialLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:114:0: 'DPGap.disproof_00000003478' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully.
+$ lake build Gap
+Build completed successfully.
+$ lake env lean -DwarningAsError=true Gap/Bipartite.lean
+$ lake env lean -DwarningAsError=true Gap/Bounds.lean
+$ lake env lean -DwarningAsError=true Gap/Counting.lean
+$ lake env lean -DwarningAsError=true Gap/Graph.lean
+$ lake env lean -DwarningAsError=true Main.lean
+'DPGap.gapNonnegative' does not depend on any axioms
+'DPGap.badShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DPGap.countBound' depends on axioms: [propext, Quot.sound]
+'DPGap.obstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DPGap.addRight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DPGap.exactBipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DPGap.fullSpectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DPGap.spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DPGap.minimumBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DPGap.noExponentialLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DPGap.disproof_00000003478' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+$ pdflatex -halt-on-error -interaction=nonstopmode -no-shell-escape report.tex (two passes)
+Output written on report.pdf (3 pages, 225671 bytes).
+Pages:           3
+Page size:       612 x 792 pts (letter)
