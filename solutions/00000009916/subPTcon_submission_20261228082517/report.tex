@@ -1,0 +1,303 @@
+\documentclass[11pt,a4paper]{article}
+\newcommand{\DoNotLoadEpstopdf}{}
+\linespread{1.115}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=25mm,top=24mm,bottom=24mm,headheight=14pt,headsep=8mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor,tikz,fancyhdr}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A quadratic lower bound for Rips graphs},
+  pdfauthor={subPTcon},pdfsubject={The Last Math Competition, conjecture 00000009916}}
+\definecolor{ink}{HTML}{182D44}
+\definecolor{accent}{HTML}{006B63}
+\definecolor{redge}{HTML}{B74522}
+\definecolor{minor}{HTML}{495D70}
+\definecolor{pale}{HTML}{EAF4F1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{minor}The Last Math Competition}
+\fancyhead[R]{\small\sffamily\color{minor}Conjecture 00000009916}
+\fancyfoot[L]{\small\sffamily\color{minor}subPTcon}
+\fancyfoot[R]{\small\sffamily\color{minor}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\hd}[1]{\par\medskip{\large\sffamily\bfseries\color{ink}#1\par}\nopagebreak}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{accent}#1}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\Rips}{\mathcal R}
+\newcommand{\HH}{H_1}
+\newcommand{\kk}{\mathbb F}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{Z_1}
+\newcommand{\B}{B_1}
+\newcommand{\opt}{B_{\kk}}
+\newcommand{\edges}{\operatorname{edges}}
+\begin{document}
+\raggedbottom
+{\sffamily\bfseries\small\color{accent}DISPROOF \quad / \quad RIPS SPARSITY OPTIMAL CONSTANT\par}
+{\fontsize{20.5}{25}\raggedright\selectfont\sffamily\bfseries\color{ink}
+A quadratic lower bound for Rips graphs\par}
+\smallskip
+The conjecture proposes $\Theta(n/\eps)$ edges with optimal constant $4$.
+Both language versions concern preservation of persistent homology, with no
+restriction on the input metric. A family of shortest-path metrics forces
+quadratically many edges even for preservation of degree one alone.
+
+\medskip
+\begingroup\setlength{\fboxsep}{10pt}
+\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+\key{Theorem.} Fix any field $\kk$ and $0<\eps\le 1/4$. For every $n\ge 6$,
+there is an $n$-point metric for which every multiplicative $(1+\eps)$-interleaved
+approximation of persistent $\HH$ has, at a single scale, at least
+\[
+ \left\lfloor\frac{n-2}{2}\right\rfloor
+ \left\lfloor\frac{n-1}{2}\right\rfloor
+ \ \ge\ \frac{n^2}{16}
+\]
+edges. The approximating complexes may use arbitrary finite vertex sets.
+Keeping the original Rips graph gives the matching order $O(n^2)$.
+\end{minipage}}\par\endgroup
+
+\hd{1 \quad A metric with many independent squares}
+Let $a,b\ge 1$. On the two parts of $K_{a,b}$, use distance $0$ on the
+diagonal, $1$ across parts and $2$ between distinct points of the same part.
+This is the unweighted shortest-path metric. Directly, any two positive
+distances sum to at least $2$, and a zero summand gives equality in the
+triangle inequality.
+
+The Rips complex $\Rips_t$ has a simplex on a set if every pair is at
+distance at most $t$. For $1\le t<2$ the complex is exactly the bipartite
+graph. No three vertices form a triangle since two must belong to the same
+part. Fix one anchor in each part, denoted $L_0$ and $R_0$.
+
+\begin{center}
+\begin{minipage}[c]{0.405\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth]
+\foreach \i in {0,1,2,3}{
+  \coordinate (L\i) at (0,-1.02*\i);
+  \coordinate (R\i) at (3.35,-1.02*\i);
+}
+\foreach \i in {0,1,2,3} \foreach \j in {0,1,2,3}
+  \draw[minor!36,thin] (L\i)--(R\j);
+\foreach \u/\v in {R2/L0,L0/R0,R0/L3}
+  \draw[accent,line width=1.25pt,-{Stealth[length=2mm]},shorten >=2pt] (\u)--(\v);
+\draw[redge,line width=1.75pt,-{Stealth[length=2.2mm]},shorten >=2pt] (L3)--(R2);
+\foreach \i in {0,1,2,3}{
+  \fill[ink] (L\i) circle (2.2pt) node[left=3pt] {\small $L_{\i}$};
+  \fill[ink] (R\i) circle (2.2pt) node[right=3pt] {\small $R_{\i}$};
+}
+\foreach \q in {L0,R0} \draw[accent,thick] (\q) circle (4pt);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.565\linewidth}
+\key{One cycle per nonanchor pair.}
+For $1\le i<a$ and $1\le j<b$, orient the square
+\[
+ L_i\to R_j\to L_0\to R_0\to L_i.
+\]
+The example shows $(i,j)=(3,2)$ in $K_{4,4}$. The
+\textcolor{redge}{edge~$L_3R_2$} occurs in no other chosen square.
+Circled vertices are the anchors. Edge crossings are not vertices.
+\end{minipage}
+\end{center}
+
+Reading the coefficient on $L_iR_j$ in a linear combination of these
+cycles recovers exactly the coefficient of the $(i,j)$ square. Thus the
+$(a-1)(b-1)$ cycles are independent over every field. Without triangles
+there are no $2$-boundaries, so their classes stay independent all the
+way from any $r$ to any $s$ with $1\le r\le s<2$.
+
+\key{Exact dimension.} Conversely, suppose a cycle vanishes on all
+nonanchor pairs. At each $L_i$ with $i>0$, only the edge to $R_0$
+can still have a nonzero coefficient. Its coefficient vanishes by the
+cycle condition at $L_i$. Now each $R_j$ has at most one possible
+nonzero edge, to $L_0$, and the same argument kills that coefficient.
+Thus reading the $(a-1)(b-1)$ coordinates is injective, and
+$\dim\HH(\Rips_t)=(a-1)(b-1)$ throughout $[1,2)$.
+
+\newpage
+\hd{2 \quad What a homology approximation must preserve}
+Write $X_t=\Rips_t$ and let $Y_t$ be an approximating filtration. We use
+nonnegative real scales and coefficients in the fixed field $\kk$. Denote
+the inclusion maps on homology by $X_{r,s}$ and $Y_{r,s}$. A multiplicative
+$c$-interleaving, $c=1+\eps$, consists of natural families
+\[
+ f_t\colon\HH(X_t)\longrightarrow\HH(Y_{ct}),
+ \qquad
+ g_t\colon\HH(Y_t)\longrightarrow\HH(X_{ct}).
+\]
+Naturality means that $f_s X_{r,s}=Y_{cr,cs} f_r$ and
+$g_s Y_{r,s}=X_{cr,cs} g_r$ for $0\le r\le s$. Their composites are
+$g_{ct} f_t=X_{t,c^2t}$ and $f_{ct} g_t=Y_{t,c^2t}$. These equations also
+hold for an exact persistence isomorphism $h$ by taking
+$f_t = Y_{t,ct}\,h_t$ and $g_t=X_{t,ct}\,h_t^{-1}$. Naturality of
+$h$ cancels the two isomorphisms in each composite.
+
+\key{Factorization lemma.}
+Suppose $A\subseteq D$ are finite complexes, $D$ has no triangles,
+and the induced map $\HH(A)\to\HH(D)$ factors linearly through $\HH(K)$
+for some finite complex $K$. Then
+\[
+  \dim \Z(A)\ \le\ \dim \HH(K)\ \le\ \edges(K).
+\]
+For the first inequality, take $z\in\Z(A)$ to its class in $\HH(D)$.
+Inclusion keeps its edge coefficients, and $\B(D)=0$, so the map
+$\Z(A)\to\HH(D)$ is injective. Its factor through $\HH(K)$ must already
+be injective. For the second inequality use
+$\HH(K)=\Z(K)/\B(K)$ and $\Z(K)\subseteq C_1(K)$. An orientation
+of each unordered edge gives a basis of $C_1(K)$. This argument uses
+neither a vertex map to $K$ nor a flag condition on $K$.
+
+\hd{3 \quad A quadratic number of edges at one scale}
+Set $r=9/8$. As $1<c\le 5/4$, both ends of the following diagram
+lie strictly between the two nonzero distances.
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+\node (A) at (0,0) {$\HH(X_r)$};
+\node (B) at (8.6,0) {$\HH(X_{c^2r})$};
+\node[draw=accent,rounded corners=2pt,fill=pale,inner sep=6pt] (M) at (4.3,-1.53)
+  {$\HH(Y_{cr})$};
+\draw[->,thick] (A) -- node[above] {$X_{r,c^2r}$} node[below,minor,font=\small] {rank $= (a-1)(b-1)$} (B);
+\draw[->,thick,accent] (A) -- node[below left] {$f_r$} (M);
+\draw[->,thick,accent] (M) -- node[below right] {$g_{cr}$} (B);
+\end{tikzpicture}
+\end{center}
+Indeed, $1<r\le c^2r\le(5/4)^2(9/8)=225/128<2$. Section 1 gives
+the independent cycles in $X_r$ and the absence of triangles in $X_{c^2r}$.
+The horizontal map is induced by equality of the two complexes,
+so its rank is exactly $(a-1)(b-1)$. The factorization lemma gives
+\[
+  \boxed{\ \edges(Y_{cr})\ \ge\ (a-1)(b-1).\ }
+\]
+This bound needs just the displayed factorization. It also applies to
+a single intermediate complex with arbitrary linear maps satisfying that
+equation. Extra vertices, extra faces and a different choice of graph
+cannot circumvent the dimension inequality.
+
+\newpage
+\hd{4 \quad The optimal worst-case order}
+For a graph filtration we take the clique complex at each scale and
+charge each distinct unordered edge that ever appears once. Define
+$\opt(n,\eps)$ as the least integer $q$ such that every $n$-point
+metric space has a graph approximation with at most $q$ edges and a
+$(1+\eps)$-interleaving on persistent $\HH$. This minimum exists.
+The Rips filtration itself is a flag filtration. Its structure maps
+$t\to ct$ in both directions give a self-interleaving, and its graph
+uses at most $\binom n2\le n^2$ edges in total.
+
+For the lower bound, put $a=\lfloor n/2\rfloor$ and $b=\lceil n/2\rceil$ in
+Section 1. The peak edge count of any approximating complex is bounded above
+by its total edge count. Section 3 gives, for $n\ge6$,
+\begin{equation}\label{eq:bound}
+ \frac{n^2}{16}
+ \ \le\ \underbrace{\left\lfloor\frac{n-2}{2}\right\rfloor
+       \left\lfloor\frac{n-1}{2}\right\rfloor}_{(a-1)(b-1)}
+ \ \le\ \opt(n,\eps)\ \le\ n^2.
+\end{equation}
+The left inequality follows since each factor is at least $n/4$.
+In particular, the order is quadratic uniformly for $0<\eps\le 1/4$.
+Preserving all homological degrees still entails the lower bound, and
+the unmodified graph still works in every degree.
+
+\key{Quantifiers in the contradiction.}
+Even an eventual $O(n/\eps)$ upper bound would provide constants
+$C,\eps_0>0$ such that for each $0<\eps\le\eps_0$ there is a
+threshold $N(\eps)$ above which every input has an approximation with
+at most $Cn/\eps$ edges. Fix $\eps=\min(\eps_0,1/4)$ and choose
+\[
+   n>\max\{N(\eps),\,6,\,16C/\eps\}.
+\]
+Then $n^2/16>Cn/\eps$, contradicting \eqref{eq:bound}. Even if $C$
+is chosen separately for each fixed small $\eps$, this last choice of $n$
+still works. The ratio to $n/\eps$ also diverges along every sequence
+with $0<\eps\le 1/4$ and $n\eps\to\infty$.
+
+\medskip
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & Bipartition & Lower bound at $cr$ & $4n/\eps$ at $\eps=1/4$ & Excess\\
+\midrule
+68 & $34+34$ & $1\,089$ & $1\,088$ & $1$\\
+100 & $50+50$ & $2\,401$ & $1\,600$ & $801$\\
+200 & $100+100$ & $9\,801$ & $3\,200$ & $6\,601$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip
+At $\eps=1/4$ the middle scale is $cr=45/32$ and the return scale is
+$225/128$. The first row is a finite witness against a literal bound with factor $4$.
+The unbounded family disproves the growth rate itself. Hence no such
+universal optimal constant exists for circle families to attain.
+No separate extremal claim about metrics restricted to circles is needed.
+
+\newpage
+\hd{5 \quad Scope and correspondence with Lean}
+The English and Chinese statements use persistent homology and identify isometric circles
+as proposed extremizers. Neither limits the inputs to circles, a fixed
+ambient dimension or a bounded doubling dimension. The metrics used here
+are finite graph metrics. The proof concerns the stated unrestricted
+problem and makes no assertion about bounds under extra geometric
+hypotheses.
+
+The closed convention $d\le t$ is formalized. Using $d<t$ makes no change
+at any of the three interior scales in Section 3. Replacing a diameter parameter
+by twice a radius divides all the chosen scales by two and commutes with
+multiplication by $c$. Exact preservation or preservation in all degrees
+implies the degree-one requirement used here.
+
+There is also a direct check for matching bars
+up to a factor $c$. The source has exactly $(a-1)(b-1)$ copies of $[1,2)$
+in degree one. It has no edges below $1$, is constant on $[1,2)$ and is a
+full simplex from $2$ on. In log coordinates a match to the diagonal
+costs $\tfrac12\log 2>\log c$, since $c^2<2$. Each source bar therefore
+requires a distinct match. Every matched bar is born
+by $c$ and dies no earlier than $2/c$. All are alive at $cr$, since
+$c<cr<2/c$. The Lean proof uses the factorization argument directly and
+requires no barcode theorem.
+
+\key{Chain model.}
+For each unordered edge choose an orientation. Record its coefficient
+as $z_{uv}$ and set $z_{vu}=-z_{uv}$, with zeros on nonedges and the
+diagonal. The inverse reads the chosen orientations. The coefficient of
+the vertex $u$ in the boundary is $-\sum_v z_{uv}$, so the zero-row-sum
+condition is exactly the cycle condition, including in characteristic two.
+The subspace quotiented out is generated by $[x,y]+[y,z]+[z,x]$ over
+all distinct filled triples. Inclusions retain the same coefficients
+and induce the usual quotient maps.
+
+\key{Formal results.} All names below are in \code{TLMC.P00000009916}.
+\par\smallskip
+\begingroup\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+File in \code{lean4/} & Definitions and checks\\
+\midrule
+\code{Rips/Homology.lean} & Cycles, triangle boundaries, quotient, inclusion maps,
+  injectivity into a triangle-free stage and \code{h1\_le\_edges}.\\
+\code{Rips/Persistence.lean} & Rips filtration, natural maps, both interleaving laws,
+  self-interleaving and \code{factor\_edges}.\\
+\code{Rips/Bipartite.lean} & Metric, triangle exclusion, coefficient extraction,
+  \code{squares\_independent} and the exact dimension \code{betti\_one}.\\
+\code{Rips/Bounds.lean} & Peak and total costs, \code{single\_stage\_lower}, \code{bipartite\_lower},
+  \code{witness68} and \code{quadratic\_optimum}.\\
+\code{Main.lean} & \code{beyond\_any\_constant}, \code{no\_linear\_relaxed} and
+  \code{main}, the negation of the graph upper bound.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+\smallskip
+
+Run \code{lake build} in \code{lean4/}. The optional \code{python3 check.py}
+in the submission directory independently computes ranks from binary boundary
+matrices for small examples and every row of the table in Section 4.
+The proof uses no numerical input.
+\end{document}

@@ -1,0 +1,89 @@
+Conjecture 00000009916 | subPTcon | 2026-12-28 UTC
+
+Lean project
+
+The Mathlib cache request returned HTTP 403. Lake compiled the required
+modules from source. All nine package checkouts were clean at the revisions
+in lake-manifest.json. The build below used a new directory containing the
+Lean sources, Lake files, toolchain file and a copy of .lake/packages.
+No .lake/build directory for this submission was present before the build.
+
+$ lean --version
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+$ lake --version
+Lake version 5.0.0-6caaee8 (Lean version 4.19.0)
+$ git -C .lake/packages/mathlib rev-parse HEAD
+c44e0c8ee63ca166450922a373c7409c5d26b00b
+$ lake build
+✔ [1439/1444] Built Rips.Homology
+✔ [1440/1444] Built Rips.Persistence
+✔ [1441/1444] Built Rips.Bipartite
+✔ [1442/1444] Built Rips.Bounds
+ℹ [1443/1444] Built Main
+info: ././././Main.lean:67:0: 'TLMC.P00000009916.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:68:0: 'TLMC.P00000009916.single_stage_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:69:0: 'TLMC.P00000009916.quadratic_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:70:0: 'TLMC.P00000009916.witness68' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Main.lean:71:0: 'TLMC.P00000009916.betti_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully.
+$ lake build Rips
+Build completed successfully.
+$ lake env lean -DwarningAsError=true Rips/Homology.lean
+$ lake env lean -DwarningAsError=true Rips/Persistence.lean
+$ lake env lean -DwarningAsError=true Rips/Bipartite.lean
+$ lake env lean -DwarningAsError=true Rips/Bounds.lean
+$ lake env lean -DwarningAsError=true Main.lean
+'TLMC.P00000009916.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000009916.single_stage_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000009916.quadratic_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000009916.witness68' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000009916.betti_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+$ lake env lean --trust=0 -DwarningAsError=true Main.lean
+'TLMC.P00000009916.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000009916.single_stage_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000009916.quadratic_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000009916.witness68' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000009916.betti_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Scope and audit
+
+The theorem type printed by Lean is
+TLMC.P00000009916.main (F : Type) [Field F] : ¬LinearUpper (GraphBudget F)
+
+The five Lean files passed the forbidden-token scan. A separate file
+importing Main ran #print axioms on each explicitly named theorem,
+definition, abbreviation, structure and inductive type in the source.
+All 81 checks passed. Six used no axioms, one used only propext, one
+used propext and Quot.sound, and 73 used all three standard axioms
+listed above.
+
+The English and Chinese statements give no input dimension restriction.
+GraphBudget counts all distinct edges in a flag filtration. The lower
+bound already applies to a single complex through which the degree-one
+structure map factors. LinearUpper permits any positive constant and
+a threshold in n depending on the error. Its negation refutes the
+proposed asymptotic claim.
+
+Independent finite calculations
+
+$ python3 --version
+Python 3.12.14
+$ python3 -m py_compile check.py
+$ python3 check.py
+closed: 36 small graphs passed, K(34,34) rank 1089 > 1088
+open: 36 small graphs passed, K(34,34) rank 1089 > 1088
+n=100: middle rank 2401, bound 1600, excess 801
+n=200: middle rank 9801, bound 3200, excess 6601
+
+Report and end-to-end reproduction
+
+The commands in PR.md were run in a separate copy using the same pinned
+dependencies and no pre-existing build products of this submission.
+Lean, Python and both PDF passes succeeded. The final PDF had no LaTeX
+warnings or overfull or underfull boxes. The extracted text and rasterized
+pages (pdftoppm -png -scale-to 920) matched the submitted PDF.
+
+$ latexmk -norc -pdf -pdflatex="pdflatex -no-shell-escape %O %S" -halt-on-error -interaction=nonstopmode report.tex
+Output written on report.pdf (4 pages, 248912 bytes).
+Output written on report.pdf (4 pages, 227934 bytes).
+Latexmk: All targets (report.pdf) are up-to-date
