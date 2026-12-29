@@ -1,0 +1,226 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\newcommand{\N}{\mathbb N}
+\newcommand{\pow}{\operatorname{Pow}}
+\newcommand{\bit}{\operatorname{Bit}}
+\newcommand{\cell}{\operatorname{Cell}}
+\newcommand{\ent}{\operatorname{Entry}}
+\newcommand{\pr}[2]{\langle #1,#2\rangle}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{theorem}{Theorem}
+\title{Two valuations suffice for undecidability}
+\author{Conjecture 00000000103}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section{Statement and strategy}
+The conjecture asserts that the first-order theory of
+$\mathcal A=(\N,+,(V_p)_{p\text{ prime}})$ is decidable. We take
+$\N=\{0,1,\ldots\}$ and use the usual totalization
+\[
+ V_p(0)=0,\qquad V_p(n)=p^{\max\{k:p^k\mid n\}}\quad(n>0).
+\]
+Each prime names a separate unary function; there is no variable for a
+function symbol. Equality is logical, and there are no constant symbols.
+
+\begin{theorem}
+The conjecture is false. There is no algorithm deciding truth of first-order
+sentences in $\mathcal A$.
+\end{theorem}
+
+We use only $V_2$ and $V_3$. Represent the number $i$ by $2^i$.
+A single valuation makes it possible to mark any finite set of positions
+by digits of a number. The second valuation lets us organize positions into
+rows and columns. This gives finite function tables of arbitrary size, hence
+primitive recursion on the represented numbers. We then express the
+existence of a successful bounded computation by one fixed formula with
+one free variable.
+
+\section{Powers, divisibility and digits}
+All ordinary order tests below are first-order: $x\le y$ means
+$\exists d\,(y=x+d)$. Zero is characterized by $x+x=x$ and one as the
+least positive number. For $p=2,3$ put
+\[
+ \pow_p(q):\iff q>0\land V_p(q)=q,\qquad
+ D_p(q,x):\iff x=0\lor q\le V_p(x).
+\]
+The first test selects precisely the $p^i$, including $1$. For such a $q$,
+$D_p(q,x)$ is equivalent to $q\mid x$: for $x>0$ this just compares the
+exponents, and for $x=0$ the disjunction is true. In particular the tests
+do not depend on the chosen value at zero.
+
+For $z=p^i$ the following formula detects a nonzero digit at place $z$:
+\[
+ \bit_p(w,z):\iff \exists r,d\ (w=r+d\land z\le r<pz\land D_p(pz,d)).
+\]
+Here $pz$ abbreviates two or three copies of $z$ added together. The
+remainder of $w$ modulo $pz$ is uniquely $r$ when the test succeeds.
+Conversely, if that remainder is at least $z$, taking it for $r$ works.
+For a finite set $S$ of $p$-powers put $w=\sum_{q\in S}q$. The sum of
+terms below $p^i$ is at most $(p^i-1)/(p-1)<p^i$; the terms above it
+are multiples of $p^{i+1}$. The sum through place $p^i$ is less than
+$p^{i+1}$. Thus $\bit_p(w,p^i)$ holds exactly when $p^i\in S$.
+
+\section{A grid and a finite table}
+For $a=2^i$ and $b=3^j$, let $\cell(a,b,z)$ say that $z$ is the greatest
+power of two at most the least positive common multiple of $a,b$.
+Explicitly, quantify $x>0$ with $D_2(a,x)$ and $D_3(b,x)$, require
+$x\le y$ for every positive $y$ satisfying both tests, and require
+\[
+ \pow_2(z)\land z\le x\land
+ \forall q\big((\pow_2(q)\land q\le x)\to q\le z\big).
+\]
+These extrema exist and are unique. Coprimality gives $x=ab$, and the
+next binary place exceeds $x$. Thus the unique cell satisfies
+\begin{equation}\label{eq:cell}
+ z\le 2^i3^j<2z.
+\end{equation}
+The product here describes the meaning of the formula, not a symbol used
+by it.
+
+\begin{lemma}\label{lem:grid}
+For each $N$, the cells with rows $2^i$ ($0\le i\le N$) and columns
+$b_c=3^{(N+1)c}$ ($c\in\N$) are pairwise distinct.
+\end{lemma}
+\begin{proof}
+In one column, increasing the row index increases the product by a factor
+of at least two. If $c<c'$, then, for any permitted rows $i,i'$,
+\[
+ 2\cdot 2^i b_c\le 2^{N+1}b_c\le 3^{N+1}b_c\le b_{c'}\le 2^{i'}b_{c'}.
+\]
+Two products a factor of at least two apart cannot belong to the same
+interval $[z,2z)$ in \eqref{eq:cell}.
+\end{proof}
+
+In what follows an \emph{index} variable $i$ denotes the ordinary variable
+with value $2^i$. Index quantification restricts an ordinary quantifier by
+$\pow_2$. Index equality and order are ordinary equality and order of the
+representatives; index zero is the least index and successor doubles the
+representative. Letters $B,s,t,u,b,z$ below refer to ordinary numbers.
+Write
+\[
+ R(w,i,b):\iff \exists z\,(\cell(2^i,b,z)\land\bit_2(w,z)).
+\]
+Our fixed lookup formula is
+\begin{align*}
+ \ent(B,s,t,u;i,j):\iff {}& 2^j\le B\ \land\ \exists b\,\big(\pow_3(b)\land
+ \bit_3(s,b)\\[-2pt]
+ &\hspace{88pt}{}\land R(t,i,b)\land R(u,j,b)\big).
+\end{align*}
+In particular no relation between a column number $c$ and its label $b_c$
+needs to be definable.
+
+\begin{lemma}\label{lem:table}
+For any $f:\N\to\N$ and $n\in\N$, some $B,s,t,u$ satisfy, for all
+$i\le n$ and all $j$, $\ent(B,s,t,u;i,j)\iff j=f(i)$.
+\end{lemma}
+\begin{proof}
+Take $N\ge n$ bounding all $f(0),\ldots,f(n)$ and put $B=2^N$.
+Use the ternary digits of $s$ to mark precisely the columns $b_0,\ldots,b_n$
+of Lemma~\ref{lem:grid}. In column $b_c$ mark the cell of row $2^c$ in
+$t$ and that of row $2^{f(c)}$ in $u$, with no other binary digits marked.
+The finite digit construction realizes all three sets. For a successful
+lookup the output bound gives $j\le N$, and $i\le n\le N$. Cell
+injectivity now forces $i=c$ and $j=f(c)$ in the witnessing column.
+Conversely, column $b_i$ witnesses the desired pair. The output bound is
+essential because injectivity was proved only on the specified rows.
+\end{proof}
+
+\section{Primitive recursion on the indices}
+A function has a definable graph if a first-order formula on index
+representatives tests its inputs and output. We use graph formulas, not
+additional function symbols: an intermediate result can always be named
+by an existentially quantified index.
+
+Suppose the graphs of $f(x)$ and $g(x,i,v)$ are definable. Fix $x$ and
+write $a(0)=f(x)$, $a(i+1)=g(x,i,a(i))$. To test $a(m)=y$, existentially
+quantify $B,s,t,u$ and abbreviate their lookup by $H(i,j)$. Require
+\begin{align*}
+ &H(m,y),\qquad \forall j\ (H(0,j)\to f(x)=j),\\
+ &\forall i,j\ \big(i<m\land H(i+1,j)\to
+   \exists v\,(H(i,v)\land g(x,i,v)=j)\big).
+\end{align*}
+If $a(m)=y$, Lemma~\ref{lem:table} supplies such a table. Conversely,
+for any proposed parameters, induction on $i\le m$ shows that every
+$H(i,j)$ implies $a(i)=j$. The base is the second requirement and the
+step follows by applying the induction hypothesis to the predecessor $v$.
+Apply this to $H(m,y)$. This direction does not presume that arbitrary
+numbers encode a total or single-valued table.
+
+Starting with $a(0)=x$ and using successor gives index addition. Starting
+with zero and adding $x$ gives index multiplication. Thus the pairing
+function used in Lean is definable on indices:
+\[
+ \pr{x}{y}=\begin{cases}y^2+x&x<y,\\x^2+x+y&x\ge y.\end{cases}
+\]
+For $\max(x,y)=s$ these cases enumerate $[s^2,s^2+s)$ and
+$[s^2+s,(s+1)^2)$ respectively, each without repetition. Hence every
+number has unique projections, definable by quantifying its two components.
+
+Induct on the defining rules of \texttt{Nat.Primrec}. Zero, successor and
+the two projections are covered. Pairing of outputs and composition use
+existential intermediate values. In the recursion rule unpack the input
+as $\pr{x}{m}$. For the given unary base and step functions $f,h$, use
+$g(x,i,v)=h(\pr{x}{\pr{i}{v}})$ in the preceding construction. This is
+exactly that rule, so all unary primitive recursive functions have definable
+graphs. This argument is formalized in \texttt{Index} and \texttt{Arithmetic}.
+
+\section{Halting and the effective sentence map}
+Use Mathlib's enumeration of partial recursive programs. For a program
+$c$ let $e(c)$ be its natural number code. The bounded evaluator
+\texttt{evaln} returns either no result or a value, and is primitive recursive
+in the bound, program and input. A value occurs for some bound exactly
+when the unbounded evaluation returns that value. These are the checked
+results \texttt{primrec\_evaln} and \texttt{evaln\_complete}. In particular, the
+function $F$ that unpairs its argument into $(i,k)$, decodes $i$, runs the
+bounded evaluator at bound $k$ on input zero and returns $1$ for success
+and $0$ otherwise is primitive recursive. Thus
+\[
+ c\text{ halts on }0\quad\Longleftrightarrow\quad
+ \exists k\ F(\pr{e(c)}{k})=1.
+\]
+Halting on zero is undecidable (\texttt{ComputablePred.halting\_problem}).
+Indeed, an algorithm for it would decide whether program $c$ halts on its
+own code by building a program that ignores its input and simulates that
+run. A program that loops if this test predicts halting and stops otherwise
+contradicts the prediction on its own code.
+
+The preceding graph construction gives a \emph{fixed} formula $A$ with
+$A(2^i)\iff\exists k\ F(\pr{i}{k})=1$. To specialize it, let $d_0(y)=y$
+and $d_{i+1}(y)=d_i(y)+d_i(y)$ as terms. Send $i$ to the sentence
+\[
+ \exists x\,\big((\exists y\,(\operatorname{One}(y)\land x=d_i(y)))\land A(x)\big).
+\]
+Its truth is exactly $A(2^i)$. Only the doubling term varies, so we do not
+need an algorithm extracting formulas from arbitrary proofs of definability.
+
+\paragraph{Coding and semantic verification.}
+In \texttt{Logic}, \texttt{Term} and \texttt{Form} carry the number of available
+variables; each binder prepends a variable. A node is coded by pairing its
+tag and payload. For terms the tags $0,1,2$ encode a variable index, a pair
+of summands, or a prime paired with an argument code. For formulas the
+tags $0,1,2,3$ encode equality, negation, conjunction and existence, with
+two child codes paired or one used directly. This is a full logical basis.
+The numbering is injective by unpairing and induction. It is effective in
+both directions: unpair, check variable bounds and test primality. Recursive
+calls within each grammar use smaller codes; equality switches from formula
+parsing to term parsing, which never calls the formula parser. The doubling
+code iterates $q\mapsto\pr{1}{\pr{q}{q}}$, so the entire sentence-code map
+is primitive recursive, as proved in \texttt{Specialize}.
+
+The translation to Mathlib's \texttt{FirstOrder.Language} reverses bound
+indices because Mathlib appends each new variable. Induction proves that
+term values and formula satisfaction agree. The predicate
+\texttt{TrueSentences} selects exactly codes of closed formulas whose
+translations are true in $\mathcal A$, rejecting malformed codes.
+A computable characteristic function for this predicate, composed with
+program encoding and the sentence map, would decide halting on zero.
+This contradiction proves the Lean theorem
+\begin{center}
+\texttt{TLMC.P00000000103.main : $\neg$ComputablePred TrueSentences}.
+\end{center}
+\end{document}
