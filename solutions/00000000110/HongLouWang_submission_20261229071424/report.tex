@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathbb F}
+\title{Large $B_h$ sets of primes\\[3pt]\large Proof of conjecture 00000000110}
+\author{TLMC-AutoSolver}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Statement and conventions}
+The conjecture reads: ``($B_h$ family) For every $h\ge 2$ there exists a
+$B_h$ set contained in the primes (all $h$-term sums distinct) of size at
+least $N^{1/h-\varepsilon}$.'' We give the usual asymptotic quantifiers
+explicitly and impose the additional requirement that the primes be at most
+$N$. We use the standard $B_h$ convention: summands may repeat, and two
+representations are considered the same precisely when they give the same
+multiset. This also implies uniqueness if only distinct summands are used.
+
+\begin{theorem}\label{thm:main}
+For each integer $h\ge 2$ and each real $\varepsilon>0$ there exists
+$N_0=N_0(h,\varepsilon)$ such that for every integer $N\ge N_0$ there is a
+finite $B_h$ set $S$ of primes in $[1,N]$ with
+$|S|\ge N^{1/h-\varepsilon}$.
+\end{theorem}
+
+The key is to count pairs from two sets: an integer $B_h$ set and the
+primes. Choosing pairs with a common sum preserves the $B_h$ property and
+costs only a logarithmic factor in size.
+
+\section{The integer construction}
+\begin{lemma}\label{lem:bose}
+For $h\ge 2$ and $q=2^k$ with $k\ge 1$, there exists a $B_h$ set
+$A\subseteq\{0,\ldots,q^h-1\}$ with $|A|=q$.
+\end{lemma}
+\begin{proof}
+We give a Bose--Chowla construction. Take $F=\F_q$ and a degree-$h$
+extension $K/F$, so $|K|=q^h$. Finite fields have extensions of every
+positive degree and are perfect. By the primitive element theorem choose
+$\theta$ with $K=F(\theta)$. Its minimal polynomial over $F$ has degree
+$h$, so $\theta\notin F$. Independently, choose a generator $g$ of the
+cyclic group $K^\times$. For every $a\in F$, the element $\theta-a$ is
+nonzero. Choose an integer $e(a)$ with
+\[
+  0\le e(a)<q^h-1,\qquad g^{e(a)}=\theta-a.
+\]
+Indeed, one can reduce any exponent modulo the order of $g$. Equal
+exponents give equal field elements and hence equal $a$, so the image
+$A=e(F)$ has size $q$.
+
+Suppose $\sum_{i=1}^h e(a_i)=\sum_{i=1}^h e(b_i)$. Raising $g$ to either
+sum gives $\prod_i(\theta-a_i)=\prod_i(\theta-b_i)$. The monic polynomials
+\[
+ P(X)=\prod_{i=1}^h(X-a_i),\qquad Q(X)=\prod_{i=1}^h(X-b_i)
+\]
+have degree $h$. If $P-Q$ were nonzero, it would have degree less than
+$h$ because the leading coefficients cancel. Yet it vanishes at $\theta$,
+so the degree-$h$ minimal polynomial divides it. This contradiction gives
+$P=Q$. Taking roots with multiplicity identifies the two multisets of
+field elements. Applying $e$ recovers the original multisets in $A$.
+\end{proof}
+
+\section{Transferring the construction to primes}
+Write $\mathcal P_N=\{p\le N:p\text{ is prime}\}$ and
+$\pi(N)=|\mathcal P_N|$.
+\begin{lemma}\label{lem:transfer}
+If $N\ge1$ and $A\subseteq\{0,\ldots,N-1\}$ is a $B_h$ set, there is a
+$B_h$ set $S\subseteq\mathcal P_N$ satisfying
+$2N|S|\ge |A|\pi(N)$.
+\end{lemma}
+\begin{proof}
+Partition $A\times\mathcal P_N$ by the value $c=a+p$, which lies in
+$\{1,\ldots,2N\}$. Choose a value giving a largest class. Its projection
+onto the prime coordinate is injective since $a=c-p$ is determined by $p$.
+Thus the projected set $S$ has at least $|A|\pi(N)/(2N)$ elements.
+For each $p\in S$ we have $p\le c$ and $r(p)=c-p\in A$. On any multiset
+of $h$ elements of $S$, applying $r$ replaces the sum $u$ by $hc-u$.
+Equal sums therefore give equal reflected multisets by the $B_h$ property
+of $A$. Reflecting again gives equality of the original multisets.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $N\ge 2^h$ choose $k=\lfloor\log_{2^h}N\rfloor$ and $q=2^k$.
+Then $k\ge1$ and $q^h\le N<(2q)^h$, so $N^{1/h}\le 2q$.
+Lemmas~\ref{lem:bose} and~\ref{lem:transfer} yield a prime $B_h$ set
+$S\subseteq\mathcal P_N$ with $2N|S|\ge q\pi(N)$.
+
+The Chebyshev bound in Mathlib (\texttt{Chebyshev.pi\_ge\_of\_four\_le})
+gives $\pi(N)\ge N\log 2/\log N$ for $N\ge4$. Since
+$\log x=o(x^\varepsilon)$ for every $\varepsilon>0$, we have
+$4\log N\le (\log 2)N^\varepsilon$ for all sufficiently large $N$.
+Consequently $\pi(N)N^\varepsilon\ge4N$. Combining the estimates gives
+\[
+  4N\cdot N^{1/h}\le \pi(N)N^\varepsilon\cdot 2q
+  \le 4N|S|N^\varepsilon.
+\]
+Dividing by $4N N^\varepsilon>0$ proves the desired bound.
+\end{proof}
+
+\section{Lean formalization}
+The theorem \texttt{TLMC.P00000000110.main} in \texttt{Main.lean}
+takes $h:\N$ with $2\le h$ and a real $\varepsilon>0$.
+The filter \texttt{Filter.atTop} on $\N$ expresses ``for every sufficiently
+large $N$''. The witness is a \texttt{Finset} of natural numbers; each
+member satisfies \texttt{Nat.Prime} and is at most $N$. The bound uses
+real powers and the cardinality cast to the reals. In \texttt{Basic.lean},
+\texttt{IsBh} quantifies over two multisets of naturals, each of cardinality
+$h$ and supported on the witness, requiring equal sums to imply equality.
+
+\texttt{Bose.lean} proves the polynomial argument and \texttt{Construct.lean}
+uses it in the finite extension, decoding exponents by a left inverse of $e$.
+\texttt{Average.lean} proves the reflection and counting lemma.
+\texttt{Scale.lean} and \texttt{Density.lean} prove the two numerical bounds.
+All modules are imported by \texttt{Main.lean}. The only foundational
+dependencies reported for the theorem are \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{document}
