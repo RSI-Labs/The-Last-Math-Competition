@@ -1,0 +1,192 @@
+Conjecture 00000001467 | subPTcon | 2026-12-29 UTC
+
+Verdict and scope
+
+The upper bound holds. The optimality claim fails. The parameter n counts
+vertices in the English and Chinese texts. The affine dimension d is
+subtracted in the real numbers. The graph has the extreme points as its
+vertices and distinct endpoints of segment faces as its edges. Connectivity
+is proved. Singleton and lower-dimensional hulls are included.
+
+Lean 4 verification
+
+The clean build used the submitted Lean sources and configuration with a
+copy of .lake/packages, including the already compiled external dependencies.
+There was no project .lake/build directory. The nine repository revisions
+were checked against lake-manifest.json and had clean Git working trees.
+
+mathlib c44e0c8ee63ca166450922a373c7409c5d26b00b clean
+plausible 77e08eddc486491d7b9e470926b3dbe50319451a clean
+LeanSearchClient 25078369972d295301f5a1e53c3e5850cf6d9d4c clean
+importGraph e6a9f0f5ee3ccf7443a0070f92b62f8db12ae82b clean
+proofwidgets c4919189477c3221e6a204008998b0d724f49904 clean
+aesop 5d50b08dedd7d69b3d9b3176e0d58a23af228884 clean
+Qq fa4f7f15d97591a9cf3aa7724ba371c7fc6dda02 clean
+batteries f5d04a9c4973d401c8c92500711518f7c656f034 clean
+Cli 02dbd02bc00ec4916e99b04b2245b30200e200d0 clean
+All 9 package checkouts match lake-manifest.json.
+
+The source scan found no proof placeholders, native decision shortcuts,
+user axioms, opaque declarations or custom elaborators. Verify.lean is a
+standalone audit executable and is never imported by a proof module.
+The transcript below consolidates repeated axiom listings into one block.
+
+$ lean --version
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+$ lake --version
+Lake version 5.0.0-6caaee8 (Lean version 4.19.0)
+$ git -C .lake/packages/mathlib rev-parse HEAD
+c44e0c8ee63ca166450922a373c7409c5d26b00b
+$ lake build
+✔ [1528/1538] Built Verify
+✔ [1530/1538] Built BinaryPoly.Geometry
+✔ [1531/1538] Built BinaryPoly.Pivot
+✔ [1532/1538] Built BinaryPoly.Distance
+✔ [1533/1538] Built BinaryPoly.Dimension
+✔ [1534/1538] Built BinaryPoly.Cube
+✔ [1535/1538] Built BinaryPoly.Simplex
+✔ [1536/1538] Built BinaryPoly.Intrinsic
+ℹ [1537/1538] Built Main
+Build completed successfully.
+$ lake build BinaryPoly
+Build completed successfully.
+$ lake env lean -DwarningAsError=true BinaryPoly/Geometry.lean
+$ lake env lean -DwarningAsError=true BinaryPoly/Pivot.lean
+$ lake env lean -DwarningAsError=true BinaryPoly/Distance.lean
+$ lake env lean -DwarningAsError=true BinaryPoly/Dimension.lean
+$ lake env lean -DwarningAsError=true BinaryPoly/Simplex.lean
+$ lake env lean -DwarningAsError=true BinaryPoly/Cube.lean
+$ lake env lean -DwarningAsError=true BinaryPoly/Intrinsic.lean
+$ lake env lean -DwarningAsError=true Main.lean
+$ lake env lean -DwarningAsError=true Verify.lean
+$ lake env lean --trust=0 -DwarningAsError=true Main.lean
+$ lake env lean -DwarningAsError=true --run Verify.lean
+BinaryPoly.Geometry: 31 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+BinaryPoly.Pivot: 19 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+BinaryPoly.Distance: 14 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+BinaryPoly.Dimension: 9 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+BinaryPoly.Simplex: 10 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+BinaryPoly.Cube: 14 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+BinaryPoly.Intrinsic: 16 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Main: 22 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Kernel replay passed for 135 declarations in 8 modules.
+Compiler runtime artifacts outside the proof: 26.
+
+The replay starts from the external imports alone. Lean.Environment.replay
+checks the kernel declarations, including private lemmas and generated
+recursors. The 26 compiler artifacts are internal executable auxiliaries
+outside the proof dependency graph. The audit checks all 135 logical
+declarations for additional axiom dependencies.
+
+'TLMC.P00000001467.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001467.intrinsic_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001467.original_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001467.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001467.optimal_eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001467.Poly.diam_le_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001467.cube_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001467.optimal_unshifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001467.sublinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Printed definitions and theorem types after importing Main
+
+def TLMC.P00000001467.Binary : {ι : Type} → Set (ι → ℝ) → Prop :=
+fun {ι} S => ∀ x ∈ S, ∀ (i : ι), x i = 0 ∨ x i = 1
+def TLMC.P00000001467.BinaryHull : {ι : Type} → Set (ι → ℝ) → Prop :=
+fun {ι} K => ∃ S, S.Finite ∧ S.Nonempty ∧ Binary S ∧ K = (convexHull ℝ) S
+def TLMC.P00000001467.vertexCount : {ι : Type} → Set (ι → ℝ) → ℕ :=
+fun {ι} K => Nat.card ↑(Set.extremePoints ℝ K)
+def TLMC.P00000001467.dimension : {ι : Type} → Set (ι → ℝ) → ℕ :=
+fun {ι} K => Module.finrank ℝ ↥(affineSpan ℝ K).direction
+def TLMC.P00000001467.skeleton : {ι : Type} → (K : Set (ι → ℝ)) → SimpleGraph ↑(Set.extremePoints ℝ K) :=
+fun {ι} K => { Adj := fun x y => x ≠ y ∧ IsExtreme ℝ K (segment ℝ ↑x ↑y), symm := ⋯, loopless := ⋯ }
+def TLMC.P00000001467.Admissible : ℝ → Prop :=
+fun c =>
+  ∀ (ι : Type) [inst : Fintype ι] (K : Set (ι → ℝ)),
+    BinaryHull K → ↑(skeleton K).diam ≤ c * ↑(vertexCount K) - ↑(dimension K)
+def TLMC.P00000001467.Eventual : ℝ → Prop :=
+fun c =>
+  ∃ b N,
+    ∀ (ι : Type) [inst : Fintype ι] (K : Set (ι → ℝ)),
+      BinaryHull K → N ≤ vertexCount K → ↑(skeleton K).diam ≤ c * ↑(vertexCount K) - ↑(dimension K) + b
+def TLMC.P00000001467.Unshifted : ℝ → Prop :=
+fun c => ∀ (ι : Type) [inst : Fintype ι] (K : Set (ι → ℝ)), BinaryHull K → ↑(skeleton K).diam ≤ c * ↑(vertexCount K)
+TLMC.P00000001467.intrinsic_bounds {ι : Type} [Fintype ι] (S : Set (ι → ℝ)) (fin : S.Finite) (ne : S.Nonempty)
+  (bits : Binary S) :
+  let K := (convexHull ℝ) S;
+  (skeleton K).Connected ∧ (skeleton K).diam + dimension K ≤ vertexCount K ∧ 2 ^ (skeleton K).diam ≤ vertexCount K
+TLMC.P00000001467.original_bound : Admissible 2
+TLMC.P00000001467.optimal : IsLeast {c | Admissible c} 1
+TLMC.P00000001467.admissible_iff (c : ℝ) : Admissible c ↔ 1 ≤ c
+TLMC.P00000001467.optimal_eventually : IsLeast {c | Eventual c} 1
+TLMC.P00000001467.optimal_unshifted : IsLeast {c | Unshifted c} (1 / 2)
+TLMC.P00000001467.sublinear (ε : ℝ) (pos : 0 < ε) :
+  ∃ N,
+    ∀ (ι : Type) [inst : Fintype ι] (K : Set (ι → ℝ)),
+      BinaryHull K → N ≤ vertexCount K → ↑(skeleton K).diam < ε * ↑(vertexCount K)
+TLMC.P00000001467.cube_sharp (k : ℕ) : 2 ^ (cube k).graph.diam = Fintype.card (Fin k → Bool)
+TLMC.P00000001467.simplex_sharp (k : ℕ) :
+  (simplex (k + 1)).graph.diam + (simplex (k + 1)).dim = Fintype.card (Option (Fin (k + 1)))
+TLMC.P00000001467.main : ¬IsLeast {c | Admissible c} 2
+TLMC.P00000001467.Poly.graphIso {ι V : Type} [Fintype ι] (P : Poly ι V) : P.graph ≃g skeleton P.hull
+TLMC.P00000001467.Poly.vertex_count {ι V : Type} [Fintype ι] (P : Poly ι V) [Fintype V] :
+  vertexCount P.hull = Fintype.card V
+TLMC.P00000001467.Poly.skeleton_diam {ι V : Type} [Fintype ι] (P : Poly ι V) : (skeleton P.hull).diam = P.graph.diam
+
+Python and LaTeX verification
+
+The shell block from PR.md was run from a second copy with no project
+build products or report.pdf. The Lean build and kernel replay passed
+again. Both Python scripts were also byte-compiled successfully.
+
+$ python3 --version
+Python 3.12.14
+$ python3 -m py_compile check.py crosscheck.py
+$ python3 check.py
+Paired edge certificates verified for 16453 local patterns.
+All 65,535 nonempty vertex sets passed.
+Counts by diameter: {0: 16, 1: 6320, 2: 55494, 3: 3704, 4: 1}
+$ python3 -B crosscheck.py
+Distinct affine hyperplanes: 140
+Paired edge certificates verified for 16453 local patterns.
+Agreed on 1966080 pair tests including 1330168 edges.
+All dimensions and diameters agreed: {0: 16, 1: 6320, 2: 55494, 3: 3704, 4: 1}
+
+Latexmk, John Collins, 11 Dec. 2024. Version 4.86
+pdfTeX 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian)
+$ latexmk -norc -pdf -pdflatex="pdflatex -no-shell-escape %O %S" -halt-on-error -interaction=nonstopmode report.tex
+Output written on report.pdf (4 pages, 249378 bytes).
+Output written on report.pdf (4 pages, 250092 bytes).
+Latexmk: All targets (report.pdf) are up-to-date
+
+Title:           Sharp diameter bounds for 0/1-polytopes
+Author:          subPTcon
+JavaScript:      no
+Pages:           4
+Page size:       595.276 x 841.89 pts (A4)
+File size:       250092 bytes
+PDF version:     1.7
+
+The final TeX log had no warnings, missing characters or overfull or
+underfull boxes. The regenerated report had identical extracted text
+and identical 150 dpi PNG renderings of all four pages.
+
+SHA-256 of the verified files, relative to the submission directory
+
+1fbcc63069ce07efbf7c5c4e3d598b10a38ef3f283308566b71186d81240eebe  PR.md
+05ee5d291595d0de6b0ea11f063117ddecb7df6402a2ee745bb83ac23ff55852  check.py
+0a1765c6c331ac23dc6ba9b389522e73e1c5923c8f6f8c83c2f8add52d0ac735  crosscheck.py
+4f6bb692f941952b1972ccc4f033ad809e7beb292ac265f1cb79a6c66efa4144  lean4/BinaryPoly/Cube.lean
+7f564dc458fda375f3c025a8c48596e4f4b7f6aae50c1d521926892381a23737  lean4/BinaryPoly/Dimension.lean
+1a0264e94a81e0b72763189f65aee818386ece587a4090b72adfdf73e688ddb5  lean4/BinaryPoly/Distance.lean
+44e7cdef1b9734539e5f1e027f084e1b510ef69b56d42e39785453e768b78c97  lean4/BinaryPoly/Geometry.lean
+c11223c7b5263b57aa1797f3c0da4cefd8afb1890d9fc2fccf38622ea27c903e  lean4/BinaryPoly/Intrinsic.lean
+e019a6b2c14e8a3c2831328a2737cb379f2c800b36e45a2ddf1abc7e1af2e659  lean4/BinaryPoly/Pivot.lean
+c36ad0c436bc1fd581a2d45395d6afec25577e234211dd2315116c7ea2a41aab  lean4/BinaryPoly/Simplex.lean
+1b0c62c79b8f5b185b88a9d4a153a2d55953f5616bde6227b5d64ed2a962e170  lean4/Main.lean
+8984b7c0575f32a746acae9479c5c8a0380e5ebcf0d19ec52884eeb316630b18  lean4/Verify.lean
+0e142c2cb48443076af5a2586f61dd8444258f5fc8ebd277372c9609f17adff6  lean4/lake-manifest.json
+db7da5add0f85909f5b0efd5dcd6dae3946cfb36059fe8be429e3e2d7efc3999  lean4/lakefile.toml
+55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea  lean4/lean-toolchain
+04315b663457e103aa3565d76df7df57c1376bf21c72e0f9e438910acc4d8b10  report.pdf
+8559a6d545d79a41b81d344deade6399cb7059fc38b838be029a040743c5ba91  report.tex
