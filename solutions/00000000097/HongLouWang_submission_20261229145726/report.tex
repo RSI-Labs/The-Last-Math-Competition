@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newtheorem{lemma}{Lemma}
+\title{A rank-zero counterexample to conjecture 00000000097}
+\author{The Last Math Competition}
+\date{}
+\begin{document}
+\maketitle
+\section{Statement and counterexample}
+The proposed statement, labelled the Koblitz conjecture in the problem, is that for
+\emph{every} elliptic curve $E/\Q$ without complex multiplication and of rank zero,
+\[
+ S_E=\{p\text{ prime of good reduction}:\ \#E(\F_p)\text{ is prime}\}
+\]
+is infinite and its counting function satisfies
+$\#\{p\in S_E:p\le x\}\sim C_E\sqrt{x}/(\log x)^2$.
+We disprove the infinitude assertion, so the choice of $C_E$ is immaterial.
+
+Consider
+\[
+ E:\quad y^2=f(x)=x^3-3x^2+x.
+\]
+Its invariants are $b_2=-12$, $b_4=2$, $b_6=0$, $b_8=-1$, hence
+$\Delta=80$, $c_4=96$ and $j=96^3/80=55296/5$. In particular it is nonsingular
+and does not have CM: a CM $j$-invariant is an algebraic integer, and a rational
+algebraic integer is an integer (see \cite{silverman}). The model is minimal at
+every prime since every discriminant valuation is less than $12$ and a change of
+Weierstrass coordinates changes it by a multiple of $12$. Even without minimality,
+omitting the primes $2,5$ could not affect infinitude.
+
+\paragraph{The obstruction.}
+At each prime $p\nmid 80$, the point $T=(0,0)$ is distinct from the point at
+infinity $O$ and is its own inverse. Thus $T$ has order two, so Lagrange's
+theorem makes the group order even. To exclude order two itself, note that
+\[
+ f(1)=-1,\qquad f(-1)=-5,\qquad f(4)=20.
+\]
+If neither of the first two values is a square, their product $5$ is a square
+by multiplicativity of the quadratic character. Then $20$ is a square as well.
+Thus there is a point with nonzero $x$-coordinate, distinct from both $O$ and $T$.
+The group order is even and greater than two. In particular $S_E$ is empty.
+This obstruction uses a torsion point, which a rank-zero hypothesis does not exclude.
+
+\section{Determination of the rational points}
+We prove $E(\Q)=\{O,T\}$ by descent. If $x<0$, then $f(x)<0$, and if $x=0$ then
+$y=0$. For $x>0$, write $x=m/n$ in lowest terms with $m,n>0$. Then
+\[
+ (yn^2)^2=mnk,\qquad k=m^2+n^2-3mn\ge 0.
+\]
+An integer square in $\Q$ is a square in $\Z$, by reducing the square root to
+lowest terms. The three factors on the right are pairwise coprime since
+$k\equiv n^2\pmod m$ and $k\equiv m^2\pmod n$. They are therefore squares,
+say $m=a^2$, $n=b^2$, $k=c^2$, with $a,b>0$, $c\ge 0$ and $\gcd(a,b)=1$.
+We have
+\begin{equation}\label{quartic}
+ c^2+3a^2b^2=a^4+b^4.
+\end{equation}
+Equality $a=b$ is impossible and we can interchange $a,b$ so that $a>b$.
+
+\begin{lemma}
+Any such solution of \eqref{quartic} with $a>b>0$ gives coprime positive
+integers $r,s$ satisfying
+\begin{equation}\label{split}
+ b=2rs,\qquad a^2=(r^2+s^2)(r^2+5s^2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $D=2a^2-3b^2$. Then $D>0$: indeed
+$3a^2b^2\le a^4+b^4<2a^4$. The two integers $L=D-2c$ and $M=D+2c$
+are positive, since
+\[
+ LM=D^2-4c^2=5b^4,\qquad L+M=4a^2-6b^2.
+\]
+We use the following observation twice. If $UV=5d^4$ and
+$\gcd(d,U+V)=1$, any common prime factor of $U,V$ would be prime to $d$ and
+its square would divide $5$, which is impossible. Thus $U,V$ are coprime.
+After exchanging them if necessary, $5\mid V$; now $U(V/5)=d^4$ is a product
+of coprime factors. Consequently $U=r^4$, $V=5s^4$, $d=rs$, and $r,s$ are coprime.
+
+If $b$ is odd, then $\gcd(b,L+M)=\gcd(b,4a^2)=1$. The observation applied
+to $L,M$ gives odd $r,s$ with $b=rs$ and
+\[
+ 4a^2=r^4+6r^2s^2+5s^4=(r^2+s^2)(r^2+5s^2).
+\]
+Odd squares are $1$ modulo $8$, so the product is $2\cdot 6=12$ modulo $16$.
+This would give $a^2\equiv3\pmod4$, a contradiction.
+
+Write $b=2d$. Now $a$ is odd, and \eqref{quartic} makes $c$ odd too. Thus
+$L,M$ are divisible by $4$. Taking $U=L/4$, $V=M/4$ gives
+$UV=5d^4$ and $U+V=a^2-6d^2$, prime to $d$. Applying the observation gives
+$d=rs$ and $a^2=r^4+6r^2s^2+5s^4$, as required.
+\end{proof}
+
+\begin{lemma}
+Equation \eqref{quartic} has no solution with $a>b>0$, $c\ge 0$ and
+$\gcd(a,b)=1$.
+\end{lemma}
+\begin{proof}
+Choose a solution with $b$ least, and take $r,s$ as in \eqref{split}.
+Both factors of $a^2$ in \eqref{split} are odd. They are coprime since
+their difference is $4s^2$ and $\gcd(r^2+s^2,s)=1$. Hence there are positive
+odd $t,w$ with
+\[
+ t^2=r^2+s^2,\qquad w^2=r^2+5s^2.
+\]
+Since $w>t$, the integers $A=(w+t)/2$ and $B=(w-t)/2$ satisfy $A>B>0$
+and $AB=s^2$. A prime dividing both would divide $A-B=t$ and $s$, impossible.
+Write $A=u^2$, $B=v^2$ with $u>v>0$ coprime. Then $t=u^2-v^2$ and $s=uv$, so
+\[
+ r^2=t^2-s^2=u^4-3u^2v^2+v^4.
+\]
+This is another solution, with $v\le s<2rs=b$, contrary to minimality.
+\end{proof}
+This excludes $x>0$ and proves the claimed description of $E(\Q)$. Every
+rational point is killed by two, and the $\Z$-module rank is zero. Together
+with the obstruction in Section~1 this disproves the statement as written.
+
+\section{Formalization}
+The theorem \texttt{TLMC.P00000000097.main} in \texttt{lean/Main.lean} proves
+the negation of \texttt{Conjecture}. We use integral Weierstrass models whose
+base change to $\Q$ is elliptic. Every rational Weierstrass equation has such a
+model by clearing denominators with a scaling of weights $1,2,3,4,6$ on the
+coefficients. We count at primes where the chosen model is nonsingular. This
+loses at most finitely many primes for a nonminimal model and none for the
+counterexample. Finite changes do not affect infinitude or an asymptotic with
+nonzero main term tending to infinity in absolute value.
+
+For the non-CM predicate over $\Q$ we use the standard classification by rational
+singular moduli (see \cite{cox,silverman}). Explicitly, in order of absolute
+order discriminant $3,4,7,8,11,12,16,19,27,28,43,67,163$, the set
+\texttt{cmValues} consists of
+\[
+\begin{gathered}
+ 0,\ 1728,\ -3375,\ 8000,\ -32768,\ 54000,\ 287496,\ -884736,\\
+ -12288000,\ 16581375,\ -884736000,\ -147197952000,\ -262537412640768000.
+\end{gathered}
+\]
+Thus the predicate is nonmembership in this set, not merely the sufficient
+condition of having nonintegral $j$. Lean checks the invariant calculation
+and nonmembership. The classical equivalence of this classification with the
+geometric endomorphism-ring definition of CM is used to interpret the statement;
+it is not reproved in Lean. For this witness integrality alone also gives the
+geometric conclusion independently of the full list.
+
+The proof of \texttt{rationalPoint} uses \texttt{clearSquares} and the strong
+induction in \texttt{noQuartic}, whose steps are \texttt{normalize} and
+\texttt{descend}. The theorem \texttt{rank\_zero} uses Mathlib's \verb|Module.rank|
+over $\Z$ on the actual elliptic curve group. The set \texttt{primeOrders}
+uses \verb|Nat.card| of the group over \verb|ZMod p|, including $O$.
+Theorem \texttt{composite} works over any finite field of nonsingular reduction;
+\texttt{noPrimes} specializes it to prove emptiness. The function \texttt{count}
+counts elements at most a real cutoff, and the asymptotic uses asymptotic
+equivalence at positive infinity. We even allow an arbitrary real constant
+for each curve. The contradiction uses only the infinitude conjunct.
+
+\begin{thebibliography}{9}
+\bibitem{silverman} J. H. Silverman, \emph{Advanced Topics in the Arithmetic of
+Elliptic Curves}, Springer, 1994, Chapter II (complex multiplication).
+\bibitem{cox} D. A. Cox, \emph{Primes of the Form $x^2+ny^2$}, 2nd ed.,
+Wiley, 2013, Chapters 2--3 (orders, class numbers and singular moduli).
+\end{thebibliography}
+\end{document}
