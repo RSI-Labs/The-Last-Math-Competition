@@ -1,0 +1,578 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Conjecture 00000000136: Disproof\\
+{\large Everywhere Continuous Density and Triple-Exponential Tail Decay\\
+of the Rademacher Prime Series}}
+\author{HongLouWang (TLMC-AutoSolver)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve Conjecture \texttt{00000000136} in the negative (\textbf{disproved}).
+Let $(p_n)_{n \ge 0} = (2, 3, 5, 7, \dots)$ denote the increasing sequence of prime numbers and let
+$(\varepsilon_n)_{n \ge 0}$ be i.i.d.\ Rademacher random variables with
+$\mathbb{P}(\varepsilon_n = +1) = \mathbb{P}(\varepsilon_n = -1) = \tfrac{1}{2}$.
+Conjecture \texttt{00000000136} asserts two properties of the Rademacher prime series
+$S = \sum_{n=0}^{\infty} \varepsilon_n / p_n$:
+(i) its distribution is absolutely continuous with respect to Lebesgue measure with an everywhere
+continuous density $f : \mathbb{R} \to \mathbb{R}$, and
+(ii) the tails of $f$ decay at a law-of-the-iterated-logarithm (LIL) rate.
+
+We prove that \textbf{the first claim is true while the second claim is false}.
+Specifically, the characteristic function $\varphi(t) = \prod_{n=0}^{\infty} \cos(t / p_n)$ decays
+faster than any power of $|t|$, so $\mu_S$ admits a unique everywhere continuous (in fact globally
+Lipschitz, even, and everywhere strictly positive) Lebesgue density $f : \mathbb{R} \to (0, \infty)$.
+However, because $\sum_{p \le \lambda} 1/p = \log\log \lambda + O(1)$, the cumulant generating
+function satisfies $\Lambda(\lambda) = \log \mathbb{E}[e^{\lambda S}] \sim \lambda \log\log \lambda$,
+and the density tails decay \emph{triply exponentially}:
+\[
+  \lim_{|x| \to \infty} \frac{\log\log\log\bigl(1 / f(x)\bigr)}{|x|} = 1,
+  \qquad\text{i.e.,}\qquad
+  f(x) = \exp\!\Bigl(-\exp\!\bigl(e^{(1 + o(1))|x|}\bigr)\Bigr).
+\]
+Consequently, $f(x)$ decays strictly faster than every algebraic/iterated-logarithmic rate,
+every exponential/Gaussian/stretched-exponential LIL-modulated rate, and even every
+double-exponential (inverse-iterated-logarithm) rate.
+All results---both the positive theorems and the main disproof theorem
+\texttt{TLMC.P00000000136.main}---are completely formalized and machine-checked in Lean~4 with
+Mathlib.
+\end{abstract}
+
+\section{Statement}
+
+From \texttt{problem/ORIGINAL.md}, Conjecture \texttt{00000000136} states verbatim:
+
+\begin{quote}
+\textbf{Definition:} The Rademacher prime series denotes the random-sign series $\Sigma \pm 1/p_n$.\\
+\textbf{Conjecture:} Its distribution is absolutely continuous with an everywhere continuous density;
+the tails of the density decay at a law-of-the-iterated-logarithm rate.
+(absolute continuity of the prime series)
+\end{quote}
+
+The accompanying Chinese text in \texttt{problem/ORIGINAL.md} states the exact same two-part
+conjunction: absolute continuity with an everywhere continuous density, together with
+iterated-logarithm-type tail decay of the density.
+
+\paragraph{Verdict.}
+The conjecture is \textbf{false} (\textbf{disproved}): as a logical conjunction $A \land B$, its
+first conjunct $A$ (absolute continuity with an everywhere continuous density) holds, whereas its
+second conjunct $B$ (LIL-rate tail decay of the density) fails because the true tail decay of the
+density is triple-exponential.
+
+\section{Formalization}
+
+The Lean~4 formalization resides in \texttt{submission/lean/} across five modules imported by
+\texttt{Main.lean}:
+\begin{itemize}
+  \item \texttt{Main/PrimeBounds.lean}: properties of the $0$-indexed prime sequence
+    \texttt{nthPrime n := Nat.nth Nat.Prime n}, prime counting bounds in $(x, 3x]$ from the Prime
+    Number Theorem (\texttt{Chebyshev.\allowbreak tendsto\_theta\_div\_atTop}), the quadratic tail bound
+    $\sum_{p_n > y} 1/p_n^2 \le 2/y$, and two-sided Mertens bounds for $\sum_{p \le x} 1/p$ via
+    Abel summation;
+  \item \texttt{Main/FourierDensity.lean}: the predicate \texttt{HasContinuousDensity}, uniqueness
+    of continuous densities (\texttt{HasContinuousDensity.unique}), and the one-dimensional Fourier
+    inversion theorem for probability measures on $\mathbb{R}$ with $L^1$ characteristic functions
+    (\texttt{hasContinuousDensity\_of\_integrable\_charFun});
+  \item \texttt{Main/RademacherSeries.lean}: definitions of \texttt{IsRademacherSeq} and
+    \texttt{IsRademacherPrimeSeries}, canonical product probability measures on
+    $\mathbb{N} \to \mathrm{Bool}$, almost-sure convergence via sub-Gaussian Hoeffding bounds on
+    dyadic blocks, uniqueness of distribution (\texttt{rademacherPrimeLaw}), independence of
+    disjoint subseries, $L^1$ integrability of $\varphi(t)$ (and of $m$-divisible subseries), and
+    existence and evenness of \texttt{rademacherPrimeDensity};
+  \item \texttt{Main/TailAsymptotics.lean}: global Lipschitz continuity of
+    \texttt{rademacherPrimeDensity}, Chernoff--Lipschitz pointwise upper bound, subseries
+    convolution formula, greedy sign approximation, strict positivity everywhere
+    (\texttt{rademacherPrimeDensity\_pos}), pointwise triple-exponential lower bound, and the sharp
+    limit \texttt{rademacherPrimeDensity\_tripleExponentialTail};
+  \item \texttt{Main.lean}: formal definitions of \texttt{HasLILRateTailDecay} and
+    \texttt{Conjecture}, positive companion theorems, and the main disproof theorem
+    \texttt{TLMC.P00000000136.main : $\neg$ Conjecture}.
+\end{itemize}
+
+\subsection{Encoding the Rademacher Prime Series}
+
+A crucial subtlety in Mathlib is that infinite series \texttt{tsum} ($\sum'_{n} a_n$) over
+$\mathbb{R}$ require \emph{unconditional} (hence absolute) summability, returning the junk value
+$0$ whenever $\sum_{n} |a_n| = \infty$. Since $\sum_{n=0}^{\infty} 1/p_n = \infty$, the random
+series $\sum_{n=0}^{\infty} \varepsilon_n / p_n$ converges \emph{conditionally} almost surely and
+must be formalized via the almost-sure limit of its finite partial sums:
+
+\begin{itemize}
+  \item \texttt{IsRademacherSeq $\mu$ $\varepsilon$} asserts that $(\Omega, \mu)$ is a
+    probability space (\texttt{IsProbabilityMeasure $\mu$}) and $\varepsilon : \mathbb{N} \to \Omega \to \mathbb{R}$
+    is a sequence of measurable, mutually independent (\texttt{iIndepFun $\varepsilon$ $\mu$}) random
+    variables satisfying $\mu\{\omega \mid \varepsilon_n(\omega) = 1\} = \tfrac{1}{2}$ and
+    $\mu\{\omega \mid \varepsilon_n(\omega) = -1\} = \tfrac{1}{2}$ for all $n \in \mathbb{N}$.
+  \item \texttt{IsRademacherPrimeSeries $\mu$ $\varepsilon$ $S$} asserts that
+    \texttt{IsRademacherSeq $\mu$ $\varepsilon$} holds, $S : \Omega \to \mathbb{R}$ is
+    $\mu$-a.e.\ measurable, and for $\mu$-almost every $\omega \in \Omega$,
+    \[
+      \lim_{N \to \infty} \sum_{n=0}^{N-1} \frac{\varepsilon_n(\omega)}{p_n} = S(\omega).
+    \]
+\end{itemize}
+
+To guarantee non-vacuity and representation independence, we prove both
+\texttt{rademacherPrimeSeries\_nonempty} (constructing an explicit realization on
+$(\mathbb{N} \to \mathrm{Bool}, \texttt{rademacherMeasure})$) and
+\texttt{IsRademacherPrimeSeries.map\_eq\_rademacherPrimeLaw} (every realization on any probability
+space has the exact same pushforward law $\mu \circ S^{-1} = \texttt{rademacherPrimeLaw}$).
+
+\subsection{Encoding Continuous Density and LIL-Rate Tail Decay}
+
+\begin{itemize}
+  \item \texttt{HasContinuousDensity $\nu$ $f$} encodes that $f : \mathbb{R} \to \mathbb{R}$ is
+    continuous everywhere (\texttt{Continuous f}), nonnegative everywhere ($\forall x, 0 \le f(x)$), and
+    $\nu = \mathrm{volume.withDensity}(\mathrm{ENNReal.ofReal} \circ f)$, which directly implies
+    $\nu \ll \mathrm{volume}$ (\texttt{HasContinuousDensity.\allowbreak absolutelyContinuous}) and uniquely
+    determines $f(x)$ at every point $x \in \mathbb{R}$ (\texttt{HasContinuousDensity.unique}).
+  \item Because our main theorem proves $\neg\,\texttt{Conjecture}$, the predicate
+    \texttt{HasLILRateTailDecay $f$} sits in \emph{negative position}. To avoid any strawman
+    formalization, we define \texttt{HasLILRateTailDecay $f$} generously as the disjunction of all
+    three natural mathematical interpretations of LIL-type tail decay for $|x| \ge X_0 > e$ (with
+    arbitrary real exponents $\alpha, \beta, \gamma \in \mathbb{R}$ or $p, q, r \in \mathbb{R}$ and
+    constants $0 < c_1 \le c_2$):
+    \begin{enumerate}
+      \item \emph{Direct algebraic / polylogarithmic / iterated-logarithmic scale decay:}
+        \[
+          c_1 |x|^{-\alpha} (\log |x|)^{-\gamma} (\log\log |x|)^{-\beta}
+          \le f(x) \le
+          c_2 |x|^{-\alpha} (\log |x|)^{-\gamma} (\log\log |x|)^{-\beta};
+        \]
+      \item \emph{Exponential / Gaussian / stretched-exponential LIL-modulated decay}
+        (covering in particular Khintchine LIL Gaussian scales
+        $\exp(-c x^2 / \log\log |x|)$ and $\exp(-c x^2 \log\log |x|)$):
+        \[
+          \exp\!\bigl(-c_2 |x|^p (\log |x|)^r (\log\log |x|)^q\bigr)
+          \le f(x) \le
+          \exp\!\bigl(-c_1 |x|^p (\log |x|)^r (\log\log |x|)^q\bigr);
+        \]
+      \item \emph{Inverse-iterated-logarithm (double-exponential) decay}
+        ($\log\log(1/f(x)) = \Theta(|x|)$):
+        \[
+          \exp\!\bigl(-\exp(c_2 |x|)\bigr)
+          \le f(x) \le
+          \exp\!\bigl(-\exp(c_1 |x|)\bigr).
+        \]
+    \end{enumerate}
+\end{itemize}
+
+The full conjecture is then encoded as:
+\begin{quote}\ttfamily\small
+def Conjecture : Prop :=\\
+\hspace*{1em}$\forall$ ($\Omega$ : Type) [MeasurableSpace $\Omega$] ($\mu$ : Measure $\Omega$) ($\varepsilon$ : $\mathbb{N} \to \Omega \to \mathbb{R}$) (S : $\Omega \to \mathbb{R}$),\\
+\hspace*{2em}IsRademacherPrimeSeries $\mu$ $\varepsilon$ S $\to$\\
+\hspace*{3em}$\exists$ f : $\mathbb{R} \to \mathbb{R}$, HasContinuousDensity ($\mu$.map S) f $\land$ HasLILRateTailDecay f
+\end{quote}
+and we prove \texttt{TLMC.P00000000136.main : $\neg$ Conjecture} (as well as the stronger
+existential negation \texttt{no\_rademacherPrimeSeries\_hasLILRateTailDecay} showing that \emph{no}
+realization of the Rademacher prime series admits a continuous density satisfying
+\texttt{HasLILRateTailDecay}, alongside the positive theorems
+\texttt{rademacherPrimeSeries\_first\_claim\_true} and
+\texttt{rademacherPrimeSeries\_true\_tail\_rate}).
+
+\paragraph{Axioms.}
+Checking \texttt{\#print axioms TLMC.P00000000136.main} confirms that the proof depends exclusively
+on Lean's three standard classical axioms:
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\section{Proof}
+
+We now present the complete mathematical proof matching the Lean~4 formalization.
+
+\subsection{Almost-Sure Convergence, Uniqueness in Law, and Subseries Independence}
+
+\begin{lemma}[Sub-Gaussian dyadic convergence]
+\label{lem:as-conv}
+Let $(Y_n)_{n \ge 0}$ be mutually independent, mean-zero real random variables on a probability
+space $(\Omega, \mu)$ satisfying $|Y_n| \le C / (n + 1)$ almost surely for some $C > 0$. Then the
+partial sums $S_N(\omega) = \sum_{n=0}^{N-1} Y_n(\omega)$ converge $\mu$-almost surely as
+$N \to \infty$.
+\end{lemma}
+
+\begin{proof}
+Since $Y_n \in [-b_n, b_n]$ a.s.\ with $b_n = C / (n + 1)$ and $\mathbb{E}[Y_n] = 0$, Hoeffding's
+lemma implies that $Y_n$ is sub-Gaussian with variance proxy $c_n = b_n^2 = C^2 / (n + 1)^2$:
+$\mathbb{E}[e^{t Y_n}] \le \exp(c_n t^2 / 2)$ for all $t \in \mathbb{R}$.
+For each dyadic scale $m \ge 0$ and each $k \in (2^m, 2^{m+1}]$, independence gives that
+$\Delta_{m,k} := \sum_{n = 2^m}^{k - 1} Y_n$ is sub-Gaussian with variance proxy
+\[
+  V_{m,k} = \sum_{n = 2^m}^{k - 1} \frac{C^2}{(n + 1)^2}
+  \le 2^m \cdot \frac{C^2}{4^m} = C^2 2^{-m}.
+\]
+Applying the two-sided Chernoff/Hoeffding tail bound at threshold $\eta_m = (3/4)^m$ and taking a
+union bound over the $2^m + 1 \le 2^{m+1}$ indices $k \in [2^m, 2^{m+1}]$ yields
+\[
+  \mu\Bigl(\max_{2^m \le k \le 2^{m+1}} |\Delta_{m,k}| \ge (3/4)^m\Bigr)
+  \le 2^{m+2} \exp\!\left(-\frac{(9/16)^m}{2 C^2 2^{-m}}\right)
+  = 2^{m+2} \exp\!\left(-\frac{1}{2 C^2}\Bigl(\frac{9}{8}\Bigr)^m\right).
+\]
+Because $(9/8)^m$ grows exponentially while $m$ grows linearly, this upper bound is summable over
+$m \ge 0$. By the first Borel--Cantelli lemma, for $\mu$-a.e.\ $\omega$ there exists $M_0(\omega)$
+such that $|\Delta_{m,k}(\omega)| < (3/4)^m$ for all $m \ge M_0(\omega)$ and all
+$k \in [2^m, 2^{m+1}]$. Summing geometric dyadic steps shows $|S_N(\omega) - S_{2^{M_1}}(\omega)|
+\le 5 (3/4)^{M_1}$ for all $M_1 \ge M_0(\omega)$ and $N \ge 2^{M_1}$, so $(S_N(\omega))_{N \ge 0}$
+is Cauchy and converges in $\mathbb{R}$.
+\end{proof}
+
+Since $p_n \ge n + 2 \ge n + 1$ for every $n \ge 0$, Lemma~\ref{lem:as-conv} applies to any filtered
+Rademacher prime subseries $Y_n = \mathbf{1}_{P(n)} \varepsilon_n / p_n$ ($P : \mathbb{N} \to \mathrm{Prop}$).
+In particular, on the canonical infinite product space
+$(\mathbb{N} \to \mathrm{Bool}, \mu_0 = \bigotimes_{n=0}^{\infty} (\tfrac{1}{2}\delta_{\mathrm{true}}
++ \tfrac{1}{2}\delta_{\mathrm{false}}))$ with coordinate signs
+$\varepsilon_n^0(\omega) = \pm 1$, the full series $S_0 = \sum_{n=0}^{\infty} \varepsilon_n^0 / p_n$
+converges $\mu_0$-a.s.
+
+\begin{lemma}[Characteristic function and disjoint-subseries independence]
+\label{lem:charfun}
+Let $(\Omega, \mu, \varepsilon)$ be any Rademacher sequence and $P : \mathbb{N} \to \mathrm{Prop}$
+any predicate, with almost-sure subseries sum $S_P = \sum_{n : P(n)} \varepsilon_n / p_n$.
+\begin{enumerate}
+  \item For every $t \in \mathbb{R}$, the characteristic function $\varphi_{S_P}(t) =
+    \mathbb{E}[e^{i t S_P}]$ satisfies
+    \[
+      \varphi_{S_P}(t) = \lim_{N \to \infty} \prod_{\substack{0 \le n < N \\ P(n)}} \cos\!\left(\frac{t}{p_n}\right).
+    \]
+  \item Every realization $(\Omega, \mu, \varepsilon, S)$ of the Rademacher prime series has the
+    same distribution $\mu_S := \mu_0 \circ S_0^{-1}$, with characteristic function
+    $\varphi(t) = \prod_{n=0}^{\infty} \cos(t / p_n)$.
+  \item If $P, Q : \mathbb{N} \to \mathrm{Prop}$ are disjoint ($\forall n, \neg(P(n) \land Q(n))$),
+    then $S_P$ and $S_Q$ are independent under $\mu$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For finite partial sums $S_{P,N} = \sum_{n < N, P(n)} \varepsilon_n / p_n$, mutual independence of
+$(\varepsilon_n)$ gives $\mathbb{E}[e^{i t S_{P,N}}] = \prod_{n < N, P(n)} \cos(t / p_n)$. Since
+$|e^{i t S_{P,N}}| = 1$ and $S_{P,N} \to S_P$ a.s., dominated convergence yields~(1). Two
+probability measures on $\mathbb{R}$ with identical characteristic functions coincide, giving~(2).
+For~(3), let $Z_n = (\mathbf{1}_{P(n)} \varepsilon_n / p_n, \mathbf{1}_{Q(n)} \varepsilon_n / p_n)
+\in \mathbb{R}^2$. Because $P(n)$ and $Q(n)$ never hold simultaneously, at least one coordinate of
+$Z_n$ vanishes for each $n$, so $\mathbb{E}[e^{i(t_1 Z_{n,1} + t_2 Z_{n,2})}]
+= \mathbb{E}[e^{i t_1 Z_{n,1}}] \mathbb{E}[e^{i t_2 Z_{n,2}}]$. Multiplying over $n < N$ by
+mutual independence of $(Z_n)$ and passing $N \to \infty$ by dominated convergence gives
+$\mathbb{E}[e^{i(t_1 S_P + t_2 S_Q)}] = \varphi_{S_P}(t_1)\varphi_{S_Q}(t_2)$ for all
+$(t_1, t_2) \in \mathbb{R}^2$, which characterizes independence of $S_P$ and $S_Q$.
+\end{proof}
+
+\subsection{Super-Polynomial Characteristic Function Decay and Everywhere Continuous Density}
+
+\begin{lemma}[Integrability and first-moment integrability of $\varphi$]
+\label{lem:charfun-l1}
+For every integer $m \ge 1$, let $B_m = \{n \in \mathbb{N} \mid m \mid n\}$. Then the characteristic
+function $\varphi_{S_{B_m}}$ of the $m$-divisible subseries belongs to $L^1(\mathbb{R})$. Moreover,
+for the full series ($m = 1$), both $\varphi(t)$ and $|t|\varphi(t)$ belong to $L^1(\mathbb{R})$.
+\end{lemma}
+
+\begin{proof}
+By the Prime Number Theorem in Chebyshev's form, $\theta(x) / x \to 1$ as $x \to \infty$, where
+$\theta(x) = \sum_{p \le x} \log p$. Hence $(\theta(3x) - \theta(x)) / x \to 2$, so for all
+sufficiently large $x \ge X_0 \ge 27$,
+\[
+  x \le \theta(3x) - \theta(x)
+  = \sum_{x < p \le 3x} \log p
+  \le \bigl(\pi(\lfloor 3x \rfloor) - \pi(\lfloor x \rfloor)\bigr) \log(3x)
+  \le 2 \bigl(\pi(\lfloor 3x \rfloor) - \pi(\lfloor x \rfloor)\bigr) \log x,
+\]
+giving $\pi(\lfloor 3x \rfloor) - \pi(\lfloor x \rfloor) \ge \frac{x}{2 \log x}$.
+Among the contiguous index interval $I(t) = [\pi(\lfloor |t| \rfloor), \pi(\lfloor 3|t| \rfloor))$,
+at least $\frac{\pi(\lfloor 3|t| \rfloor) - \pi(\lfloor |t| \rfloor)}{m} - 1 \ge
+\frac{|t|}{2 m \log |t|} - 1$ indices are multiples of $m$.
+For every $n \in I(t)$, the prime $p_n$ satisfies $|t| < p_n \le 3|t|$, so
+$\tfrac{1}{3} \le |t / p_n| < 1$. Because $\cos$ is even and strictly decreasing on $[0, 1]$
+($1 < \pi / 3$), we have $|\cos(t / p_n)| \le \gamma := \cos(1/3) \in (0, 1)$, while all other
+factors satisfy $|\cos(t / p_n)| \le 1$. Passing $N \to \infty$ in Lemma~\ref{lem:charfun}(1) gives,
+for all $|t| \ge X_0$,
+\[
+  |\varphi_{S_{B_m}}(t)| \le \gamma^{\#(I(t) \cap B_m)}
+  \le \gamma^{-1} \exp\!\left(-c_m \frac{|t|}{\log |t|}\right),
+  \qquad c_m = \frac{-\log \gamma}{2 m} > 0.
+\]
+Since $(\log |t|)^2 / |t| \to 0$ as $|t| \to \infty$, we have $c_m |t| / \log |t| \ge 3 \log |t|$
+for all sufficiently large $|t|$, so $|\varphi_{S_{B_m}}(t)| = O(|t|^{-3})$ as $|t| \to \infty$.
+Combined with $|\varphi_{S_{B_m}}(t)| \le 1$ on compact sets, it follows that
+$\varphi_{S_{B_m}} \in L^1(\mathbb{R})$ and $|t| |\varphi(t)| = O(|t|^{-2}) \in L^1(\mathbb{R})$.
+\end{proof}
+
+\begin{theorem}[First claim of Conjecture 00000000136 --- TRUE]
+\label{thm:first-claim}
+The distribution $\mu_S$ of the Rademacher prime series is absolutely continuous with respect to
+Lebesgue measure and admits a unique everywhere continuous probability density
+$f : \mathbb{R} \to [0, \infty)$, given for all $x \in \mathbb{R}$ by
+\[
+  f(x) = \frac{1}{2\pi} \operatorname{Re} \int_{\mathbb{R}} e^{-i t x} \varphi(t)\,dt.
+\]
+Furthermore, $f(-x) = f(x)$ for all $x \in \mathbb{R}$, and $f$ is globally $L$-Lipschitz on
+$\mathbb{R}$ with $L = \frac{1}{2\pi} \int_{\mathbb{R}} |t|\,|\varphi(t)|\,dt + 1 < \infty$.
+\end{theorem}
+
+\begin{proof}
+Let $\varphi \in L^1(\mathbb{R})$ be the characteristic function of any probability measure $\nu$ on
+$\mathbb{R}$, and define $f_\nu(x) = \frac{1}{2\pi} \int_{\mathbb{R}} e^{-i t x} \varphi(t)\,dt$.
+For $b > 0$, Fubini's theorem and the Gaussian Fourier integral
+$\int_{\mathbb{R}} e^{i t (y - x) - b t^2}\,dt = \sqrt{\pi / b}\,\exp(-(y - x)^2 / (4b))$ yield
+\[
+  g_b(x) := \frac{1}{2\pi} \int_{\mathbb{R}} e^{-i t x - b t^2} \varphi(t)\,dt
+  = \int_{\mathbb{R}} \frac{1}{2\sqrt{\pi b}} \exp\!\left(-\frac{(y - x)^2}{4 b}\right) d\nu(y)
+  \ge 0,
+\]
+with $\int_{\mathbb{R}} g_b(x)\,dx = \nu(\mathbb{R}) = 1$. As $b = (k + 1)^{-1} \to 0^+$, dominated
+convergence (dominated by $|\varphi| \in L^1(\mathbb{R})$) gives $g_b(x) \to f_\nu(x)$ pointwise, so
+$f_\nu(x)$ is real-valued, continuous, and nonnegative everywhere, and Fatou's lemma gives
+$\int_{\mathbb{R}} f_\nu(x)\,dx \le 1 < \infty$, i.e., $f_\nu \in L^1(\mathbb{R})$.
+Since $\varphi$ is continuous and both $\varphi$ and its Fourier transform
+$\widehat{\varphi}(w) = 2\pi f_\nu(2\pi w)$ lie in $L^1(\mathbb{R})$, Fourier inversion recovers
+$\varphi(t) = \int_{\mathbb{R}} e^{i t x} f_\nu(x)\,dx$. Thus $\nu$ and $f_\nu(x)\,dx$ have identical
+characteristic functions, so $\nu = f_\nu(x)\,dx$. Any two continuous densities of $\nu$ agree a.e.\
+and hence everywhere by continuity.
+
+Applying this to $\nu = \mu_S$ gives the unique everywhere continuous density $f$. Negating every
+sign $-\varepsilon_n$ yields a Rademacher prime series equal a.s.\ to $-S$, so $\mu_{-S} = \mu_S$
+and $f(-x) = f(x)$ by density uniqueness. Finally, using $|e^{-i t y} - e^{-i t x}| =
+|e^{-i t (y - x)} - 1| \le |t|\,|y - x|$ and Lemma~\ref{lem:charfun-l1}, we obtain
+\[
+  |f(y) - f(x)| \le \frac{1}{2\pi} \int_{\mathbb{R}} |e^{-i t y} - e^{-i t x}|\,|\varphi(t)|\,dt
+  \le \left(\frac{1}{2\pi} \int_{\mathbb{R}} |t|\,|\varphi(t)|\,dt\right) |y - x|
+  \le L |y - x|. \qedhere
+\]
+\end{proof}
+
+\subsection{Mertens Bounds and the Triple-Exponential Upper Bound}
+
+\begin{lemma}[Two-sided Mertens bounds and CGF estimate]
+\label{lem:mertens-cgf}
+\begin{enumerate}
+  \item For every $\eta > 0$, there exists $C_\eta > 0$ such that for all $x \ge 2$,
+    \[
+      (1 - \eta) \log\log x - C_\eta
+      \le \sum_{p \le x} \frac{1}{p}
+      \le (1 + \eta) \log\log x + C_\eta.
+    \]
+  \item For every $\lambda \ge 2$, the cumulant generating function series
+    $\Lambda(\lambda) := \sum_{n=0}^{\infty} \log\cosh(\lambda / p_n)$ converges and satisfies
+    \[
+      \Lambda(\lambda) \le \lambda \left(\sum_{p \le \lambda} \frac{1}{p} + 1\right).
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Applying Abel summation to $a(n) = \mathbf{1}_{n\text{ prime}} \log n$ and
+$\phi(t) = (t \log t)^{-1}$ on $[2, x]$ yields
+\[
+  \sum_{p \le x} \frac{1}{p}
+  = \frac{\theta(x)}{x \log x}
+    + \int_2^x \frac{\theta(t)}{t^2 \log t}\,dt
+    + \int_2^x \frac{\theta(t)}{t^2 (\log t)^2}\,dt.
+\]
+Using Chebyshev's elementary bound $0 \le \theta(t) \le (\log 4) t$, both
+$\frac{\theta(x)}{x \log x}$ and $\int_2^x \frac{\theta(t)}{t^2 (\log t)^2}\,dt$ are bounded
+uniformly by $O(1)$. Since $\theta(t)/t \to 1$ as $t \to \infty$, choosing $T \ge 2$ so that
+$1 - \eta \le \theta(t)/t \le 1 + \eta$ for all $t \ge T$ and integrating
+$\int_T^x (t \log t)^{-1}\,dt = \log\log x - \log\log T$ yields~(1).
+
+(2) Comparing power series term-by-term gives $0 \le \log\cosh u \le u^2 / 2$ for all $u \in \mathbb{R}$,
+while $\cosh u = (e^u + e^{-u})/2 \le e^u$ gives $\log\cosh u \le u$ for all $u \ge 0$. Also, for
+$\lambda \ge 2$ with $M = \lfloor \lambda \rfloor \ge 2$,
+\[
+  \sum_{p_n > \lambda} \frac{1}{p_n^2}
+  \le \sum_{m = M + 1}^{\infty} \frac{1}{m^2}
+  \le \sum_{m = M + 1}^{\infty} \left(\frac{1}{m - 1} - \frac{1}{m}\right)
+  = \frac{1}{M} \le \frac{2}{\lambda}.
+\]
+Splitting $\Lambda(\lambda)$ at $p_n \le \lambda$ vs.\ $p_n > \lambda$ therefore gives
+\[
+  \Lambda(\lambda)
+  \le \sum_{p_n \le \lambda} \frac{\lambda}{p_n}
+      + \frac{\lambda^2}{2} \sum_{p_n > \lambda} \frac{1}{p_n^2}
+  \le \lambda \sum_{p \le \lambda} \frac{1}{p} + \frac{\lambda^2}{2} \cdot \frac{2}{\lambda}
+  = \lambda \left(\sum_{p \le \lambda} \frac{1}{p} + 1\right). \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Pointwise triple-exponential upper bound]
+\label{thm:upper}
+For every $\varepsilon > 0$, there exists $X_0 > e$ such that for all $x \in \mathbb{R}$ with
+$|x| \ge X_0$,
+\[
+  f(x) \le \exp\!\Bigl(-\exp\!\bigl(\exp((1 - \varepsilon)|x|)\bigr)\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+For each finite partial sum $S_N = \sum_{n=0}^{N-1} \varepsilon_n^0 / p_n$ and $\lambda \ge 0$,
+mutual independence gives $\log \mathbb{E}[e^{\lambda S_N}] = \sum_{n=0}^{N-1} \log\cosh(\lambda / p_n)
+\le \Lambda(\lambda)$, so Chernoff's bound gives
+$\mu_0(S_N \ge z) \le \exp(-\lambda z + \Lambda(\lambda))$ for every $z \in \mathbb{R}$.
+Since $S_N \to S_0$ $\mu_0$-a.s., $\{S_0 > z\} \subseteq \mathcal{N} \cup \bigcup_{M_0=0}^{\infty}
+\bigcap_{N \ge M_0} \{S_N \ge z\}$ with $\mu_0(\mathcal{N}) = 0$; continuity of measure along the
+increasing union in $M_0$ yields $\mu_S((z, \infty)) \le \exp(-\lambda z + \Lambda(\lambda))$.
+
+Now let $z = |x|$ (using $f(x) = f(|x|)$). If $f(z) > 0$, set $\delta := f(z) / (2L) > 0$, where
+$L > 0$ is the global Lipschitz constant from Theorem~\ref{thm:first-claim}. For every
+$y \in (z, z + \delta]$, $|f(y) - f(z)| \le L(y - z) \le L\delta = f(z)/2$, so $f(y) \ge f(z)/2$.
+Integrating over $(z, z + \delta] \subseteq (z, \infty)$ gives
+\[
+  \frac{f(z)^2}{4L} = \frac{f(z)}{2} \cdot \delta
+  \le \int_z^{z+\delta} f(y)\,dy
+  = \mu_S\bigl((z, z + \delta]\bigr)
+  \le \mu_S\bigl((z, \infty)\bigr)
+  \le \exp\bigl(-\lambda z + \Lambda(\lambda)\bigr),
+\]
+which also holds trivially when $f(z) = 0$. Thus $f(x)^2 \le 4L \exp(-\lambda |x| + \Lambda(\lambda))$
+for all $x \in \mathbb{R}$ and $\lambda \ge 0$.
+
+Fix $\eta = \min(\varepsilon / 2, 1/4) > 0$ and let $C_\eta$ be the constant from
+Lemma~\ref{lem:mertens-cgf}(1). Choose
+\[
+  u := \frac{|x| - C_\eta - 5}{1 + \eta},
+  \qquad
+  \lambda := \exp(\exp u).
+\]
+For $|x|$ sufficiently large, $\lambda \ge \max(2, 4L + 1)$ (so $4L \le e^{2\lambda}$) and
+$u \ge (1 - \varepsilon)|x|$. Since $\log\log \lambda = u$, Lemma~\ref{lem:mertens-cgf} gives
+\[
+  -\lambda |x| + \Lambda(\lambda)
+  \le -\lambda |x| + \lambda \bigl((1 + \eta) u + C_\eta + 1\bigr)
+  = -\lambda |x| + \lambda(|x| - 4) = -4\lambda.
+\]
+Hence $f(x)^2 \le 4L e^{-4\lambda} \le e^{2\lambda} e^{-4\lambda} = (e^{-\lambda})^2$, so
+$f(x) \le e^{-\lambda} \le \exp(-\exp(\exp((1 - \varepsilon)|x|)))$.
+\end{proof}
+
+\subsection{Subseries Convolution, Strict Positivity Everywhere, and Matching Lower Bound}
+
+\begin{theorem}[Strict positivity everywhere and pointwise triple-exponential lower bound]
+\label{thm:lower}
+\begin{enumerate}
+  \item For every $x \in \mathbb{R}$, $f(x) > 0$.
+  \item For every $\varepsilon > 0$, there exists $X_0 > e$ such that for all $x \in \mathbb{R}$
+    with $|x| \ge X_0$,
+    \[
+      \exp\!\Bigl(-\exp\!\bigl(\exp((1 + \varepsilon)|x|)\bigr)\Bigr) \le f(x).
+    \]
+  \item Consequently,
+    \[
+      \lim_{|x| \to \infty} \frac{\log\log\log\bigl(1 / f(x)\bigr)}{|x|} = 1.
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix an integer $m \ge 2$ and partition $\mathbb{N}$ into $B_m = \{n \mid m \mid n\}$ and
+$A_m = \{n \mid m \nmid n\}$. By Lemma~\ref{lem:charfun}(3), $S_0 = S_{A_m} + S_{B_m}$ a.s.\ with
+$S_{A_m}$ and $S_{B_m}$ independent. By Lemma~\ref{lem:charfun-l1} and Fourier inversion, the law
+of $S_{B_m}$ has a bounded, everywhere continuous probability density $f_{B_m}$. By Tonelli's
+theorem and uniqueness of continuous densities,
+\[
+  f(x) = \int_{\mathbb{R}} f_{B_m}(x - u)\,d\mu_{S_{A_m}}(u) \qquad (\forall x \in \mathbb{R}).
+\]
+Since $\int_{\mathbb{R}} f_{B_m}(z)\,dz = 1$ and $f_{B_m} \ge 0$ is continuous, there exist
+$u_0 \in \mathbb{R}$, $\delta_0 > 0$, and $c_0 > 0$ (depending only on $m$, independent of $x$)
+such that $f_{B_m}(z) \ge c_0$ whenever $|z - u_0| \le \delta_0$. Hence for every $x \in \mathbb{R}$,
+\begin{equation}
+  \label{eq:conv-lb}
+  f(x) \ge c_0\,\mu_0\bigl(|S_{A_m} - (x - u_0)| \le \delta_0\bigr).
+\end{equation}
+
+Choose $K_0 = \max(2, \lceil 4/\delta_0 \rceil, \lceil 64/\delta_0^2 \rceil)$. For any $N \ge K_0$,
+decompose $S_{A_m} = P_N + T_N$ a.s.\ into the prefix $P_N = \sum_{n < N, n \in A_m} \varepsilon_n^0 / p_n$
+and the tail $T_N = \sum_{n \ge N, n \in A_m} \varepsilon_n^0 / p_n$, which are independent by
+Lemma~\ref{lem:charfun}(3).
+\begin{itemize}
+  \item \emph{Tail concentration:} Every summand of $T_N$ has $p_n \ge n + 2 > K_0$, so the
+    sub-Gaussian variance proxy of every finite partial sum of $T_N$ is at most
+    $\sum_{p_n > K_0} 1/p_n^2 \le 2/K_0 \le \delta_0^2 / 32$. By Hoeffding's inequality,
+    $\mu_0(|T_N| > \delta_0 / 2) \le 2 e^{-4} < \tfrac{1}{2}$, so
+    $\mu_0(|T_N| \le \delta_0 / 2) \ge \tfrac{1}{2}$.
+  \item \emph{Greedy prefix sign choice:} Fix negative signs on $n < K_0$, shifting the target
+    $y = x - u_0$ to $t$ with $|t| \le |x - u_0| + \sum_{n < K_0} 1/p_n$. Since each step size on
+    $[K_0, N)$ satisfies $0 \le \mathbf{1}_{n \in A_m}/p_n \le 1/K_0 \le \delta_0 / 4$, an inductive
+    greedy sign choice $\sigma : \{0, \dots, N-1\} \to \{\pm 1\}$ achieves $|P_N - y| \le \delta_0/4$
+    on a single cylinder event of measure $2^{-N}$ whenever
+    \begin{equation}
+      \label{eq:reach}
+      |x - u_0| + \sum_{n < K_0} \frac{1}{p_n} \le \sum_{\substack{K_0 \le n < N \\ m \nmid n}} \frac{1}{p_n}.
+    \end{equation}
+\end{itemize}
+Whenever~\eqref{eq:reach} holds, independence of $P_N$ and $T_N$ combined with~\eqref{eq:conv-lb}
+gives $f(x) \ge c_0 \cdot 2^{-N} \cdot \tfrac{1}{2} = c_0 2^{-(N+1)}$.
+
+Finally, comparing the $m - 1$ non-multiples of $m$ in each block $[mj, m(j+1))$ against all $m$
+primes in the next block $[m(j+1), m(j+2))$ via monotonicity of $(p_n)$ gives
+\[
+  \sum_{\substack{n < m J \\ m \nmid n}} \frac{1}{p_n}
+  \ge \frac{m - 1}{m} \left(\sum_{n < m J} \frac{1}{p_n} - m\right).
+\]
+For~(1), taking $m = 2$ and letting $J \to \infty$ makes the right-hand side diverge to $+\infty$ by
+Lemma~\ref{lem:mertens-cgf}(1), so~\eqref{eq:reach} holds for some finite $N = 2J$ and
+$f(x) \ge c_0 2^{-(N+1)} > 0$.
+
+For~(2), given $\varepsilon > 0$, set $\alpha = 1 + \varepsilon/2$, choose $m \ge 2$ large enough
+and $\eta > 0$ small enough that $\frac{m-1}{m}(1 - \eta)\alpha \ge 1 + \frac{\alpha - 1}{4}$, set
+$y = \exp(\exp(\alpha |x|))$, and take $N = m \max(K_0, \lfloor \pi(\lfloor y \rfloor)/m \rfloor + 1)$.
+Then $\pi(\lfloor y \rfloor) \le N \le y + m(K_0 + 1)$, so Lemma~\ref{lem:mertens-cgf}(1) ensures
+that~\eqref{eq:reach} holds for all sufficiently large $|x|$, while $\log 2 < 1$ implies
+$c_0 2^{-(N+1)} \ge \exp(-(y + O_{m,\delta_0}(1))) \ge \exp(-\exp(\exp((1 + \varepsilon)|x|)))$.
+Combining Theorem~\ref{thm:upper} and~(2) and taking three logarithms gives~(3).
+\end{proof}
+
+\subsection{Refutation of All LIL-Rate Tail Decay Laws and Numerical Check}
+
+\begin{corollary}[Disproof of Conjecture 00000000136 --- \texttt{TLMC.P00000000136.main}]
+\label{cor:disproof}
+The density $f$ of the Rademacher prime series does not satisfy \texttt{HasLILRateTailDecay}, and
+therefore Conjecture \texttt{00000000136} is false.
+\end{corollary}
+
+\begin{proof}
+Suppose $f$ satisfied any of the three branches of \texttt{HasLILRateTailDecay}. Evaluating along
+$x(A) = \exp(\exp A)$ for $A \ge 1$ (where $\log x(A) = e^A \ge 1$ and $\log\log x(A) = A \ge 1$):
+\begin{itemize}
+  \item In Branch~1, $f(x(A)) \ge c_1 x(A)^{-(|\alpha| + |\gamma| + |\beta|)} =
+    \exp(\log c_1 - (|\alpha| + |\gamma| + |\beta|) e^A) \ge \exp(-\exp(x(A)))$ for large $A$.
+  \item In Branch~2, $c_2 x(A)^p (\log x(A))^r (\log\log x(A))^q \le
+    \max(c_2, 1)\,x(A)^{|p| + |r| + |q| + 1} \le \exp(x(A))$ for large $A$, so again
+    $f(x(A)) \ge \exp(-\exp(x(A)))$.
+  \item In Branch~3, $f(x(A)) \ge \exp(-\exp(c_2 x(A)))$ for large $A$.
+\end{itemize}
+Thus every branch yields some $C > 0$ such that $f(x) \ge \exp(-\exp(C x))$ for arbitrarily large
+$x = \exp(\exp A) > 0$. Combining this with Theorem~\ref{thm:upper} at $\varepsilon = \tfrac{1}{2}$
+($f(x) \le \exp(-\exp(\exp(\tfrac{1}{2} x)))$) implies $\exp(\tfrac{1}{2} x) \le C x$ for
+arbitrarily large $x$, contradicting $\exp(\tfrac{1}{2} x) \ge 1 + \tfrac{1}{2}x + \tfrac{1}{8}x^2
+> C x$ for $x \ge 8C + 8$.
+\end{proof}
+
+\paragraph{Auxiliary numerical illustration (\texttt{scripts/verify}).}
+Although our Lean~4 proof is entirely analytic and requires no external computation, the standalone
+Python script \texttt{submission/scripts/verify} (using primes $p \le 200{,}000$) numerically
+illustrates both halves of our analysis:
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$t$ & $|\varphi_N(t)|$ & $x$ & $\sup_{\lambda > 0} (\lambda x - \Lambda_N(\lambda))$ \\
+\midrule
+$5.0$   & $2.12 \times 10^{-2}$  & $2.20$ & $\ge 82.14$    (Gaussian $x^2/2 = 2.42$) \\
+$25.0$  & $1.88 \times 10^{-5}$  & $2.50$ & $\ge 674.43$   (Gaussian $x^2/2 = 3.12$) \\
+$100.0$ & $1.04 \times 10^{-15}$ & $2.80$ & $\ge 16636.81$ (Gaussian $x^2/2 = 3.92$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

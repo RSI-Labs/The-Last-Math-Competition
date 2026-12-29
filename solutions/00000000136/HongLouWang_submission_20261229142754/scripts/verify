@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Numerical verification script for Conjecture 00000000136 (Rademacher prime series).
+
+Note: The disproof in `submission/lean/` (`TLMC.P00000000136.main`) is 100% machine-checked
+in Lean 4 + Mathlib without relying on any external numerical computation. This standalone
+pure-Python script independently illustrates and sanity-checks the two halves of the mathematical
+result:
+  1. Super-polynomial decay of the characteristic function phi(t) = prod_n cos(t / p_n),
+     confirming L^1(R) integrability and existence of a C^infinity everywhere-positive density f.
+  2. Asymptotics of the cumulant generating function Lambda(lambda) = sum_n log cosh(lambda / p_n)
+     ~ lambda * log(log(lambda)) and the resulting triple-exponential tail bound
+     f(x) <= exp(-exp(exp((1 + o(1)) * |x|))), refuting all LIL-rate tail decay laws.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+
+
+def sieve_primes(limit: int) -> list[int]:
+    is_prime = bytearray(b"\x01") * (limit + 1)
+    is_prime[0:2] = b"\x00\x00"
+    for p in range(2, math.isqrt(limit) + 1):
+        if is_prime[p]:
+            is_prime[p * p : limit + 1 : p] = b"\x00" * (((limit - p * p) // p) + 1)
+    return [i for i, flag in enumerate(is_prime) if flag]
+
+
+def log_cosh(u: float) -> float:
+    au = abs(u)
+    if au > 20.0:
+        return au - math.log(2.0)
+    return math.log(math.cosh(au))
+
+
+def cgf(lam: float, primes: list[int]) -> float:
+    total = 0.0
+    for p in primes:
+        u = lam / p
+        if u < 1e-8:
+            # Remaining tail sum_{q >= p} (lam / q)^2 / 2 is tiny for large prime cutoff
+            total += 0.5 * u * u
+        else:
+            total += log_cosh(u)
+    return total
+
+
+def main() -> int:
+    primes = sieve_primes(200_000)
+    assert len(primes) >= 17_000, "Prime table unexpectedly small"
+    assert primes[:5] == [2, 3, 5, 7, 11]
+
+    # 1. Verify rapid decay of the characteristic function phi_N(t) = prod_{n < N} cos(t / p_n)
+    print("=== 1. Characteristic function decay phi_N(t) = prod_{p <= 200000} cos(t / p) ===")
+    prev_abs = 1.0
+    for t in [1.0, 5.0, 10.0, 25.0, 50.0, 100.0]:
+        log_abs_phi = 0.0
+        for p in primes:
+            c = abs(math.cos(t / p))
+            if c == 0.0:
+                log_abs_phi = -math.inf
+                break
+            log_abs_phi += math.log(c)
+        val = math.exp(log_abs_phi) if log_abs_phi > -700 else 0.0
+        print(f"  t = {t:6.1f} : |phi_N(t)| = {val:.6e}  (log |phi_N(t)| = {log_abs_phi:.2f})")
+        if t >= 25.0:
+            assert log_abs_phi < -4.0, f"Expected strong decay at t={t}, got log={log_abs_phi}"
+        prev_abs = val
+    assert prev_abs < 1e-10, "Characteristic function did not decay rapidly by t=100"
+
+    # 2. Verify Mertens reciprocal sum and CGF Lambda(lam) / lam = log(log(lam)) + O(1)
+    print("\n=== 2. Cumulant generating function Lambda(lam) vs lam * log(log(lam)) ===")
+    for lam in [50.0, 500.0, 5_000.0, 50_000.0]:
+        lam_cgf = cgf(lam, primes)
+        ratio = lam_cgf / lam
+        ll = math.log(math.log(lam))
+        diff = ratio - ll
+        print(
+            f"  lam = {lam:8.1f} : Lambda(lam)/lam = {ratio:.6f}, "
+            f"log(log(lam)) = {ll:.6f}, difference = {diff:+.6f}"
+        )
+        # Difference converges to a constant O(1) (specifically M + int_0^infty ... ~ -0.05)
+        assert abs(diff) < 1.0, f"CGF/lam deviated from log(log(lam)) by {diff}"
+
+    # 3. Verify triple-exponential Chernoff exponent sup_lam (lam * x - Lambda(lam)) ~ exp(exp(x))
+    print("\n=== 3. Triple-exponential Legendre transform I(x) = sup_{lam>0} (lam*x - Lambda(lam)) ===")
+    for x in [2.2, 2.5, 2.8]:
+        # Near optimal lam* satisfies sum_{p <= lam*} tanh(lam*/p)/p = x, so log(log(lam*)) ~ x
+        best_I = 0.0
+        best_lam = 0.0
+        for k in range(200):
+            lam = math.exp(0.5 + 0.06 * k)
+            if lam > 150_000:
+                break
+            val = lam * x - cgf(lam, primes)
+            if val > best_I:
+                best_I = val
+                best_lam = lam
+        triple_log_ratio = math.log(math.log(max(best_I, math.e + 0.1))) / x
+        # Compare against a double-exponential exponent exp(x) and Gaussian x^2 / 2
+        gauss_I = 0.5 * x * x
+        print(
+            f"  x = {x:.2f} : I_N(x) >= {best_I:12.2f} at lam ~ {best_lam:9.1f} "
+            f"(Gaussian x^2/2 = {gauss_I:.2f}, log(log(I_N(x)))/x = {triple_log_ratio:.4f})"
+        )
+        assert best_I > 20.0 * gauss_I, "Legendre exponent did not exceed Gaussian rate"
+
+    print("\nAll numerical sanity checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
