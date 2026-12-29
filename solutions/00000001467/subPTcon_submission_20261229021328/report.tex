@@ -1,0 +1,306 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=24mm,top=25mm,bottom=24mm,headheight=24pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{fancyhdr,titlesec}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[pdfencoding=auto,hidelinks]{hyperref}
+\hypersetup{pdftitle={Sharp diameter bounds for 0/1-polytopes},
+  pdfauthor={subPTcon},pdfsubject={The Last Math Competition, conjecture 00000001467}}
+\definecolor{ink}{HTML}{142E46}
+\definecolor{teal}{HTML}{006B67}
+\definecolor{light}{HTML}{ECF6F4}
+\definecolor{brick}{HTML}{A74325}
+\definecolor{quiet}{HTML}{496273}
+\definecolor{line}{HTML}{BACCD2}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{quiet}The Last Math Competition}
+\fancyhead[R]{\small\sffamily\color{quiet}Conjecture \textbf{00000001467}}
+\fancyfoot[L]{\small\sffamily\color{quiet}subPTcon\quad\textcolor{line}{/}\quad 29 December 2026}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height .5pt\hfill}}
+\titleformat{\section}{\sffamily\large\bfseries\color{ink}}{\textcolor{teal}{\thesection}}{.7em}{}
+\titlespacing*{\section}{0pt}{12pt plus 1pt minus 1pt}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.07}
+\raggedbottom
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\co}{\operatorname{conv}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\lspan}{\operatorname{span}}
+\newcommand{\topic}[1]{\textcolor{teal}{\sffamily\bfseries #1.}\enspace}
+\newcommand{\id}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\pagelead}[1]{{\color{ink}\sffamily\bfseries\LARGE #1\par}\vspace{2pt}}
+\begin{document}
+
+{\color{brick}\sffamily\small\bfseries DISPROOF OF THE OPTIMALITY CLAIM\par}
+{\color{ink}\sffamily\bfseries\fontsize{23}{27}\selectfont
+Sharp diameter bounds for 0/1-polytopes\par}
+\vspace{3pt}
+
+Both language versions of conjecture 00000001467 count \emph{vertices}.
+Write \(n\) for their number, \(d\) for the affine dimension and \(D\) for the
+diameter of the vertex-adjacency graph. The proposed inequality
+\(D\le 2n-d\) holds. The optimality claim fails.
+
+\begingroup
+\setlength{\fboxsep}{10pt}
+\colorbox{light}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+\topic{Theorem}Every nonempty 0/1-polytope has a connected graph and satisfies
+\[
+\color{teal}\boxed{\,D+d\le n\,}\qquad\text{and}\qquad
+\boxed{\,2^D\le n\,}.
+\]
+Binary simplices give equality in the first bound and full cubes give
+equality in the second. Thus the least \(c\) in \(D\le cn-d\) is \(1\).
+In terms of \(n\) alone we obtain \(D\le\lfloor\log_2 n\rfloor\).
+\end{minipage}}
+\endgroup
+
+\section{Vertices, edges and coordinate faces}
+Let \(I\) be any finite coordinate set, let \(\varnothing\ne S\subseteq\{0,1\}^{I}\)
+and put \(P=\co S\subseteq\R^{I}\). Every polytope in the question has this
+form by taking its vertex set for \(S\). We allow a singleton, an empty
+coordinate set and embeddings of dimension greater than \(d\).
+
+A convex subset \(F\subseteq P\) is a face if every open segment between
+points of \(P\) that meets \(F\) has both endpoints in \(F\). In particular
+a face of a face is a face. Distinct vertices \(x,y\) are adjacent exactly
+when \([x,y]\) is a face, since this segment has dimension one. The whole
+segment counts as an edge when \(P\) itself is a segment. Distance counts
+edges on a shortest path and \(D\) is its maximum over pairs. A singleton
+has \(n=1\), \(D=d=0\).
+
+\topic{Maximizers}If a linear functional is at most \(a\) on \(S\), it is
+at most \(a\) on \(P\). A convex combination attains \(a\) only if every
+positive-weight term attains it. Thus the maximizers on \(P\) are the hull
+of the maximizing generators and form a face. For \(x\in S\) and \(J\subseteq I\) use
+\[
+ H_{x,J}(z)=\sum_{i\in J}(2x_i-1)z_i,\qquad H_x=H_{x,I}.
+\]
+On \(S\), the difference \(H_{x,J}(x)-H_{x,J}(z)\) counts disagreements
+on \(J\). Hence \(H_x\) exposes \(x\) alone. Conversely an extreme point of
+a finite hull belongs to its generating set, since it cannot be a nontrivial
+convex combination. Thus the vertices are precisely \(S\) and \(n=|S|\).
+
+\topic{Coordinate boxes}For \(x,y\in S\) define
+\[
+ B(x,y)=\{z\in S:\ z_i=x_i\ \text{whenever }x_i=y_i\}.
+\]
+Its hull is a face by using \(J=\{i:x_i=y_i\}\) in the score above. If
+\(u,v\in B(x,y)\), then \(B(u,v)\subseteq B(x,y)\). Moreover for
+\(z\in B(x,y)\setminus\{y\}\) we have \(B(x,z)\subsetneq B(x,y)\).
+Indeed, choose \(i\) where \(z_i\ne y_i\). Then \(x_i\ne y_i\), so binarity
+gives \(z_i=x_i\) and excludes \(y\) from \(B(x,z)\).
+
+\newpage
+\pagelead{A geometric step and a dimension bound}
+\section{Improving a linear functional along an edge}
+\topic{Lemma}Let \(f\) be linear and \(x,t\in S\) satisfy \(f(t)>f(x)\).
+Then \(x\) has a neighbor \(y\) in \(B(x,t)\) such that \(f(y)>f(x)\).
+
+\textit{Proof.} Among all improving vertices \(y\in B(x,t)\), choose one
+minimizing \(|B(x,y)|\). There is at least one candidate, namely \(t\).
+Every \(z\in B(x,y)\setminus\{y\}\) belongs to \(B(x,t)\) and has a strictly
+smaller box with \(x\), so \(f(z)\le f(x)\). To expose the desired edge,
+set
+\[
+ a=H_x(x)-H_x(y)>0,\qquad b=f(y)-f(x)>0,\qquad g=a f+bH_x.
+\]
+Then \(g(y)-g(x)=ab-ba=0\). For \(z\in B(x,y)\setminus\{x,y\}\) we have
+\(f(z)\le f(x)\) and \(H_x(z)<H_x(x)\), giving \(g(z)<g(x)\).
+The maximizer face of \(g\) in \(\co B(x,y)\) is exactly \([x,y]\).
+By transitivity this segment is a face of \(P\). \hfill\(\square\)
+
+\topic{Crossing a coordinate}Whenever \(x_i\ne t_i\), apply the lemma to
+\(f(z)=(2t_i-1)z_i\). A strict improvement forces \(y_i=t_i\) and
+\(y\in B(x,t)\) preserves every earlier agreement. Each step increases
+the number of coordinates agreeing with \(t\). Iteration reaches \(t\)
+in finitely many steps, proving connectivity. A step may change several
+coordinates at once. For instance, in the triangle with vertices
+\((0,0),(0,1),(1,1)\), the segment joining \((0,0)\) and \((1,1)\)
+is an edge. An argument restricted to single-bit moves would fail here.
+
+\section{Counting neighbors and distance layers}
+Fix a vertex \(x\) and let \(N(x)\) be its set of neighbors. Consider
+\[
+ W=\lspan\{y-x:y\in N(x)\}\subseteq
+ L=\lspan\{z-x:z\in S\}.
+\]
+The space \(L\) is the direction of the affine hull, so \(\dim L=d\).
+A linear functional vanishing on \(W\) has equal values at \(x\) and its
+neighbors. A larger value anywhere on \(S\) would contradict the lemma.
+Applying it to the negative functional rules out smaller values as well.
+Thus every functional vanishing on \(W\) vanishes on \(L\). If \(W\)
+were a proper subspace of \(L\), extending a basis of \(W\) by a vector in
+\(L\setminus W\) and then to an ambient basis would give a functional
+separating them. Consequently \(L=W\) and \(d\le |N(x)|\).
+
+Let \(r=\dist(x,y)\). A shortest path from \(x\) to \(y\) visits every
+distance \(0,\ldots,r\) from \(x\). Only distance \(1\) can occur in
+\(N(x)\), so at least \(r\) distinct vertices lie outside \(N(x)\).
+Thus \(r+d\le r+|N(x)|\le n\). Maximizing over pairs gives \(D+d\le n\).
+
+\topic{Sharpness}For \(k\ge1\), the hull of \(0,e_1,\ldots,e_k\) in
+\(\R^k\) has \(n=k+1\) and \(d=k\) by linear independence. The bound gives
+\(D\le1\) and distinct vertices force \(D=1\). Hence \(D+d=n\) at every
+order \(n\ge2\). Even allowing \(D\le cn-d+b\) for a fixed real \(b\)
+and only for \(n\ge N\) forces \((1-c)n\le b\) for arbitrarily large \(n\).
+This excludes every \(c<1\). Conversely \(c\ge1\) works with \(b=0\)
+at all orders. Thus the least coefficient is \(1\).
+
+\newpage
+\pagelead{A logarithmic bound on diameter}
+\section{A disjoint pair of smaller boxes}
+For all \(k\ge0\) and all vertices \(x,y\), we claim that
+\[
+ \dist(x,y)\ge k\quad\Longrightarrow\quad |B(x,y)|\ge 2^k. \tag{1}
+\]
+Distances throughout are measured in the original graph of \(P\).
+For \(k=0\) the box contains \(x\). Suppose the claim holds for \(k\) and
+\(\dist(x,y)\ge k+1\). Choose \(i\) with \(x_i\ne y_i\). Cross that same
+coordinate from both ends to find
+\[
+ u,v\in B(x,y),\qquad x\sim u,\quad u_i=y_i,\qquad
+ y\sim v,\quad v_i=x_i.
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  crossedge/.style={ink,line width=1.1pt,-{Stealth[length=5pt]},shorten >=3pt,shorten <=3pt}]
+  \coordinate (x) at (0,0);     \coordinate (u) at (6.5,0);
+  \coordinate (v) at (1.8,1.6); \coordinate (y) at (8.3,1.6);
+  \draw[line,thick] (.95,.4)--(7.45,.4) (.85,1.2)--(7.35,1.2);
+  \filldraw[fill=teal!9,draw=teal,thick]
+    (x)--(.95,.4)--(v)--(.85,1.2)--cycle;
+  \filldraw[fill=brick!9,draw=brick,thick]
+    (u)--(7.45,.4)--(y)--(7.35,1.2)--cycle;
+  \draw[crossedge] (x)--(u);
+  \draw[crossedge] (y)--(v);
+  \foreach \p in {x,v,u,y} \fill[ink] (\p) circle (2pt);
+  \node[below left,inner sep=2pt] at (x) {\(x\)};
+  \node[above left,inner sep=2pt] at (v) {\(v\)};
+  \node[below right,inner sep=2pt] at (u) {\(u\)};
+  \node[above right,inner sep=2pt] at (y) {\(y\)};
+  \node[align=center,teal] at (-.65,.97) {\(B(x,v)\)\\[-1pt]\(z_i=x_i\)};
+  \node[align=center,brick] at (8.95,.63) {\(B(u,y)\)\\[-1pt]\(z_i=y_i\)};
+  \node[quiet] at (4.15,.8) {\(\dist(x,v),\,\dist(u,y)\ge k\)};
+\end{tikzpicture}
+
+{\small\color{quiet}A three-cube illustrates the two moves. The two shaded
+boxes lie on opposite sides of coordinate \(i\).}
+\end{center}
+
+By the triangle inequality, \(\dist(u,y)\ge k\) and \(\dist(x,v)\ge k\).
+Both smaller boxes lie inside \(B(x,y)\). They are disjoint, because every
+vertex in \(B(u,y)\) has its \(i\)-th coordinate equal to \(y_i\), whereas
+every vertex in \(B(x,v)\) has that coordinate equal to \(x_i\).
+The induction hypothesis gives
+\[
+ |B(x,y)|\ \ge\ |B(u,y)|+|B(x,v)|\ \ge\ 2^k+2^k=2^{k+1}.
+\]
+Taking a diametral pair in (1) gives \(2^D\le |B(x,y)|\le n\), or
+equivalently \(D\le\lfloor\log_2 n\rfloor\). The two smaller boxes may leave some vertices
+uncounted. Disjointness alone makes the induction work, and all distances
+refer to the same graph.
+
+\section{Sharpness and growth in the vertex count}
+\topic{Full cubes}Take \(S=\{0,1\}^k\). An edge cannot have endpoints
+differing in two or more coordinates. Otherwise exchange one differing
+coordinate between them to obtain two other vertices \(p,q\) with the
+same midpoint as the endpoints. The face property puts \(p,q\) on the
+edge, impossible since an extreme point on a segment must be an endpoint.
+Thus every edge changes the number of ones by at most one. Going from
+all zeros to all ones takes at least \(k\) edges, and \(2^D\le 2^k\) gives
+\(D=k\), including \(k=0\).
+
+\topic{Linear bounds without a dimension term}Induction gives
+\(2k\le 2^k\) for all \(k\ge0\), using \(k+1\le 2k\) for \(k\ge1\).
+Hence \(D\le n/2\), with equality for a segment. The best coefficient in
+the global bound \(D\le cn\) is therefore \(1/2\).
+
+Finally, \(k^2\le 2\cdot 2^k\) holds directly for \(0\le k\le3\) and
+then by induction from \((k+1)^2\le2k^2\) for \(k\ge3\).
+Thus \(D^2\le2n\). For every \(\varepsilon>0\), all orders
+\(n>2/\varepsilon^2\) satisfy \(D<\varepsilon n\). In particular \(D/n\)
+tends uniformly to zero, even as the ambient dimension varies.
+
+\newpage
+\pagelead{Formal statement and verification}
+\section{Matching the two versions of the conjecture}
+The English text says \emph{\(n\) vertices} and the Chinese version also
+identifies \(n\) as the vertex count. Both specify a graph diameter, an
+upper bound \(2n-d\) and optimality of the coefficient \(2\).
+The reference to the Hirsch conjecture supplies context. The parameters
+used here are the vertex count and the affine dimension throughout.
+
+In the namespace \id{TLMC.P00000001467}, \id{BinaryHull} ranges over
+nonempty finite binary hulls in arbitrary finite real coordinate spaces.
+The vertices of \id{skeleton} are the extreme points of the hull. Adjacency
+requires distinct endpoints and Mathlib's \id{IsExtreme} for their closed
+segment. The segment is convex, so this is exactly the face condition.
+The intermediate labeled graph is isomorphic to this graph by
+\id{Poly.graphIso}. In particular the labels introduce neither missing
+vertices nor extra edges. The direction of the affine span supplies \(d\).
+
+The predicate \id{Admissible} means that \(D\le cn-d\) holds universally,
+with real subtraction. Put \(A=\{c\in\R:\mathrm{Admissible}(c)\}\).
+The statement that \(2\) is least in \(A\) includes both membership and
+minimality. The main theorem refutes it by proving \(A=[1,\infty)\).
+The truth of the proposed numerical inequality is recorded separately.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}l@{}}
+\toprule
+\textbf{Lean declaration} & \textbf{Conclusion} \\
+\midrule
+\id{intrinsic_bounds} & Connectivity, \(D+d\le n\) and \(2^D\le n\) \\
+\id{original_bound}, \id{main} & \(2\in A\) and \(2\) is not least in \(A\) \\
+\id{optimal}, \id{optimal_eventually} & Least coefficient \(1\), even allowing \(b,N\) \\
+\id{simplex_sharp}, \id{cube_sharp} & The two equality families \\
+\id{optimal_unshifted}, \id{sublinear} & Least \(c=1/2\) in \(D\le cn\) and \(D/n\to0\) \\
+\bottomrule
+\end{tabular*}
+\endgroup
+
+\section{Independent finite check}
+The optional \id{check.py} uses exact arithmetic. For a pair, restrict to
+the hull of its coordinate box and reflect the varying coordinates to put
+the pair at \(0,\mathbf 1\) in dimension \(k\). A segment is a face of this
+box hull exactly when it is a face of \(P\), by restriction and transitivity.
+The program checks two mutually exclusive certificates on the other
+vertices \(z\) of the box.
+
+\topic{Edge}An integral vector \(w\) satisfies \(w\cdot\mathbf1=0\) and
+\(w\cdot z<0\) for every other vertex. Its maximizing face is the segment.
+
+\topic{Nonedge}Positive rational weights on some other vertices satisfy
+\(\sum_z a_z z=\mathbf1\) and \(s=\sum_z a_z>1\). Dividing by \(s\)
+puts a convex combination of those vertices in the open diagonal. If the
+diagonal were a face, each such vertex would lie on it, a contradiction.
+
+For each \(k\) there are \(2^{2^k-2}\) subsets of the other binary vectors.
+Exactly one certificate type was found for each of the \(16{,}453\) patterns
+over \(1\le k\le4\). Integer elimination and breadth-first search verified
+both bounds on all \(65{,}535\) nonempty subsets of the four-cube.
+For \(D=0,1,2,3,4\) the counts were \(16,\,6320,\,55494,\,3704,\,1\).
+A second check, \id{crosscheck.py}, intersects supporting hyperplanes
+through pairs of vertices. It agreed on all \(1{,}966{,}080\) pair tests.
+The general proof uses no computational enumeration.
+
+\topic{Reproduction}From \id{lean4}, run \id{lake build} and then
+\id{lake env lean --run Verify.lean}. The latter checks axiom dependencies
+and replays the eight proof modules in the Lean kernel. Both Python
+scripts run separately in the submission directory. See \id{PR.md} for the
+complete commands.
+
+\end{document}
