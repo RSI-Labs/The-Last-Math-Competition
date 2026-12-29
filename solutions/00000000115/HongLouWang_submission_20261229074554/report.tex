@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Why a prime cannot be a pseudo-Anosov stretch factor}
+\author{Conjecture 00000000115 \quad / \quad Disproof}
+\date{}
+\begin{document}
+\maketitle
+\begin{quote}
+\textbf{Conjecture (pseudo-Anosov family).} For every prime $p$ there exists an element of a mapping class group whose stretch factor equals $p$ (see AL-06).
+\end{quote}
+
+\noindent\textbf{Counterexample: $p=2$.} We prove that the reciprocal of a pseudo-Anosov stretch factor is an algebraic integer. In particular, it cannot equal $1/2$. The key is to track the signed transverse displacement of closed walks. We derive the required finiteness and nonvanishing of these displacements from local coordinates, without using a theorem on the arithmetic of dilatations.
+
+\section{Geometric meaning of the statement}
+
+We use the usual finite-type surface convention and the singular Euclidean definition of pseudo-Anosov. A stretch factor $L>1$ is realized by a representative preserving two transverse measured foliations, contracting one natural coordinate by $L^{-1}$ and expanding the other by $L$, up to choices of signs. The two coordinates are obtained by integrating the transverse measures in product boxes. Their level sets give the two foliations, so changes of natural coordinates have the form
+\[
+ (u,v)\longmapsto (\epsilon u+c,\delta v+d),\qquad \epsilon,\delta\in\{1,-1\}.
+\]
+At a $k$-prong point the model in a centered disk coordinate $w$ is the real and imaginary parts of $w^{k/2}$, up to signs and translations. This is the Euclidean cone of angle $k\pi$; $k=2$ is regular. One-prongs are allowed at marks. Punctures are recorded as marked points of the compactification. Under the boundary convention one collapses each boundary component to a mark: the sectors at its prongs form the corresponding puncture model, with the same transverse scaling in the interior. Boundary twists in the mapping class do not enter that scaling.
+
+\paragraph{Signed coordinates.}
+We present this geometry by its sign cover. Here are details of the convention, in particular why it does not impose orientability on the foliations. Away from the exceptional points, take all four choices of directions of increase of the two coordinates. Over each box this is four copies of the box; on overlaps identify the labels by the signs in the coordinate changes. These identifications compose since the coordinate changes do. The resulting finite cover can be disconnected. Flipping either label globally gives deck transformations, transitive on each fiber, acting by constant signs on displacements.
+
+Around a $k$-prong the two labels both acquire the sign $(-1)^k$ after a circuit. For even $k$ the lifted punctured disks are ordinary copies; for odd $k$ the sheets pair up into double covers. Fill in one center in each lifted disk. Thus locally the projection and the developing coordinate upstairs are
+\[
+ w=z^e,\qquad U+iV=z^n,\qquad e\in\{1,2\},\qquad 2n=ek.
+\]
+Here the disk coordinates can absorb choices of sign by rotation or conjugation. In particular $n\geq 1$ even over a one-prong. The resulting space $X$ is Hausdorff and locally connected by the disk description, and compact: the complement of small open disks downstairs is compact with a finite covering, and the finitely many added closed disks are compact. Label flips extend over their centers. The map lifts by transporting the two choices of increase; on each punctured disk it permutes the lifted ends and hence extends over their centers, as does its inverse. In these transported signs the scale factors are positive. The local affine displacement identities continue at the center by continuity: on a sufficiently small punctured disk the difference between the target coordinate and the scaled source coordinate is locally constant, hence constant.
+
+\paragraph{Encoding in Lean.}
+\code{Surface} is a compact connected Hausdorff surface charted over $\C$ as a topological plane, with a finite marked set. \code{MarkedHomeo} carries the compact-open topology on maps and inverses. \code{MappingClass} is its set of path components (\code{ZerothHomotopy}), i.e., isotopy classes. We need no multiplication on this set. Allowing all homeomorphisms, even orientation-reversing ones, only makes the nonexistence assertion stronger.
+
+\code{FlatCover} and \code{ConeChart} use the sign-cover presentation just described as geometric data, not a choice of oriented foliations downstairs. They specify a finite-to-one projection $\pi:X\to S$, the local power models, the prong restrictions and the sign changes over the fibers. Signed coordinate increments are functions $a(x,y),b(x,y)$ used only for $y$ sufficiently close to $x$. Their local primitives are $U,V$. This encoding permits redundant sheets. The sign condition ensures that the absolute transverse measures are independent of the sheet. In the other direction, the label construction above explains how ordinary prong charts give this presentation; Lean starts with the presentation itself. \code{PseudoAnosov} asks for the lift $F$ with $\pi F=f\pi$ and the two local identities
+\[
+ a(Fx,Fy)=L^{-1}a(x,y),\qquad b(Fx,Fy)=L b(x,y).
+\]
+\code{HasStretch} requires such a representative of the given class. Thus \code{TLMC.P00000000115.main} states
+\[
+ \neg\bigl(\forall p\in\mathbb N,\ \operatorname{Prime}(p)\ \Longrightarrow\
+ \exists S\ \exists m\in\operatorname{MappingClass}(S),\ \operatorname{HasStretch}(S,m,p)\bigr),
+\]
+with $p$ cast to a real number. No uniqueness of the stretch factor is required.
+
+\section{A period argument using only local data}
+
+Let $X$ be nonempty, compact, locally connected and Hausdorff. Write $d(x,y)=a(x,y)$. A \emph{primitive} on $E\subset X$ is a function $u$ such that for each $x\in E$,
+\[
+ d(x,y)=u(y)-u(x)\quad\text{for all $y$ sufficiently close to $x$ in $X$.}
+\]
+We need a primitive on a neighborhood of each point, continuous at that point, and we need $d(x,y)>0$ for some $y$ in every neighborhood of $x$. These are the conditions of \code{Form}. They follow from the cone charts: $u=\operatorname{Re}(z^n)$ is continuous and open locally, since the chart, the complex power map for $n\geq 1$, and real projection are open. This also proves the increase property at a saddle (\code{ConeChart.rises}).
+
+A step from $x$ to $y$ in a connected set with primitive $u$ has weight $u(y)-u(x)$. Walks are built from steps by concatenation and reversal, adding and negating weights. Let $P\subset\R$ be the $\Z$-span of the weights of all closed walks. For every $x$ and all sufficiently close $y$ there is a walk of weight $d(x,y)$: use the component of $x$ in a primitive neighborhood, which is itself a neighborhood by local connectedness.
+
+We will use the following elementary connectedness principle several times. A symmetric, transitive relation on a connected set which relates each point to all sufficiently nearby points holds for every pair. Indeed its classes are open and their complements are open. In Lean this is \code{IsPreconnected.induction}$_2$.
+
+\begin{lemma}[$P$ is nonzero]
+Some closed walk has nonzero weight.
+\end{lemma}
+\begin{proof}
+Suppose all closed walks have weight zero. Fix $o\in X$. Every point of its component is reachable from $o$, by the principle applied to reachability. Two walks from $o$ to the same point have the same weight by reversing one of them and concatenating. Write $g(x)$ for this unique weight. Locally $g(y)=g(x)+d(x,y)$, since we can append a short step. Components are open, so this holds on a neighborhood in $X$. It gives continuity of $g$ on the component by the local primitives. The component is closed and compact, so $g$ has a maximum there. The increase property contradicts this maximum.
+\end{proof}
+
+\begin{lemma}[$P$ is finitely generated]
+There is a finite set of real numbers whose integer span contains $P$.
+\end{lemma}
+\begin{proof}
+Shrink each primitive neighborhood to a closed neighborhood inside it, using regularity. Choose finitely many such closed sets $K_i$ whose interiors cover $X$, with primitives $u_i$. On $K_i\cap K_j$ the difference $u_i-u_j$ is locally constant, since both primitives have increments $d$. Its image is finite: the neighborhoods of constancy have a finite subcover of the compact overlap. Let $M$ be the integer span of the union of these finite images over all pairs.
+
+Choose $i(x)$ with $x\in\operatorname{int} K_{i(x)}$ and set $g(x)=u_{i(x)}(x)$. There is no continuity requirement on this choice. For $y$ sufficiently close to $x$,
+\[
+ d(x,y)-(g(y)-g(x))=u_{i(x)}(y)-u_{i(y)}(y)\in M.
+\]
+For a step on a connected set with primitive $u$, apply the connectedness principle to equality of $u-g$ modulo $M$. Thus the step weight agrees with the difference of $g$ at its endpoints modulo $M$. This persists under concatenation and reversal (\code{Walk.test}). Hence $P\subseteq M$. Since $\Z$ is Noetherian and $M$ is finitely generated, so is $P$.
+\end{proof}
+
+\begin{lemma}[Scaling]
+If $F:X\to X$ is continuous and $d(Fx,Fy)=c\,d(x,y)$ for $y$ sufficiently close to each $x$, then $cP\subseteq P$.
+\end{lemma}
+\begin{proof}
+On the connected set of a step with primitive $u$, relate $x,y$ if there is a walk from $Fx$ to $Fy$ of weight $c(u(y)-u(x))$. Reversal gives symmetry and concatenation gives transitivity. Continuity, the local scaling identity and the short walks at $Fx$ give the relation for nearby pairs. Hence it holds for the step endpoints, even if the image of the step does not fit in one chart. By induction the same construction scales the weight of any walk (\code{Walk.scale}). Closed walks still close, so taking integer spans proves the assertion.
+\end{proof}
+
+\section{Arithmetic conclusion}
+
+For completeness, let $v_1,\ldots,v_r$ generate $P$. The containment $cP\subseteq P$ gives an integer matrix $A$ with $Av=cv$ for the column $v=(v_i)$. Since $P\ne0$, the vector is nonzero. Thus $c$ satisfies the monic integer polynomial $\det(TI-A)$. Lean uses the corresponding finite-module criterion \code{isIntegral_of_smul_mem_submodule} in \code{Form.integral}.
+
+Taking $c=L^{-1}$ gives \code{inverse_integral}. If $L=p$ is an integer greater than one, then $1/p$ is rational, so integrality over $\Z$ would make it an integer, as $\Z$ is integrally closed in $\mathbb Q$. But $0<1/p<1$. This proves \code{no_integer}, and the prime $2$ disproves the conjecture.\hfill$\square$
+
+\medskip\noindent
+The formal proof is in \code{lean/Main.lean}. The dependency check for the main theorem reports only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+\end{document}
