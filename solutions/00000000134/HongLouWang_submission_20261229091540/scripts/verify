@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Exact integer-arithmetic numerical verification for Conjecture 00000000134."""
+
+import math
+import sys
+
+
+def beatty_phi(n: int) -> int:
+    """Exact value of floor(n * phi) using integer square root: floor((n + sqrt(5*n^2)) / 2)."""
+    return (n + math.isqrt(5 * n * n)) // 2
+
+
+def beatty_phi2(n: int) -> int:
+    """Exact value of floor(n * phi^2) = floor(n * (phi + 1)) = floor(n * phi) + n."""
+    return beatty_phi(n) + n
+
+
+def sieve_primes(limit: int) -> bytearray:
+    is_prime = bytearray([1]) * (limit + 1)
+    is_prime[0] = is_prime[1] = 0
+    for i in range(2, math.isqrt(limit) + 1):
+        if is_prime[i]:
+            start = i * i
+            is_prime[start : limit + 1 : i] = bytearray(((limit - start) // i) + 1)
+    return is_prime
+
+
+def main() -> int:
+    X = 1_000_000
+    N_IDX = 380_000  # floor(380000 * phi^2) < 1_000_000
+    phi = (1.0 + math.sqrt(5.0)) / 2.0
+    sqrt5_minus_2 = math.sqrt(5.0) - 2.0
+
+    is_prime = sieve_primes(X)
+
+    # Mark membership in B_phi and B_{phi^2} on [1, X] and check Rayleigh partition
+    in_b_phi = bytearray(X + 1)
+    in_b_phi2 = bytearray(X + 1)
+
+    n = 1
+    while True:
+        v = beatty_phi(n)
+        if v > X:
+            break
+        if in_b_phi[v]:
+            print(f"ERROR: duplicate in B_phi at {v}", file=sys.stderr)
+            return 1
+        in_b_phi[v] = 1
+        n += 1
+
+    n = 1
+    while True:
+        v = beatty_phi2(n)
+        if v > X:
+            break
+        if in_b_phi2[v]:
+            print(f"ERROR: duplicate in B_phi2 at {v}", file=sys.stderr)
+            return 1
+        in_b_phi2[v] = 1
+        n += 1
+
+    for m in range(1, X + 1):
+        if in_b_phi[m] + in_b_phi2[m] != 1:
+            print(f"ERROR: Rayleigh partition failed at m={m}", file=sys.stderr)
+            return 1
+
+    # 1. Value-cutoff prime counts pi_{B_phi}(x) and pi_{B_{phi^2}}(x)
+    c_phi = 0
+    c_phi2 = 0
+    last_nonpos_val = 0
+    checkpoints = {10, 58, 59, 100, 1_000, 10_000, 100_000, 1_000_000}
+    print("=== Value-cutoff Beatty prime counts up to x = 1,000,000 ===")
+    for x in range(1, X + 1):
+        if is_prime[x]:
+            if in_b_phi[x]:
+                c_phi += 1
+            else:
+                c_phi2 += 1
+        diff = c_phi - c_phi2
+        if diff <= 0:
+            last_nonpos_val = x
+        if x in checkpoints:
+            total = c_phi + c_phi2
+            ratio_pi = (diff / total) if total > 0 else 0.0
+            norm_xlogx = (diff * math.log(x) / x) if x > 1 else 0.0
+            print(
+                f"x={x:>9d}: pi_phi={c_phi:>6d}, pi_phi2={c_phi2:>6d}, "
+                f"diff={diff:>6d}, diff/pi(x)={ratio_pi:.6f}, "
+                f"diff*log(x)/x={norm_xlogx:.6f}"
+            )
+
+    if last_nonpos_val != 58:
+        print(
+            f"ERROR: expected last non-positive value cutoff at x=58, got {last_nonpos_val}",
+            file=sys.stderr,
+        )
+        return 1
+
+    # Verify closeness of diff / pi(X) to sqrt(5) - 2 at X = 1,000,000
+    diff_X = c_phi - c_phi2
+    pi_X = c_phi + c_phi2
+    rel_err = abs((diff_X / pi_X) - sqrt5_minus_2)
+    if rel_err > 0.005:
+        print(
+            f"ERROR: density difference {diff_X / pi_X:.6f} too far from sqrt(5)-2={sqrt5_minus_2:.6f}",
+            file=sys.stderr,
+        )
+        return 1
+
+    # 2. Index-cutoff prime counts (1 <= n <= N) as supplementary check
+    idx_c1 = 0
+    idx_c2 = 0
+    last_nonpos_idx = 0
+    for n in range(1, N_IDX + 1):
+        if is_prime[beatty_phi(n)]:
+            idx_c1 += 1
+        if is_prime[beatty_phi2(n)]:
+            idx_c2 += 1
+        if idx_c1 - idx_c2 <= 0:
+            last_nonpos_idx = n
+
+    if last_nonpos_idx != 723:
+        print(
+            f"ERROR: expected last non-positive index cutoff at n=723, got {last_nonpos_idx}",
+            file=sys.stderr,
+        )
+        return 1
+
+    pred_idx = math.log(phi) * N_IDX / (math.log(N_IDX) ** 2)
+    print(
+        f"Index cutoff N={N_IDX}: count_phi={idx_c1}, count_phi2={idx_c2}, "
+        f"diff={idx_c1 - idx_c2} (asymptotic log(phi)*N/log^2(N) ~ {pred_idx:.1f}), "
+        f"strictly positive for all 724 <= n <= {N_IDX}."
+    )
+    print(
+        f"VERIFIED: Rayleigh partition holds on [1, {X}], "
+        f"pi_phi(x) - pi_phi2(x) > 0 for all 59 <= x <= {X}, "
+        f"and (pi_phi(X) - pi_phi2(X))/pi(X) = {diff_X / pi_X:.6f} vs sqrt(5)-2 = {sqrt5_minus_2:.6f}."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,365 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,alltt}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Conjecture 00000000134: Disproof}
+\author{HongLouWang (TLMC-AutoSolver)}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section{Statement}
+
+Conjecture \texttt{00000000134} (\texttt{problem/ORIGINAL.md}) reads as follows:
+
+\begin{quote}
+\textbf{Conjecture.} \emph{Deviation between complementary Beatty primes: the difference of the counts of primes in the Rayleigh-complementary pair $(\lfloor n\varphi\rfloor, \lfloor n\varphi^2\rfloor)$ is $\Omega_\pm(x^{1/2-\varepsilon}/\log x)$.}
+\end{quote}
+
+Here $\varphi = \frac{1+\sqrt{5}}{2}$ is the golden ratio, which satisfies $\varphi^2 = \varphi + 1$ and hence
+\[
+  \frac{1}{\varphi} + \frac{1}{\varphi^2} = \frac{\varphi + 1}{\varphi^2} = 1.
+\]
+Since $\varphi > 1$ is irrational, Rayleigh's theorem asserts that the two homogeneous Beatty sequences
+\[
+  B_\varphi := \{ \lfloor n\varphi \rfloor : n \in \mathbb{Z}_{\ge 1} \},
+  \qquad
+  B_{\varphi^2} := \{ \lfloor n\varphi^2 \rfloor : n \in \mathbb{Z}_{\ge 1} \}
+\]
+are disjoint and partition the positive integers $\mathbb{Z}_{\ge 1}$ (and therefore partition the set of all prime numbers). For a real cutoff $x \in \mathbb{R}$, the prime-counting functions of $B_\varphi$ and $B_{\varphi^2}$ are
+\[
+  \pi_{B_\varphi}(x) := \#\{ p \le x : p \text{ is prime and } p \in B_\varphi \},
+  \qquad
+  \pi_{B_{\varphi^2}}(x) := \#\{ p \le x : p \text{ is prime and } p \in B_{\varphi^2} \},
+\]
+and their difference is
+\[
+  \Delta(x) := \pi_{B_\varphi}(x) - \pi_{B_{\varphi^2}}(x).
+\]
+Recall the standard Hardy--Littlewood oscillation relations as $x \to \infty$: for $f, g : \mathbb{R} \to \mathbb{R}$ (with $g(x) > 0$ for $x > 1$),
+\begin{align*}
+  f(x) = \Omega_+(g(x)) &\iff \exists c > 0,\ \forall X_0 \in \mathbb{R},\ \exists x \ge X_0,\ f(x) \ge c\, g(x), \\
+  f(x) = \Omega_-(g(x)) &\iff \exists c > 0,\ \forall X_0 \in \mathbb{R},\ \exists x \ge X_0,\ f(x) \le -c\, g(x), \\
+  f(x) = \Omega_\pm(g(x)) &\iff f(x) = \Omega_+(g(x)) \text{ and } f(x) = \Omega_-(g(x)).
+\end{align*}
+In analytic number theory, the statement ``$\Delta(x)$ is $\Omega_\pm(x^{1/2-\varepsilon}/\log x)$'' asserts that for every $\varepsilon > 0$, $\Delta(x) = \Omega_\pm(x^{1/2-\varepsilon}/\log x)$; in particular, $\Delta(x)$ must change sign infinitely often as $x \to \infty$.
+
+\medskip
+\noindent\textbf{Verdict: Disproved.} We prove unconditionally (and formalize completely in Lean~4 without \texttt{sorry}) that
+\begin{equation}\label{eq:main-asymp}
+  \lim_{x \to \infty} \frac{\pi_{B_\varphi}(x)}{x / \log x} = \frac{1}{\varphi},
+  \qquad
+  \lim_{x \to \infty} \frac{\pi_{B_{\varphi^2}}(x)}{x / \log x} = \frac{1}{\varphi^2},
+\end{equation}
+and consequently
+\begin{equation}\label{eq:diff-asymp}
+  \lim_{x \to \infty} \frac{\Delta(x)}{x / \log x}
+  = \frac{1}{\varphi} - \frac{1}{\varphi^2}
+  = (\varphi - 1) - (2 - \varphi)
+  = \sqrt{5} - 2 \approx 0.236068 > 0.
+\end{equation}
+Because $\sqrt{5} - 2 > 0$, there exists $X_0$ such that $\Delta(x) > 0$ for all $x \ge X_0$ (numerically, $\Delta(x) > 0$ for every $x \ge 59$). Thus $\Delta(x)$ never takes negative values for large $x$, so $\Delta(x) = \Omega_-(x^{1/2-\varepsilon}/\log x)$ fails for \emph{every} $\varepsilon \in \mathbb{R}$, disproving $\Delta(x) = \Omega_\pm(x^{1/2-\varepsilon}/\log x)$. (Symmetrically, if one takes $-\Delta(x) = \pi_{B_{\varphi^2}}(x) - \pi_{B_\varphi}(x)$, then $-\Delta(x) < 0$ for all large $x$, so $\Omega_+$ and hence $\Omega_\pm$ likewise fail for every $\varepsilon \in \mathbb{R}$.)
+
+\section{Formalization}
+
+The Lean~4 + Mathlib (v4.37.1) formalization is organized into four modules in \texttt{submission/lean/}, all imported by \texttt{Main.lean}:
+\begin{itemize}
+  \item \texttt{Main/Diophantine.lean}: Defines the distance to the nearest integer $\operatorname{distInt}(y) = |y - \lfloor y + 1/2 \rfloor|$ and the additive character $\operatorname{eChar}(t) = \exp(2\pi i t)$, proves geometric-series and summation-by-parts bounds, establishes the pigeonhole spacing bound $\sum_{q=1}^Q \operatorname{distInt}(q\beta)^{-1} \le C Q (1 + \log Q)$ under a quadratic Diophantine condition $\operatorname{distInt}(q\beta) \ge c/q$, and verifies this condition for $k/\varphi$ and $k/\varphi^2$ ($k \in \mathbb{Z} \setminus \{0\}$).
+  \item \texttt{Main/Vaughan.lean}: Proves the elementary second-moment divisor bound $\sum_{u=1}^Y \tau(u)^2 \le Y(1 + \log Y)^3$, formalizes Vaughan's four-sum decomposition of $\sum_{n=1}^N \Lambda(n) e(n\beta)$ over triples $\{(d,m,r) : dmr \le N\}$, bounds the Type~I and Type~II sums with $U = V = \lfloor N^{2/5} \rfloor$ via Cauchy--Schwarz to obtain an explicit power saving $O_\beta(N^{19/20})$, and concludes that $\lim_{x \to \infty} x^{-1} \sum_{1 \le n \le \lfloor x \rfloor} \Lambda(n) e(n\beta) = 0$.
+  \item \texttt{Main/BeattyPrimes.lean}: Formalizes Beatty prime counts, proves the fractional-part criterion $m \in B_\alpha \iff \{(m+1)/\alpha\} < \alpha^{-1}$ and the Rayleigh partition $B_\varphi \sqcup B_{\varphi^2} = \mathbb{Z}_{\ge 1}$, applies Stone--Weierstrass density of trigonometric polynomials on $\mathrm{AddCircle}\ 1$ (\texttt{AddCircle.\allowbreak span\_fourier\_closure\_eq\_top}) together with continuous piecewise-linear lower trapezoids and Mathlib's Prime Number Theorem (\texttt{Chebyshev.\allowbreak tendsto\_psi\_div\_atTop}) to establish \eqref{eq:main-asymp}, \eqref{eq:diff-asymp}, and eventual strict positivity (\texttt{eventually\_beattyPrimeDiff\_pos}).
+  \item \texttt{Main.lean}: Defines \texttt{IsOmegaPlus}, \texttt{IsOmegaMinus}, and \texttt{IsOmegaPlusMinus}, proves that the relation $\Omega_\pm(x^{1/2-\varepsilon}/\log x)$ fails for all $\varepsilon \in \mathbb{R}$ (in both subtraction orders), and proves the main disproof theorem \texttt{TLMC.P00000000134.main}.
+\end{itemize}
+
+In \texttt{Main.lean}, the oscillation definitions and the main theorem are stated directly in terms of Mathlib primitives:
+\begin{alltt}\small
+def IsOmegaPlus (f g : \(\mathbb{R} \to \mathbb{R}\)) : Prop :=
+  \(\exists\) c : \(\mathbb{R}\), 0 < c \(\land\) \(\exists\sp{\mathsf{f}}\) x in atTop, c * g x \(\le\) f x
+
+def IsOmegaMinus (f g : \(\mathbb{R} \to \mathbb{R}\)) : Prop :=
+  \(\exists\) c : \(\mathbb{R}\), 0 < c \(\land\) \(\exists\sp{\mathsf{f}}\) x in atTop, f x \(\le\) -c * g x
+
+def IsOmegaPlusMinus (f g : \(\mathbb{R} \to \mathbb{R}\)) : Prop :=
+  IsOmegaPlus f g \(\land\) IsOmegaMinus f g
+
+theorem main :
+    \(\neg\) (\(\forall\) \(\varepsilon\) : \(\mathbb{R}\), 0 < \(\varepsilon\) \(\to\)
+        IsOmegaPlusMinus
+          (fun x : \(\mathbb{R}\) \(\mapsto\)
+            (Set.ncard \{p : \(\mathbb{N}\) | (p : \(\mathbb{R}\)) \(\le\) x \(\land\) p.Prime \(\land\)
+              \(\exists\) n : \(\mathbb{N}\), 1 \(\le\) n \(\land\) (p : \(\mathbb{Z}\)) = \(\lfloor\)(n : \(\mathbb{R}\)) * Real.goldenRatio\(\rfloor\)\} : \(\mathbb{R}\)) -
+            (Set.ncard \{p : \(\mathbb{N}\) | (p : \(\mathbb{R}\)) \(\le\) x \(\land\) p.Prime \(\land\)
+              \(\exists\) n : \(\mathbb{N}\), 1 \(\le\) n \(\land\) (p : \(\mathbb{Z}\)) = \(\lfloor\)(n : \(\mathbb{R}\)) * Real.goldenRatio ^ 2\(\rfloor\)\} : \(\mathbb{R}\)))
+          (fun x : \(\mathbb{R}\) \(\mapsto\) x ^ ((1 : \(\mathbb{R}\)) / 2 - \(\varepsilon\)) / Real.log x))
+\end{alltt}
+Here \texttt{Real.goldenRatio} is Mathlib's $\varphi = (1+\sqrt{5})/2$, $\lfloor\cdot\rfloor$ is the integer floor $\mathbb{R} \to \mathbb{Z}$, and \texttt{Set.ncard} counts the finite set of primes $p \le x$ lying in each Beatty sequence (note also that since $n \mapsto \lfloor n\alpha \rfloor$ is strictly increasing for $\alpha > 1$, counting primes $p \le x$ in $B_\alpha$ is identical to counting indices $n \ge 1$ for which $\lfloor n\alpha \rfloor \le x$ is prime).
+
+Verification via \texttt{\#print axioms TLMC.\allowbreak P00000000134.\allowbreak main} confirms that the theorem \texttt{TLMC.\allowbreak P00000000134.\allowbreak main} depends only on the three standard Lean axioms:
+\[
+  \texttt{propext}, \qquad \texttt{Classical.choice}, \qquad \texttt{Quot.sound}.
+\]
+
+\section{Proof}
+
+We now give the complete mathematical proof corresponding to the Lean formalization. Throughout, write $\|y\| := \min_{m \in \mathbb{Z}} |y - m| = |y - \lfloor y + 1/2 \rfloor| \in [0, 1/2]$, $\{y\} := y - \lfloor y \rfloor \in [0, 1)$, and $e(t) := e^{2\pi i t}$.
+
+\subsection{Quadratic Diophantine Bound and Reciprocal Spacing}
+
+\begin{lemma}[Diophantine bound for golden-ratio multiples]\label{lem:dioph}
+For every nonzero integer $m \in \mathbb{Z} \setminus \{0\}$,
+\[
+  \|m \varphi\| \ge \frac{1}{16 |m|}.
+\]
+Consequently, for every $k \in \mathbb{Z} \setminus \{0\}$ and every integer $q \ge 1$, both $\beta = k/\varphi$ and $\beta = k/\varphi^2$ satisfy
+\[
+  \|q \beta\| \ge \frac{1}{16 |k|\, q}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $a = \lfloor m\varphi + 1/2 \rfloor \in \mathbb{Z}$, so $\|m\varphi\| = |m\varphi - a| \le 1/2$. Consider the integer
+\[
+  D := (m - 2a)^2 - 5 m^2 \in \mathbb{Z}.
+\]
+If $D = 0$, then $((m - 2a)/m)^2 = 5$, contradicting the irrationality of $\sqrt{5}$. Hence $D \ne 0$, so $|D| \ge 1$. On the other hand, since $2(m\varphi - a) = (m - 2a) + m\sqrt{5}$, factoring $D$ over $\mathbb{R}$ gives
+\[
+  D = \bigl((m - 2a) + m\sqrt{5}\bigr)\bigl((m - 2a) - m\sqrt{5}\bigr)
+    = 2(m\varphi - a)\bigl(2(m\varphi - a) - 2m\sqrt{5}\bigr).
+\]
+Using $|m\varphi - a| \le 1/2$, $\sqrt{5} \le 3$, and $|m| \ge 1$, we have
+\[
+  |2(m\varphi - a) - 2m\sqrt{5}| \le 2 \cdot \tfrac{1}{2} + 2|m| \cdot 3 = 1 + 6|m| \le 8|m|.
+\]
+Therefore $1 \le |D| \le 2\|m\varphi\| \cdot 8|m| = 16|m|\,\|m\varphi\|$, proving $\|m\varphi\| \ge (16|m|)^{-1}$.
+
+Finally, since $\varphi^2 = \varphi + 1$, we have $\varphi^{-1} = \varphi - 1$ and $\varphi^{-2} = 2 - \varphi$. Thus for any $k \in \mathbb{Z} \setminus \{0\}$ and $q \ge 1$,
+\[
+  q \frac{k}{\varphi} = (qk)\varphi - qk,
+  \qquad
+  q \frac{k}{\varphi^2} = 2qk - (qk)\varphi.
+\]
+Since $\|\cdot\|$ is invariant under integer shifts and sign reversal, $\|q(k/\varphi)\| = \|q(k/\varphi^2)\| = \|(qk)\varphi\| \ge (16|k|q)^{-1}$.
+\end{proof}
+
+\begin{lemma}[Geometric-series and spacing bounds]\label{lem:spacing}
+\begin{enumerate}
+  \item For any $y \in \mathbb{R}$ with $\|y\| > 0$ and any integers $a, b \in \mathbb{N}$ and $L \in \mathbb{N}$,
+  \[
+    \Bigl| \sum_{a \le n < b} e(ny) \Bigr| \le \frac{1}{\|y\|},
+    \qquad
+    \Bigl| \sum_{n=1}^{L} (\log n)\, e(ny) \Bigr| \le \frac{\log L}{\|y\|}.
+  \]
+  \item Let $\beta \in \mathbb{R}$ satisfy $\|q\beta\| \ge c/q$ for some $c > 0$ and all integers $q \ge 1$. Then there exists a constant $C_\beta > 0$ such that for all integers $Q \ge 1$,
+  \[
+    \sum_{q=1}^{Q} \frac{1}{\|q\beta\|} \le C_\beta\, Q (1 + \log Q).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Writing $y = \delta + m$ with $m = \lfloor y + 1/2 \rfloor \in \mathbb{Z}$ and $|\delta| = \|y\| \le 1/2$, Jordan's inequality $|\sin(\pi\delta)| \ge \frac{2}{\pi} \cdot \pi|\delta| = 2\|y\|$ yields $|e(y) - 1| = |e(\delta) - 1| = 2|\sin(\pi\delta)| \ge 4\|y\|$. Summing the geometric series gives
+\[
+  \Bigl| \sum_{a \le n < b} e(ny) \Bigr| \le \frac{2}{|e(y) - 1|} \le \frac{1}{2\|y\|} \le \frac{1}{\|y\|}.
+\]
+For the logarithmically weighted sum ($L \ge 1$), telescoping $\log n = \sum_{r=2}^{n} (\log r - \log(r-1))$ and interchanging summation order gives
+\[
+  \Bigl| \sum_{n=1}^{L} (\log n)\, e(ny) \Bigr|
+  = \Bigl| \sum_{r=2}^{L} (\log r - \log(r-1)) \sum_{n=r}^{L} e(ny) \Bigr|
+  \le \sum_{r=2}^{L} (\log r - \log(r-1)) \frac{1}{\|y\|}
+  = \frac{\log L}{\|y\|}.
+\]
+
+(2) Replace $c$ by $\min(c, 1/4)$ so $0 < c \le 1/4$. Since $\|y\| = \min(\{y\}, \{-y\})$ for $y \notin \mathbb{Z}$, we have $\|q\beta\|^{-1} \le \{q\beta\}^{-1} + \{q(-\beta)\}^{-1}$. By symmetry ($\|q(-\beta)\| = \|q\beta\| \ge c/q$), it suffices to bound $\sum_{q=1}^Q \{q\gamma\}^{-1}$ when $\|q\gamma\| \ge c/q$. Set $\delta := c/Q \le 1/4$ and $M := \lfloor 1/\delta \rfloor \ge 4$. Define $j(q) := \lfloor \{q\gamma\}/\delta \rfloor$ for $1 \le q \le Q$. Since $\delta \le c/q \le \|q\gamma\| \le \{q\gamma\} < 1$, we have $1 \le j(q) \le M$ and $\{q\gamma\} \ge \delta\, j(q)$. Moreover, $j$ is injective on $\{1, \dots, Q\}$: if $1 \le a < b \le Q$ had $j(a) = j(b)$, then $|\{b\gamma\} - \{a\gamma\}| < \delta$, whereas
+\[
+  |\{b\gamma\} - \{a\gamma\}| = |(b - a)\gamma - (\lfloor b\gamma \rfloor - \lfloor a\gamma \rfloor)| \ge \|(b - a)\gamma\| \ge \frac{c}{b - a} \ge \frac{c}{Q} = \delta,
+\]
+a contradiction. Hence
+\[
+  \sum_{q=1}^{Q} \frac{1}{\{q\gamma\}}
+  \le \frac{1}{\delta} \sum_{q=1}^{Q} \frac{1}{j(q)}
+  \le \frac{1}{\delta} \sum_{j=1}^{M} \frac{1}{j}
+  \le \frac{Q}{c} (1 + \log M)
+  \le \frac{1 - \log c}{c}\, Q (1 + \log Q),
+\]
+using $M \le Q/c$ and $\log c < 0$. Doubling gives the desired bound with $C_\beta = 2(1 - \log c)/c$.
+\end{proof}
+
+\subsection{Vaughan's Identity and Exponential Sums of \texorpdfstring{$\Lambda(n)$}{Lambda(n)}}
+
+\begin{lemma}[Second moment of the divisor function]\label{lem:tau2}
+For every integer $Y \ge 1$, letting $\tau(u) = \#\{d \ge 1 : d \mid u\}$,
+\[
+  \sum_{u=1}^{Y} \tau(u)^2 \le Y (1 + \log Y)^3.
+\]
+\end{lemma}
+
+\begin{proof}
+Expanding $\tau(u)^2 = \sum_{1 \le d_1, d_2 \le Y} \mathbf{1}_{d_1 \mid u}\,\mathbf{1}_{d_2 \mid u}$ and swapping the sums yields
+\[
+  \sum_{u=1}^{Y} \tau(u)^2
+  = \sum_{d_1=1}^{Y} \sum_{d_2=1}^{Y} \#\{1 \le u \le Y : \operatorname{lcm}(d_1, d_2) \mid u\}
+  \le Y \sum_{d_1=1}^{Y} \sum_{d_2=1}^{Y} \frac{1}{\operatorname{lcm}(d_1, d_2)}.
+\]
+The map $(d_1, d_2) \mapsto (g, d_1/g, d_2/g)$ where $g = \gcd(d_1, d_2)$ injects $\{1,\dots,Y\}^2$ into $\{1,\dots,Y\}^3$ and satisfies $\operatorname{lcm}(d_1, d_2) = g (d_1/g)(d_2/g)$. Thus
+\[
+  \sum_{d_1=1}^{Y} \sum_{d_2=1}^{Y} \frac{1}{\operatorname{lcm}(d_1, d_2)}
+  \le \Bigl( \sum_{j=1}^{Y} \frac{1}{j} \Bigr)^3
+  \le (1 + \log Y)^3. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Cancellation of exponential sums over primes]\label{thm:vaughan}
+Let $\beta \in \mathbb{R}$ satisfy $\|q\beta\| \ge c/q$ for some $c > 0$ and all integers $q \ge 1$. Then
+\[
+  \lim_{x \to \infty} \frac{1}{x} \sum_{1 \le n \le \lfloor x \rfloor} \Lambda(n)\, e(n\beta) = 0.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $N \ge 32$ be an integer and consider the finite set of triples $\mathcal{T}_N := \{(d, m, r) \in \mathbb{Z}_{\ge 1}^3 : d m r \le N\}$. Since $\sum_{d r = c} \mu(d) = \mathbf{1}_{c=1}$, grouping by $m$ and $c = d r$ gives, for any cutoff $W \ge 1$,
+\[
+  \sum_{\substack{(d, m, r) \in \mathcal{T}_N \\ m \le W}} \mu(d)\Lambda(m)\, e(dmr\beta)
+  = \sum_{m=1}^{\min(N, W)} \Lambda(m) \sum_{c=1}^{\lfloor N/m \rfloor} e(mc\beta) \sum_{dr = c} \mu(d)
+  = \sum_{m=1}^{\min(N, W)} \Lambda(m)\, e(m\beta).
+\]
+Taking $W = N$ and applying the identity $1 = \mathbf{1}_{m \le U} + \mathbf{1}_{d \le U} - \mathbf{1}_{d \le U,\, m \le U} + \mathbf{1}_{d > U,\, m > U}$ to each triple $(d, m, r) \in \mathcal{T}_N$ with parameter $U := \lfloor N^{2/5} \rfloor$ ($\ge 4$, with $\frac{1}{2} N^{2/5} \le U \le N^{2/5}$) decomposes
+\[
+  \sum_{n=1}^{N} \Lambda(n)\, e(n\beta) = S_1 + S_2 - S_3 + S_4.
+\]
+We bound the four sums in turn:
+\begin{enumerate}
+  \item \emph{Small-$m$ sum $S_1$ ($m \le U$):} By the identity above with $W = U$ and $\Lambda(m) \le \log N$,
+  \[
+    |S_1| = \Bigl| \sum_{m=1}^{\min(N, U)} \Lambda(m)\, e(m\beta) \Bigr| \le U \log N \le N^{2/5} \log N.
+  \]
+  \item \emph{First Type~I sum $S_2$ ($d \le U$):} Grouping $\ell = m r \le N/d$ and using $\sum_{m \mid \ell} \Lambda(m) = \log \ell$ together with Lemma~\ref{lem:spacing} gives
+  \[
+    |S_2| = \Bigl| \sum_{d=1}^{\min(N, U)} \mu(d) \sum_{\ell=1}^{\lfloor N/d \rfloor} (\log \ell)\, e(\ell d\beta) \Bigr|
+    \le (\log N) \sum_{d=1}^{U} \frac{1}{\|d\beta\|}
+    \le C_\beta\, N^{2/5} (\log N)(1 + \log N).
+  \]
+  \item \emph{Second Type~I sum $S_3$ ($d \le U, m \le U$):} Grouping $k = d m \le \min(N, U^2)$, the coefficient $a(k) := \sum_{dm=k,\, d \le U,\, m \le U} \mu(d)\Lambda(m)$ satisfies $|a(k)| \le \sum_{m \mid k} \Lambda(m) = \log k \le \log N$. Summing the geometric series over $1 \le r \le \lfloor N/k \rfloor$ via Lemma~\ref{lem:spacing} yields
+  \[
+    |S_3| \le (\log N) \sum_{k=1}^{U^2} \frac{1}{\|k\beta\|}
+    \le C_\beta\, N^{4/5} (\log N)(1 + \log N).
+  \]
+  \item \emph{Type~II bilinear sum $S_4$ ($d > U, m > U$):} Grouping $u = d r$, we have $U < u \le B := \lfloor N/U \rfloor \le 2 N^{3/5}$ and $U < m \le \lfloor N/u \rfloor \le B$, so
+  \[
+    S_4 = \sum_{u = U + 1}^{B} b(u) \sum_{m = U + 1}^{\lfloor N/u \rfloor} \Lambda(m)\, e(um\beta),
+    \qquad
+    b(u) := \sum_{\substack{dr = u \\ d > U}} \mu(d), \quad |b(u)| \le \tau(u).
+  \]
+  Applying the Cauchy--Schwarz inequality over $u \in (U, B]$ and Lemma~\ref{lem:tau2} gives
+  \[
+    |S_4|^2 \le \Bigl( \sum_{u=1}^{B} \tau(u)^2 \Bigr) \sum_{u=U+1}^{B} \Bigl| \sum_{m=U+1}^{\lfloor N/u \rfloor} \Lambda(m)\, e(um\beta) \Bigr|^2.
+  \]
+  The first factor is at most $B(1 + \log N)^3 \le 2 N^{3/5}(1 + \log N)^3$. Expanding the square in the second factor and interchanging the order of summation (noting $m \le \lfloor N/u \rfloor \iff u \le \lfloor N/m \rfloor$), for each pair $(m_1, m_2) \in (U, B]^2$ the variable $u$ runs over the single interval $(U, \min(B, \lfloor N/m_1 \rfloor, \lfloor N/m_2 \rfloor)]$. The diagonal $m_1 = m_2$ contributes at most $B^2 (\log N)^2$. For $m_1 \ne m_2$, putting $h = |m_1 - m_2| \in \{1, \dots, B\}$, there are at most $2B$ pairs with a given $h$, and the geometric sum over $u$ is bounded by $\|h\beta\|^{-1}$. By Lemma~\ref{lem:spacing},
+  \begin{align*}
+    \sum_{u=U+1}^{B} \Bigl| \sum_{m=U+1}^{\lfloor N/u \rfloor} \Lambda(m)\, e(um\beta) \Bigr|^2
+    &\le (\log N)^2 \Bigl( B^2 + 2B \sum_{h=1}^{B} \frac{1}{\|h\beta\|} \Bigr) \\
+    &\le (\log N)^2 \bigl( 4 N^{6/5} + 8 C_\beta N^{6/5}(1 + \log N) \bigr).
+  \end{align*}
+  Using $1 + \log N \le 61 N^{1/60}$ for $N \ge 1$, multiplying the two factors and taking square roots yields $|S_4| \le K_4 N^{19/20}$.
+\end{enumerate}
+Combining the four estimates gives $\bigl|\frac{1}{N} \sum_{n=1}^N \Lambda(n) e(n\beta)\bigr| \le K N^{-1/20} \to 0$ as $N \to \infty$, and hence $\frac{1}{x} \sum_{1 \le n \le \lfloor x \rfloor} \Lambda(n) e(n\beta) \to 0$ as $x \to \infty$.
+\end{proof}
+
+\subsection{Weyl Equidistribution and Beatty Prime Asymptotics}
+
+\begin{lemma}[Fractional-part criterion for irrational Beatty sequences]\label{lem:fract}
+Let $\alpha > 1$ be irrational and $m \in \mathbb{Z}_{\ge 1}$. Then
+\[
+  m \in B_\alpha \iff \Bigl\{ \frac{m + 1}{\alpha} \Bigr\} < \frac{1}{\alpha}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\alpha$ is irrational, $n\alpha$ is never an integer for $n \in \mathbb{Z}_{\ge 1}$. Thus $m = \lfloor n\alpha \rfloor$ for some $n \ge 1$ if and only if $m < n\alpha < m + 1$, i.e., $\frac{m}{\alpha} < n < \frac{m+1}{\alpha}$. Because $0 < \alpha^{-1} < 1$, this open interval of length $\alpha^{-1}$ contains an integer $n$ if and only if $n = \lfloor (m+1)/\alpha \rfloor$ satisfies $\frac{m}{\alpha} < \lfloor \frac{m+1}{\alpha} \rfloor$, which is equivalent to $\bigl\{\frac{m+1}{\alpha}\bigr\} = \frac{m+1}{\alpha} - \lfloor \frac{m+1}{\alpha} \rfloor < \frac{1}{\alpha}$; moreover, when this holds, $\lfloor (m+1)/\alpha \rfloor > m/\alpha > 0$, so automatically $n \ge 1$.
+\end{proof}
+
+\begin{theorem}[Prime density in $B_\varphi$ and $B_{\varphi^2}$]\label{thm:beatty-pnt}
+Let $\psi_{B_\alpha}(x) := \sum_{1 \le n \le \lfloor x \rfloor,\, n \in B_\alpha} \Lambda(n)$. Then
+\[
+  \lim_{x \to \infty} \frac{\psi_{B_\varphi}(x)}{x} = \frac{1}{\varphi},
+  \qquad
+  \lim_{x \to \infty} \frac{\psi_{B_{\varphi^2}}(x)}{x} = \frac{1}{\varphi^2},
+\]
+and consequently \eqref{eq:main-asymp} and \eqref{eq:diff-asymp} hold.
+\end{theorem}
+
+\begin{proof}
+Let $\alpha \in \{\varphi, \varphi^2\}$. For each $k \in \mathbb{Z}$, write $\chi_k(t) = e(kt)$ on the unit circle $\mathbb{T} = \mathbb{R}/\mathbb{Z}$. For $k = 0$, the Prime Number Theorem ($\psi(x) \sim x$) gives $x^{-1} \sum_{1 \le n \le \lfloor x \rfloor} \Lambda(n)\chi_0((n+1)/\alpha) = \psi(x)/x \to 1 = \int_{\mathbb{T}} \chi_0$. For $k \ne 0$, $\chi_k((n+1)/\alpha) = e(k/\alpha)\, e(n(k/\alpha))$, so Lemma~\ref{lem:dioph} and Theorem~\ref{thm:vaughan} give
+\[
+  \lim_{x \to \infty} \frac{1}{x} \sum_{1 \le n \le \lfloor x \rfloor} \Lambda(n)\, \chi_k\Bigl(\frac{n+1}{\alpha}\Bigr) = 0 = \int_{\mathbb{T}} \chi_k.
+\]
+By linearity, $\lim_{x \to \infty} x^{-1} \sum_{1 \le n \le \lfloor x \rfloor} \Lambda(n) P((n+1)/\alpha) = \int_{\mathbb{T}} P$ holds for every trigonometric polynomial $P \in \operatorname{span}_{\mathbb{C}}\{\chi_k : k \in \mathbb{Z}\}$. By the Stone--Weierstrass theorem on $\mathbb{T}$, trigonometric polynomials are uniformly dense in $C(\mathbb{T}, \mathbb{C})$. Since $\psi(x) \le (\log 4 + 4)x$ for all $x \ge 0$ (Chebyshev's upper bound), uniform approximation transfers the limit to every $F \in C(\mathbb{T}, \mathbb{C})$:
+\[
+  \lim_{x \to \infty} \frac{1}{x} \sum_{1 \le n \le \lfloor x \rfloor} \Lambda(n)\, F\Bigl(\frac{n+1}{\alpha}\Bigr) = \int_{\mathbb{T}} F.
+\]
+
+Now let $\varepsilon > 0$ and set $\eta := \min(\varepsilon/8, \alpha^{-1}/8) > 0$. Define the continuous trapezoid $g_\eta : \mathbb{R} \to [0, 1]$ by
+\[
+  g_\eta(u) := \max\Bigl(0,\ \min\Bigl(1,\ \frac{u - \eta}{\eta},\ \frac{\alpha^{-1} - \eta - u}{\eta}\Bigr)\Bigr).
+\]
+Since $0 < 4\eta < \alpha^{-1} < 1$, we have $g_\eta(0) = g_\eta(1) = 0$, $g_\eta(u) = 0$ for all $u \ge \alpha^{-1}$, and $g_\eta(u) = 1$ for all $u \in [2\eta, \alpha^{-1} - 2\eta]$. Thus $g_\eta$ descends to a continuous function $F_\eta \in C(\mathbb{T}, \mathbb{R})$ satisfying $F_\eta(y) = g_\eta(\{y\})$ and $\int_{\mathbb{T}} F_\eta = \int_0^1 g_\eta(u)\,du \ge \alpha^{-1} - 4\eta$. By Lemma~\ref{lem:fract}, $g_\eta(\{(n+1)/\alpha\}) \le \mathbf{1}_{n \in B_\alpha}$ for every $n \ge 1$. Since $\Lambda(n) \ge 0$, it follows that for all sufficiently large $x$,
+\[
+  \frac{\psi_{B_\alpha}(x)}{x}
+  \ge \frac{1}{x} \sum_{1 \le n \le \lfloor x \rfloor} \Lambda(n)\, F_\eta\Bigl(\frac{n+1}{\alpha}\Bigr)
+  > \alpha^{-1} - 5\eta
+  > \alpha^{-1} - \varepsilon.
+\]
+Applying this lower bound simultaneously to $\alpha = \varphi$ and $\alpha = \varphi^2$ (with $\varepsilon/2$ in place of $\varepsilon$), and using Rayleigh's partition $\psi_{B_\varphi}(x) + \psi_{B_{\varphi^2}}(x) = \psi(x)$ together with $\psi(x)/x \to 1 = \varphi^{-1} + \varphi^{-2}$, we obtain for all sufficiently large $x$ both $\psi_{B_\varphi}(x)/x \ge \varphi^{-1} - \varepsilon/2$ and
+\[
+  \frac{\psi_{B_\varphi}(x)}{x} = \frac{\psi(x)}{x} - \frac{\psi_{B_{\varphi^2}}(x)}{x}
+  < (1 + \varepsilon/2) - (\varphi^{-2} - \varepsilon/2) = \varphi^{-1} + \varepsilon.
+\]
+Hence $\psi_{B_\varphi}(x)/x \to \varphi^{-1}$, and subtracting from $\psi(x)/x \to 1$ gives $\psi_{B_{\varphi^2}}(x)/x \to \varphi^{-2}$.
+
+Finally, prime powers $p^k \le x$ with $k \ge 2$ contribute at most $\psi(x) - \theta(x) = o(x)$, and replacing $\log p$ by $\log x$ for primes $p \le x$ in $B_\alpha$ introduces an error bounded by $0 \le \pi_{B_\alpha}(x)\log x - \theta_{B_\alpha}(x) \le \pi(x)\log x - \theta(x) = o(x)$ (formalized in Mathlib as \texttt{Chebyshev.\allowbreak isLittleO\_\allowbreak sum\_\allowbreak vonMangoldt\_\allowbreak with\_\allowbreak sum\_\allowbreak prime\_\allowbreak log\_\allowbreak with} and \texttt{Chebyshev.\allowbreak isLittleO\_\allowbreak card\_\allowbreak prime\_\allowbreak with\_\allowbreak mul\_\allowbreak log\_\allowbreak sum\_\allowbreak prime\_\allowbreak log\_\allowbreak with}). Dividing by $x$ yields
+\[
+  \lim_{x \to \infty} \frac{\pi_{B_\alpha}(x) \log x}{x} = \frac{1}{\alpha} \qquad (\alpha \in \{\varphi, \varphi^2\}),
+\]
+and subtracting gives $\lim_{x \to \infty} \Delta(x)\frac{\log x}{x} = \varphi^{-1} - \varphi^{-2} = \sqrt{5} - 2$.
+\end{proof}
+
+\subsection{Conclusion of the Disproof and Remarks}
+
+\begin{corollary}[Disproof of Conjecture 00000000134]
+For every $\varepsilon \in \mathbb{R}$, $\Delta(x) \ne \Omega_-(x^{1/2-\varepsilon}/\log x)$, and therefore $\Delta(x) \ne \Omega_\pm(x^{1/2-\varepsilon}/\log x)$.
+\end{corollary}
+
+\begin{proof}
+Since $\sqrt{5} - 2 > 0$ (as $5 > 4$), Theorem~\ref{thm:beatty-pnt} implies the existence of $X_0 > 1$ such that $\Delta(x)\frac{\log x}{x} > \frac{\sqrt{5}-2}{2} > 0$, and hence $\Delta(x) > 0$, for all $x \ge X_0$. On the other hand, for any $\varepsilon \in \mathbb{R}$, any $c > 0$, and any $x \ge X_0 > 1$, we have $-c\, x^{1/2-\varepsilon}/\log x < 0 < \Delta(x)$, so $\Delta(x) \le -c\, x^{1/2-\varepsilon}/\log x$ never holds on $[X_0, \infty)$. Thus $\Omega_-$ (and hence $\Omega_\pm$) fails for every $\varepsilon \in \mathbb{R}$.
+\end{proof}
+
+\begin{remark}[Origin of the failure and numerical illustration]
+Unlike Chebyshev prime races modulo $q$ where invertible residue classes share equal asymptotic prime density $1/\phi(q)$, no Rayleigh-complementary pair of \emph{irrational} Beatty sequences $(\lfloor n\alpha \rfloor, \lfloor n\beta \rfloor)$ can have equal prime densities: $\alpha^{-1} + \beta^{-1} = 1$ with $\alpha = \beta$ forces $\alpha = \beta = 2 \in \mathbb{Q}$. (Even if one instead counted by sequence index $1 \le n \le N$ rather than prime value $p \le x$, the expected counts $\varphi^{-1}\operatorname{li}(\varphi N)$ and $\varphi^{-2}\operatorname{li}(\varphi^2 N)$ still differ at second order by $\int_2^N \bigl(\frac{1}{\log u + \log \varphi} - \frac{1}{\log u + 2\log \varphi}\bigr)\,du \sim \frac{(\log \varphi) N}{(\log N)^2} \gg N^{1/2}$, which is likewise strictly positive for all $N \ge 724$.) Table~\ref{tab:numerics}, verified with exact integer arithmetic by \texttt{submission/scripts/verify}, illustrates the rapid convergence of $\Delta(x)/\pi(x)$ to $\sqrt{5} - 2 \approx 0.236068$ and confirms that $\Delta(x) > 0$ for all $59 \le x \le 10^6$.
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$x$ & $\pi_{B_\varphi}(x)$ & $\pi_{B_{\varphi^2}}(x)$ & $\Delta(x)$ & $\Delta(x)/\pi(x)$ & $\Delta(x)\log(x)/x$ \\
+\midrule
+$10$        & $1$      & $3$      & $-2$     & $-0.500000$ & $-0.460517$ \\
+$58$        & $8$      & $8$      & $0$      & $0.000000$  & $0.000000$ \\
+$59$        & $9$      & $8$      & $1$      & $0.058824$  & $0.069111$ \\
+$100$       & $14$     & $11$     & $3$      & $0.120000$  & $0.138155$ \\
+$1{,}000$   & $100$    & $68$     & $32$     & $0.190476$  & $0.221048$ \\
+$10{,}000$  & $769$    & $460$    & $309$    & $0.251424$  & $0.284600$ \\
+$100{,}000$ & $5{,}973$ & $3{,}619$ & $2{,}354$ & $0.245413$  & $0.271014$ \\
+$1{,}000{,}000$ & $48{,}558$ & $29{,}940$ & $18{,}618$ & $0.237178$ & $0.257217$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact values of $\pi_{B_\varphi}(x)$, $\pi_{B_{\varphi^2}}(x)$, and $\Delta(x) = \pi_{B_\varphi}(x) - \pi_{B_{\varphi^2}}(x)$ computed by \texttt{scripts/verify}. Note $\sqrt{5} - 2 \approx 0.236068$.}\label{tab:numerics}
+\end{table}
+
+\end{document}
