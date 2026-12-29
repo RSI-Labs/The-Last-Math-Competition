@@ -1,0 +1,235 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=25mm]{geometry}
+\usepackage{microtype}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Prm}{\mathsf P}
+\newcommand{\Mark}{\mathsf{Mark}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Undecidability of addition with the prime predicate}
+\author{The Last Math Competition \quad 00000000102}
+\date{}
+\begin{document}
+\maketitle
+\begin{theorem}
+The first-order theory of $(\N,+,\Prm)$, where $\Prm(x)$ means ``$x$ is prime'', is undecidable.
+\end{theorem}
+Here $0\in\N$. We use equality and write $x\le y$ for $\exists z\,(x+z=y)$.
+The key is to compare two lists of consecutive primes. We need not prescribe a single
+prime constellation: an upper bound for the number of repetitions of each list will
+force two lists whose coordinatewise differences encode any desired finite set.
+The scale of the encoding can vary, so we will pack an entire finite computation
+into a single set before applying this construction.
+
+\section{A uniform upper bound}
+For a finite $S\subseteq[0,n^2]\cap\N$, let $R(S,X)$ count the $0\le a<X$ such that
+$\Prm(a+i)$ for all $i\in S$. All logarithms are natural unless a base is indicated.
+\begin{lemma}\label{lem:sieve}
+For fixed integers $k\ge0$, $L\ge1$, all sufficiently large $n$, $X=2^n$ and every such
+$S$ of size $k$, one has $R(S,X)^L n^{kL}\le X^L n$.
+\end{lemma}
+\begin{proof}
+Put $u=\lfloor\log_2 n\rfloor$, $z=2^{\lfloor n/u^3\rfloor}$, $t=u^2$,
+$P=\{p\text{ prime}:n^2<p\le z\}$ and $W(Q)=\prod_{p\in Q}(1-1/p)$.
+We first show that $nW(P)$ is at most a fixed power of $\log n$ times a constant.
+The product of $(1-1/p)^{-1}$ over $p\le z$ dominates $\sum_{j=1}^z1/j\ge\log(z+1)$,
+by expansion into geometric series and unique factorization. To bound the product
+up to $n^2$ take $s=1+1/(4\log n)$. For $p\le n^2$ we have $p^s\le 2p$, so
+\[
+ (1-1/p)^{-1}=1+\frac1{p-1}\le 1+\frac4{p^s-1}\le (1-p^{-s})^{-4}.
+\]
+The Euler product and the simple pole of $\zeta$ at $1$ with residue $1$ give
+$\prod_{p\le n^2}(1-1/p)^{-1}\le \zeta(s)^4\le (8\log n)^4$ for large $n$.
+Since $n/\log(z+1)=O((\log n)^3)$, we obtain $nW(P)=O((\log n)^7)$.
+In particular $(nW(P))^M\le n$ eventually for every fixed positive integer $M$.
+
+Take a subset $Q\subseteq P$ with $1/(2n)\le W(Q)\le\max(1/n,W(P))$.
+Indeed, multiply factors until the product first falls to $1/n$ or below, or use
+all factors if this never happens. Each factor is at least $1/2$.
+For $F\subseteq Q$ put
+\[
+ D(F)=\prod_{p\in F}(1-k/p),\qquad A(F)=\prod_{p\in F}(1+2k/p).
+\]
+Let $C(F;m,r)$ count $0\le a<X$ in the class $r\bmod m$ with $p\nmid a+i$
+for every $p\in F, i\in S$. For $m\ge1$ coprime to all primes in $F$ and $j\ge0$ we claim
+\begin{equation}\label{eq:brun}
+ \big|C(F;m,r)-(X/m)D(F)\big|\le A(F)2^{-j}(X/m+z^j).
+\end{equation}
+When $F$ is empty, the discrepancy is at most one, and $z\ge2$. For $j=0$ use
+$0\le D(F)\le1$ and $0\le C\le X/m+1$. Induct on $|F|$, simultaneously for all $j$.
+On adding a prime $p$ to $F$, subtract from $C(F;m,r)$ the counts for the $k$
+disjoint forbidden classes $a\equiv-i\pmod p$ combined with $a\equiv r\pmod m$.
+These are single classes modulo $mp$ by the Chinese remainder theorem; distinctness
+uses $p>n^2$. The main terms subtract exactly. For $j>0$ use the old bound at $j$ for
+the first count and at $j-1$ for each count subtracted. Since $z^{j-1}\le z^j/p$,
+the right hand side increases by at most a factor $1+2k/p$, proving \eqref{eq:brun}.
+
+By Bernoulli's inequality $D(Q)\le W(Q)^k$ and $A(Q)\le W(Q)^{-2k}\le(2n)^{2k}$
+(the latter follows from $1+2k/p\le (1-1/p)^{-2k}$).
+A valid start $a>z$ survives all exclusions. Thus at $m=1,j=t$,
+\[
+ R(S,X)\le X W(Q)^k+(2n)^{2k}2^{-t}(X+z^t)+z+1.
+\]
+For large $n$, $z^t\le X$, $z2^t\le X$ and $2^t\ge 2(2n)^{3k}$, by the definitions
+of $u,z,t$. The last two error terms together are at most $3X/n^k$. Consequently
+$R(S,X)n^k\le4X\max(1,nW(P))^k$. The factor multiplying $X$ raised to power $L$
+is eventually at most $n$ by the logarithmic bound above.
+\end{proof}
+
+\section{Coding by differences of prime positions}
+For natural parameters define the first-order relation
+\[
+ \Mark(a,b,h,T;x)\iff x\le T\ \land\ \exists y\le h\,
+ [\Prm(a+y)\land\Prm(b+(y+x))\land y+x\le h].
+\]
+\begin{lemma}\label{lem:code}
+For every finite $S\subseteq\N$ there exist $d>0$ and $a,b,h,T$ such that
+$\{x:\Mark(a,b,h,T;x)\}=dS=\{di:i\in S\}$.
+\end{lemma}
+\begin{proof}
+For the empty set take $d=1$ and all other parameters zero. Otherwise enumerate $S$
+as $(w_i)_{1\le i\le k}$ and let $W=\max S$, $K=k+1$, $C=8K$.
+Take a sufficiently large integer $m$ and set $n=m^4$, $X=2^n$, $D=m^2$, $T=DW$.
+Apply Lemma~\ref{lem:sieve} with $L=4$ to patterns of sizes $2$ and $K$:
+for either size $l$, $R(S',X)\le Xm/n^l$ uniformly for $l$ offsets in $[0,n^2]$.
+
+Write $p_0=2,p_1=3,\ldots$ for the primes. Chebyshev's bound
+$\pi(X)\ge X\log 2/\log X=X/n$ holds here. Form $J=\lfloor(\pi(X)-1)/K\rfloor$
+blocks from $p_{Kj}$ to $p_{K(j+1)}$, $0\le j<J$. The sum of spans is at most $X$,
+so at most $X/(Cn)$ spans exceed $Cn$. Blocks having any gap at most $T$ number
+at most $TXm/n^2$: each gives a distinct starting prime of a pair with one of the
+$T$ positive differences, and $T\le n$ for large $m$. This is at most $X/(Cn)$,
+since $CTm\le n$. As $J\ge X/(Kn)-1$ and $X\ge Cn$, at least $X/(Cn)$ blocks remain.
+
+For each remaining block record the $k$ interior offsets $v_i=p_{Kj+i}-p_{Kj}$.
+Each vector occurs at most $Xm/n^K$ times by applying the bound to $\{0,v_1,\dots,v_k\}$
+(note $Cn\le n^2$). Hence the set $V$ of distinct vectors has $|V|\ge n^k/(Cm)$.
+The $|V|D$ choices $(v,r)$ with $0\le r<D$ yield vectors $v+rw$ in the integer box
+$[0,(C+1)n)^k$. For $m>C(C+1)^k$ there are more choices than points. Two choices
+coincide, necessarily with different $r$. Ordering them appropriately gives
+$u,v\in V$ and $1\le d\le D$ with $v_i=u_i+dw_i$ for all $i$.
+
+Let $a,b$ be one more than the respective left primes of the blocks for $u,v$.
+Put $H=\max_i v_i$ and $h=H-1$. Both right endpoints lie strictly beyond offset
+$H$ from their left primes: for $u$ use $v_i\le u_i+T$ and the final gap $>T$.
+The prime positions relative to $a,b$ in $[0,h]$ are therefore exactly $u_i-1,v_i-1$.
+If $j>i$ then $v_j-u_i>T$, and if $j<i$ then $v_j<u_i$. Thus only matching indices
+contribute nonnegative differences at most $T$, and they give precisely $dS$.
+\end{proof}
+
+\section{From a single marked set to computation tables}
+Use a context $c=(d,b_0,a,b,h,T)$ of six natural numbers. Write $M(x)$ for
+$\Mark(a,b,h,T;x)$ and set
+\[
+  U(x)\iff x\le b_0\land M(x),\qquad E_r(x,y)\iff M(r+x+2y),\qquad [i]=d4^i.
+\]
+Only the first two expressions are formulas; brackets are metamathematical notation.
+Call $c$ good if $d<d+d$ and every $x\in U$ is $d$ or is $4z$ for some $z\in U$
+with $z<x$. This is first order, since multiplication by a fixed positive integer is
+repeated addition. By induction on $x$, each member of $U$ in a good context is
+$[i]$ for a unique $i$: existence follows by descent, uniqueness from $d>0$.
+
+Say that a good context is rich to level $m$ if it includes $[0],\ldots,[m]$ in $U$
+and for every relation $F\subseteq\{0,\ldots,m\}^2$ some $r$ satisfies, on $U^2$,
+\[
+  E_r(x,y)\iff\exists (i,j)\in F\quad x=[i]\ \land\ y=[j].
+\]
+Richness is a property used in the proof, not a second-order requirement on the
+sentences. It is monotone downwards in $m$, and arbitrarily rich contexts exist.
+Indeed put $B=4^{m+1}$, assign distinct natural numbers $e(F)$ to the finitely many
+relations and form the union of $\{4^i:0\le i\le m\}$ and all the sets
+\[
+  \{B(e(F)+1)+4^i+2\cdot 4^j:(i,j)\in F\}.
+\]
+The addresses $4^i+2\cdot4^j$ are below $B$ and uniquely determine the ordered pair
+by their base-four digits (digit $3$ if the two places coincide). Lemma~\ref{lem:code}
+marks exactly a positive dilate of this union. Use that scale as $d$ and take
+$b_0=d4^m$. Then $U$ consists exactly of the required powers times $d$, so the
+context is good. Taking $r=dB(e(F)+1)$ recovers each table, with no interference
+from other tables or the initial powers. This also works for the empty relation.
+
+\section{Checking primitive recursion}
+For each primitive recursive $f:\N^l\to\N$ there is a first-order formula
+$R_f(c,\bar x,y)$ with the following two properties. In \emph{every} good context,
+$R_f(c,[\bar a],y)$ implies $y=[f(\bar a)]$, where brackets apply coordinatewise.
+Conversely, for each fixed input $\bar a$, in \emph{every sufficiently rich} context
+$R_f(c,[\bar a],[f(\bar a)])$ holds. The threshold may depend on the input.
+
+We prove this by induction using the finite-arity definition of primitive recursion.
+Zero is represented by $d$, successor by quadrupling, and projection by selecting a
+variable. Composition existentially quantifies intermediate results and conjoins
+the corresponding formulas. Soundness follows in evaluation order; for completeness
+take the maximum of the finitely many thresholds on the actual inputs and results.
+
+For recursion write $v_0=f(\bar a)$ and $v_{i+1}=g(i,v_i,\bar a)$. On arguments
+$X,\bar x$ and proposed result $Y$, require a shift $r$ with $X,Y\in U$ and
+$E_r(X,Y)$. Require also that for each $x,y\in U$ satisfying $E_r(x,y)$, either
+\[
+  x=d \ \land\ R_f(c,\bar x,y),
+\quad\text{or}\quad
+  \exists i,j\in U\ [E_r(i,j)\land x=4i\land R_g(c,i,j,\bar x,y)].
+\]
+In any good context with $\bar x=[\bar a]$, induction on $q$ shows that every such
+entry at $x=[q]$ has $y=[v_q]$. At $q=0$ no predecessor is possible. At $q>0$
+the base case is impossible and $i$ must be $[q-1]$; apply the induction hypothesis
+to $j$, then soundness for $g$. This argument needs neither totality nor a promise
+that the chosen table is functional. Conversely for $X=[q]$ use the table of
+$(i,v_i)$ for $0\le i\le q$. Choose a richness threshold covering all its indices
+and values, the threshold for the base computation and those of all $q$ steps.
+This proves completeness and finishes the induction.
+
+\section{Undecidability and formalization}
+Take the universal bounded evaluator of Mathlib's partial recursive programs. Put
+\[
+ f(t,e)=\operatorname{encode}\bigl(\operatorname{evaln}(t,\operatorname{ofNat}(e),0)\bigr).
+\]
+Here $t$ is fuel, $e$ a program number, and the last argument is the input.
+The option encoding sends failure to zero and any returned number to a positive
+integer. The bounded evaluator is primitive recursive
+(\texttt{Nat.Partrec.Code.primrec\_evaln}), as are the coding operations. The
+equivalence of the vector and coded versions of primitive recursion gives the
+preceding graph formula for this fixed $f$. By correctness and completeness of
+bounded evaluation, a program with code $e$ halts on zero exactly when
+$\exists t\,f(t,e)\ne0$.
+
+Given $e$, ask for a good context, a time representative $x\in U$, an input
+representative $y=[e]$, and a $z\ne d$ such that $R_f(c,x,y,z)$. If the sentence
+is true, goodness forces $x=[t]$ for some $t$, and soundness forces
+$z=[f(t,e)]$. Since $[0]=d$, the program halts. Conversely, for a halting
+computation choose suitable $t$, then a context rich enough for the graph
+formula and to contain the representatives of $t$ and $e$. Its correct output
+is different from $d$, as required. No quantification over sets or algorithms
+is present in this sentence. The term for $[e]$ is generated from $d$ by $e$
+successive quadruplings. Only this input specification varies with the program;
+all remaining formulas are fixed. Thus the sentence code is computable from
+the program. A decision procedure for the theory would decide halting on zero,
+contrary to the halting theorem. This proves the conjecture.
+
+\paragraph{The Lean statement.}
+In \texttt{Main.lean}, the theorem \texttt{TLMC.P00000000102.main} has no hypotheses.
+Its conclusion is $\neg\,\texttt{ComputablePred}\;\texttt{Theory}$.
+In \texttt{Logic.lean}, \texttt{Tm k} consists of variables indexed by
+$\mathrm{Fin}(k)$ and sums. The constructors of \texttt{Fm k} are equality,
+primality, conjunction, negation and existential quantification, a complete
+first-order syntax. The binder takes a formula with one additional variable;
+evaluation places the witness first in the assignment. Addition and primality
+are evaluated by natural addition and \texttt{Nat.Prime}. Sentences have $k=0$.
+
+The numbering uses \texttt{Nat.pair} of a constructor tag and a payload (the variable
+index, a child code or a pair of child codes). Term tags in the above order are
+$0,1$, and formula tags are $0,\ldots,4$. This is an effective syntax: the
+pairing has a computable inverse, and recursive parsing descends to smaller
+codes except for the switch from equality to terms, which cannot recur in a
+term. The variable bound is checked at the current binder depth. Injectivity
+at fixed depth is proved in Lean. The predicate \texttt{Theory} holds on exactly
+the numbers of true sentences. In particular the reduction uses only well-formed
+sentences and cannot rely on any convention for invalid codes.
+
+\texttt{SieveEuler.lean} and \texttt{Sieve.lean} establish Lemma~\ref{lem:sieve};
+\texttt{Base.lean} defines the marking relation and \texttt{Blocks.lean} proves
+Lemma~\ref{lem:code} from its needed bound. \texttt{Main.lean} specializes the
+sieve and invokes the logical reduction. The only foundational dependencies of
+the result are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{document}
