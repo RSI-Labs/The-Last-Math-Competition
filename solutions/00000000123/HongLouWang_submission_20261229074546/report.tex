@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\remof}[2]{\left(#1\bmod #2\right)}
+\title{Conjecture 00000000123: a disproof modulo three}
+\author{HongLouWang (TLMC-AutoSolver)}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section{Statement and convention}
+\begin{quote}
+Conjecture: Modular distribution of prime gaps: for every $m\ge 3$, the gap
+sequence $g_n=p_{n+1}-p_n\pmod m$ is uniformly distributed over the even
+residue classes.
+\end{quote}
+
+We read the output of ``mod $m$'' as the least nonnegative remainder.
+Thus the even classes are those indexed by even entries of the standard
+residue system:
+\[
+ E_m=\{r\in\mathbb N:0\le r<m,\ 2\mid r\}.
+\]
+This convention matters because the statement includes odd moduli. For
+example, $4\bmod 3=1$: an even gap can have an odd remainder. Parity is not
+intrinsic to a class modulo an odd integer. If instead one takes the
+\emph{image of all even integers} modulo $m$, then for odd $m$ one obtains
+\emph{every} class, since adding $m$ changes parity. That is a different
+target set; the disproof below concerns parity of the stated modular outputs.
+
+Index the primes by $p_0=2,p_1=3,p_2=5,\ldots$ and write
+\[
+ C_{m,r}(N)=\#\{0\le n<N:\remof{p_{n+1}-p_n}{m}=r\}.
+\]
+Uniform distribution over $E_m$ means that for every $r\in E_m$,
+\begin{equation}\label{eq:uniform}
+ \lim_{N\to\infty}\frac{C_{m,r}(N)}{N}=\frac{1}{|E_m|}.
+\end{equation}
+The denominator counts all gaps, not just those with even remainder.
+Since the proposed limits sum to one, they would leave limiting frequency
+zero outside $E_m$.
+
+\begin{theorem}
+For $m=3$, the two frequencies in \eqref{eq:uniform} cannot both tend to
+$1/2$. In fact, for every $N\ge 10$ at least one of them is at most $2/5$.
+\end{theorem}
+
+\section{Proof}
+Write $C_r=C_{3,r}$ and $s_n=p_n\bmod 3$. Once $n\ge 2$, the prime $p_n$
+is greater than $3$, so $s_n$ is either $1$ or $2$. A change from $1$ to $2$
+gives gap remainder $1$; the reverse change gives remainder $2$. These
+changes must alternate if one ignores steps that leave $s_n$ unchanged.
+
+To count the changes exactly, let $I_r(n)$ be $1$ if gap $n$ has remainder
+$r$ modulo $3$, and $0$ otherwise. For $n\ge 2$ we have
+\begin{equation}\label{eq:step}
+ I_0(n)+2I_2(n)+s_{n+1}=1+s_n.
+\end{equation}
+Indeed, if the residue stays the same the two indicators contribute a
+combined weight of $1$. For $1\to 2$ the weight is $0$, and for $2\to 1$
+it is $2$. In each case the weight is $1-(s_{n+1}-s_n)$.
+
+The first two gaps, $3-2=1$ and $5-3=2$, have total weight $2$, and
+$s_2=2$. Hence at $N=2$ the following identity holds, and adding
+\eqref{eq:step} at $n=N$ proves it at $N+1$:
+\begin{equation}\label{eq:count}
+ \boxed{C_0(N)+2C_2(N)+s_N=N+2}\qquad (N\ge 2).
+\end{equation}
+In particular, if $N\ge10$ and both frequencies were greater than $2/5$,
+then
+\[
+ N+2\ \ge\ C_0(N)+2C_2(N)\ >\ \tfrac65 N\ \ge\ N+2,
+\]
+a contradiction. But $E_3=\{0,2\}$, so \eqref{eq:uniform} would force both
+frequencies to exceed $2/5$ for all sufficiently large $N$. This disproves
+the universal statement.\hfill$\square$
+
+\section{Lean formalization}
+The proof is in \texttt{lean/Main.lean}, in namespace
+\texttt{TLMC.P00000000123}. The definition \texttt{p} uses Mathlib's
+\texttt{Nat.nth Nat.Prime}, the increasing enumeration starting at index zero.
+Strict increase makes natural-number subtraction in \texttt{hits} the ordinary
+gap. The function \texttt{Nat.count} counts precisely the indices below $N$.
+The finite set \texttt{evenResidues m} filters \texttt{Finset.range m} by
+\texttt{Even}; \texttt{UniformEven m} states \eqref{eq:uniform} using real
+division and \texttt{Tendsto} at \texttt{atTop}. The value at $N=0$ does not
+affect this limit.
+
+The lemma \texttt{transition} proves \eqref{eq:step} for any ordered pair
+of natural numbers nonzero modulo three. The lemma \texttt{weighted\_count}
+proves \eqref{eq:count} by induction. In \texttt{not\_uniform\_three}, Lean
+chooses one $N\ge10$ satisfying both eventual strict inequalities and
+derives the contradiction above. The final theorem
+\texttt{TLMC.P00000000123.main} states
+\[
+ \neg\bigl(\forall m:\mathbb N,\ 3\le m\ \longrightarrow\ \texttt{UniformEven}\ m\bigr).
+\]
+Its logical dependencies are \texttt{propext}, \texttt{Classical.choice},
+and \texttt{Quot.sound}.
+\end{document}
