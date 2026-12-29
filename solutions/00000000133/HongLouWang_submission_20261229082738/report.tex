@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ph}{\varphi}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\title{Conjecture 00000000133: a disproof of the pointwise\\ Zeckendorf term-count law for primes}
+\author{HongLouWang (TLMC-AutoSolver)}
+\date{}
+\begin{document}
+\maketitle
+\section{Statement and strategy}
+The conjecture reads: ``Definition: The Zeckendorf representation of a prime is its unique decomposition as a sum of non-consecutive Fibonacci numbers. Conjecture: The number of terms in the representation of the $n$-th prime is asymptotic to $c\cdot\log p_n$; moreover, the fluctuations obey a central limit theorem.''
+
+Write $F_0=0$, $F_1=1$, $F_{i+2}=F_{i+1}+F_i$. Let $I(n)$ be the unique set of indices at least $2$, no two consecutive, such that $n=\sum_{i\in I(n)}F_i$. Write $Z(n)=\#I(n)$ and take natural logarithms.
+\begin{theorem}
+The sequence $Z(p_n)/\log p_n$ has no real limit.
+\end{theorem}
+This disproves the first assertion and hence the conjunction. A statement about a typical prime, even a Gaussian limit law, would allow exceptional subsequences and is not contradicted by this result.
+
+Put $\ph=(1+\sqrt5)/2$ and $\psi=1-\ph=-1/\ph$. We compare primes of the same logarithmic size in two families. In one family we force a block of low digits to vanish by making $\ph p$ close to an integer. This reduces the number of available positions. We obtain enough primes in each family that a digit generating function forces different values of any putative pointwise limit.
+
+\subsection*{Two digit facts}
+For $r>1$ put $q=r^2-r>0$. If all indices of all numbers in a finite set $S$ lie in $[b+2,b+L+2)$, then
+\begin{equation}\label{digits}
+ \sum_{n\in S}q^{Z(n)}\le r^{L+1}.
+\end{equation}
+Indeed the total weight $B_L$ of admissible strings of length $L$ satisfies $B_0=1$, $B_1=1+q\le r^2$ and $B_L=B_{L-1}+qB_{L-2}$ for $L\ge2$, by splitting on the top bit. Induction uses $r+q=r^2$; uniqueness prevents repetitions. Also $n\le\ph^m$ implies $i<m+4$ for $i\in I(n)$, since $F_i\le n$ and $\ph^m=F_{m+1}-\psi F_m\le F_{m+2}<F_{m+4}$.
+
+\newpage
+\noindent The second fact is the implication
+\begin{equation}\label{tail}
+ \min_{a\in\Z}|\ph n-a|<\ph^{-k-4}\quad\Longrightarrow\quad I(n)\subseteq [k+2,\infty).
+\end{equation}
+Let $t=|\psi|$, so $t+t^2=1$. For $M=\sum_{i\in I(n)}F_{i+1}$ we have $M-\ph n=\sum_{i\in I(n)}\psi^i$. The absolute sum is bounded by $t^2/(1-t^2)=t$. Thus $|M-a|<t+t^2=1$ for the integer in \eqref{tail}, giving $M=a$. If the least index is $i$, the absolute sum after it is at most $t^{i+2}/(1-t^2)=t^{i+1}$. Hence $|M-\ph n|\ge t^i-t^{i+1}=t^{i+2}$, which proves \eqref{tail}. The empty expansion needs no argument.
+
+\section{A prime exponential-sum estimate}
+Write $\ee(x)=\exp(2\pi\mathrm i x)$, and let $\Lambda$ be the von Mangoldt function. In this section $T$ is a sufficiently large integer, $X=T^{200}$, $U=T^{44}$. We prove, uniformly for integers $1\le h\le T$,
+\begin{equation}\label{minor}
+ \left|\sum_{1\le n\le X}\Lambda(n)z^n\right|\le T^{196},\qquad z=\ee(h\ph).
+\end{equation}
+For an integer $v\ge1$, let $a$ be nearest to $\ph v$. The product $(\ph v-a)(\psi v-a)=a^2-av-v^2$ is a nonzero integer by irrationality, and $|\psi v-a|\le4v$. Also $|\ee(x)-1|\ge4\min_{a\in\Z}|x-a|$ by the sine chord bound. Therefore $v|\ee(\ph v)-1|\ge1$. For every integer interval $J$ and $d\ge1$, the geometric series formula with $v=hd$ gives
+\begin{equation}\label{geom}
+ \left|\sum_{m\in J}z^{dm}\right|\le 2hd\le 8Td.
+\end{equation}
+Here and below the intervals summed over are finite. Negative frequencies have the same bound by conjugation.
+
+We need $\tau(m)+1\le T$ for $1\le m\le X$, where $\tau$ counts positive divisors. Set $s=400$. For $p^a\parallel m$ with $p\ge2^s$, $(a+1)^s\le 2^{as}\le p^a$. Otherwise, writing $v=\lfloor a/s\rfloor$, we have $a+1\le s(v+1)\le sp^v$, so $(a+1)^s\le s^s p^a$. Multiplication gives $\tau(m)^s\le (s^s)^{2^s}m<T^s$ eventually. We may also assume $\log X\le T$.
+
+For Dirichlet convolution $*$ let $\mathbf 1$ be constant one on the positive integers and $\delta$ the identity. Let $A$ and $L$ be the restrictions of the M\"obius function and $\Lambda$, respectively, to $[1,U]$, extended by zero. Use the form of Vaughan's identity
+\begin{equation}\label{vaughan}
+ \Lambda=L+A*\log-(A*L)*\mathbf 1+(\delta-A*\mathbf 1)*(\Lambda-L).
+\end{equation}
+This follows by expansion since $\mathbf 1*\Lambda=\log$. Summing a convolution against $z^v$ for $v\le X$ amounts to summing over $mn\le X$ with factor $z^{mn}$.
+
+\newpage
+\noindent The $L$ term costs at most $UT$. In each of the next two terms the outer coefficient at $m$ vanishes for $m>U^2=T^{88}$ and is at most $T^2$ in modulus, by the divisor bound. The inner weight $w(n)$ is $\log n$ or $1$. It is increasing in the weak sense and lies in $[0,T]$. Partial summation with \eqref{geom} bounds the inner sum by $2T(8Tm)$: the endpoint weight and total variation each cost at most $T$. Thus each of these terms costs at most $16T^{180}\le T^{195}$.
+
+\subsection*{The bilinear term}
+In the last term both coefficient sequences $a_m,b_n$ vanish up to $U$ (use $\mu*\mathbf 1=\delta$) and have modulus at most $T$ through $X$. We bound
+\[
+ \sum_{m>U}\sum_{U<n\le X/m}a_m b_n z^{mn}.
+\]
+Only $m\le T^{156}$ contributes. Partition $m$ into the 112 intervals $(T^v,T^{v+1}]$ with $44\le v\le155$. Fix one, write $M=T^{v+1}$, and partition $(U,T^{200-v}]$ for $n$ into intervals $J$ of length $H=T^{20}$; both endpoints are multiples of $H$. Retain the condition $mn\le X$ inside each sum. For a single $J$, Cauchy--Schwarz bounds the squared modulus by
+\[
+ MT^2\sum_{T^v<m\le M}\left|\sum_{n\in J,\,mn\le X} b_n z^{mn}\right|^2.
+\]
+On expansion, for fixed $n,n'$ the $m$-interval ends at $\min(M,\lfloor X/n\rfloor,\lfloor X/n'\rfloor)$. The diagonal sum over $m$ is bounded by $M$, while \eqref{geom} gives $8TH$ off the diagonal because $0<|n-n'|\le H$. Consequently the displayed expression is at most
+\[
+ MT^2\cdot HT^2(M+8TH^2)\le 4 M^2 T^4 H,
+\]
+since $M\ge T^{45}$. Each interval costs at most $2T^{v+13}$, and there are at most $T^{180-v}$ intervals. The total is at most $224T^{193}\le T^{195}$. Adding the four estimates proves \eqref{minor}.
+
+\section{Localizing the primes}
+Put $w_n=\Lambda(n)$, $z_n=\ee(\ph n)$ and $W=\sum_{1\le n\le X} w_n$. We use the elementary Chebyshev bounds from Mathlib (\texttt{psi\_ge\_of\_seven\_le} and \texttt{psi\_sub\_theta\_le}):
+\[
+ W\ge X\log 2\ge X/4,\qquad \sum_{n\le X,\ n\ \mathrm{not\ prime}} w_n\le 2\sqrt X\log X.
+\]
+Let $D_B(z)=\sum_{i=0}^{B-1}z^i$, now setting $B=\lfloor T/2\rfloor$. The mixed moment below detects an arc of width proportional to $1/T$ without having to approximate an interval indicator by a Fourier series.
+
+\newpage
+\noindent By \eqref{minor}, all nonzero frequencies of modulus at most $T$ contribute at most $E=T^{196}$ each, with $TE\le W/2$. Expanding the products gives
+\begin{align*}
+ \sum_n w_n|D_B(z_n)|^2 &\le BW+B^2E\le 2BW,\\
+ \sum_n w_n\operatorname{Re}\big(D_B(z_n)^2\overline{D_T(z_n)}\big)
+ &\ge B^2 W-B^2TE\ge B^2 W/2.
+\end{align*}
+Indeed, for each $i,j<B$ there is exactly one matching index $i+j<T$ in the conjugate factor. All sums over $n$ here run from $1$ to $X$. Outside $|z_n-1|<100/T$, the geometric formula gives $|D_T(z_n)|\le T/50$. Inside, the mixed product is at most $B^2T$ in modulus. Thus the weight $A_0$ in the arc satisfies
+\[
+ B^2 W/2\le (T/50)2BW+B^2T A_0,\qquad A_0\ge W/(4T)\ge T^{199}/10000,
+\]
+using $T\le 3B$.
+
+Let $S_{199}$ be the primes up to $X$ in the arc, and $S_{200}$ all primes up to $X$. For $j=199,200$, the respective weights before removing nonprimes are at least $T^j/10000$. Nonprimes cost at most $2\sqrt X\log X\le T^j/20000$ eventually. Each prime has weight at most $\log X$, so
+\begin{equation}\label{size}
+ \#S_j\ge T^j/(10^5\log X).
+\end{equation}
+
+\section{The two digit windows}
+Take $T=\lceil\ph^{k+20}\rceil$ as the positive integer $k$ tends to infinity. Then $T\le\ph^{k+22}$, $X\le\ph^{200k+5000}$ and $\log X\le400k$ eventually. For $p\in S_{199}$ the sine bound gives $\min_{a\in\Z}|\ph p-a|<25/T\le\ph^{-k-4}$ since $\ph^{16}\ge25$. Thus for either $j$ all digits of $S_j$ have indices at least $b+2$, where $b=(200-j)k$.
+
+To discard small primes, observe that for $m\ge0$ an integer, the members of $S_j$ up to $\ph^{b+m}$ have all indices below $b+m+4$. By \eqref{digits} with $L=m+4$, $r=\ph$ and $q=1$, there are at most $\ph^{m+5}$ of them. Choose $m$ so that
+\[
+ \ph^m\le \ph^{jk}/k^2<\ph^{m+1}.
+\]
+Discard all members up to $\ph^{b+m+1}$. This removes at most $\ph^6\ph^{jk}/k^2$, whereas \eqref{size} gives at least $\ph^{jk}/(4\cdot10^7 k)$ members before discarding. The remaining set $V_{j,k}$ therefore satisfies, for large $k$,
+\[
+ \#V_{j,k}\ge \frac{\ph^{jk}}{10^{10}k},\qquad
+ \frac{\ph^{200k}}{k^2}\le p\le \ph^{200k+5000}\quad(p\in V_{j,k}).
+\]
+
+\newpage
+\section{Incompatible slopes}
+The upper index bound is now $200k+5004$ (exclusive), and the lower one is $b+2$. Applying \eqref{digits} with $L=jk+5004$ gives, for every fixed $r>1$,
+\[
+ \sum_{p\in V_{j,k}}(r^2-r)^{Z(p)}\le r^{jk+5005}.
+\]
+Select $p_k\in V_{j,k}$ minimizing this weight, breaking ties by the least prime if desired. This specifies exceptional sequences by finite searches, rather than relying on an unproved infinitude of Fibonacci primes. The minimum is at most the average, so
+\[
+ \ph^{jk}(r^2-r)^{Z(p_k)}\le 10^{10}k\, r^{jk+5005}.
+\]
+Suppose $Z(p)/\log p\to c$ along all primes. For each of these choices $p_k\to\infty$ and $\log p_k/k\to200\log\ph$ by the size bounds. Hence $Z(p_k)/k\to d=200c\log\ph$. Taking logarithms, dividing by $k$ and passing to the limit yields
+\[
+ j\log\ph+d\log(r^2-r)\le j\log r \qquad(r>1).
+\]
+Equality holds at $r=\ph$. The differentiable function $j\log r-d\log(r^2-r)$ has an interior minimum there, so
+\[
+ \frac{j}{\ph}=d(2\ph-1).
+\]
+The right side does not depend on $j$, while the left side differs for $199$ and $200$. This proves the theorem.\hfill$\square$
+
+\section{Formalization}
+The Lean namespace is \texttt{TLMC.P00000000133}. In \texttt{Main.lean}, \texttt{p n} is \texttt{Nat.nth Nat.Prime n}, starting at $p_0=2$. The length of Mathlib's decreasing list \texttt{Nat.zeckendorf} gives \texttt{terms}; \texttt{logP} is the natural logarithm of the prime. The theorem \texttt{no\_limit} uses the prime-counting index to transfer a sequence limit to all sufficiently large primes. The theorem \texttt{not\_asymptotic} excludes Mathlib's asymptotic equivalence for every real $c$ by division by the positive \texttt{logP}.
+
+For definiteness \texttt{PrimeCLT} asks whether, for some $\sigma>0$, the empirical CDF of $(Z(p_n)-c\log p_n)/(\sigma\sqrt{\log p_n})$ over $0\le n<N$ converges at every real argument to the standard normal CDF. The exact fluctuation convention is immaterial: \texttt{main} negates existence of a real $c$ satisfying both claims and uses only the first. No claim is made against the empirical CLT alone.
+
+The proof of \eqref{minor} is assembled in \texttt{Main/Minor.lean}; \texttt{Kernel} and \texttt{Primes} give the prime supply, \texttt{Samples} constructs the two families, and \texttt{Obstruction} proves the limiting contradiction. The dependency check for \texttt{main} gives only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{document}
