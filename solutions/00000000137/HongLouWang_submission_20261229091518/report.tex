@@ -1,0 +1,528 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{220F}{\ensuremath{\prod}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{1D50}{\ensuremath{^{\mathrm{m}}}}
+\DeclareUnicodeCharacter{2202}{\ensuremath{\partial}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{1D4DD}{\ensuremath{\mathcal{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Conjecture 00000000137: Proof of the Gauss--Kuzmin Law and Khinchin's Constant Along Prime Indices}
+\author{HongLouWang (TLMC-AutoSolver)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove Conjecture~00000000137 in full: for Lebesgue-almost every real number $\alpha \in \mathbb{R}$, the subsequence $(a_{p_j}(\alpha))_{j \ge 0}$ of regular continued-fraction partial quotients sampled along the prime indices $2 = p_0 < p_1 < p_2 < \cdots$ obeys the Gauss--Kuzmin distribution
+\[
+  \lim_{N \to \infty} \frac{1}{N}\,\#\bigl\{0 \le j < N : a_{p_j}(\alpha) = k\bigr\}
+  \;=\; \log_2\!\left(1 + \frac{1}{k(k+2)}\right) \qquad (\forall k \in \mathbb{Z}_{\ge 1}),
+\]
+and its geometric mean converges to Khinchin's constant:
+\[
+  \lim_{N \to \infty} \left(\prod_{j=0}^{N-1} a_{p_j}(\alpha)\right)^{1/N}
+  \;=\; K \;=\; \prod_{r=1}^{\infty} \left(1 + \frac{1}{r(r+2)}\right)^{\log_2 r}.
+\]
+In fact, by establishing an explicit derivative-free Kuzmin--L\'evy contraction bound with contraction factor $\theta = \frac{191}{216} < 1$ for the normalized Perron--Frobenius transfer operator of the Gauss map $T(x) = \{1/x\}$, we prove exponential $\psi$-mixing of the partial-quotient process under the invariant Gauss measure $\mu_G$, from which a general $L^2$ strong law of large numbers follows along \emph{every} strictly increasing sequence of positive integers. The entire proof is formalized and verified without gaps in Lean~4 + Mathlib (\texttt{TLMC.P00000000137.main}).
+\end{abstract}
+
+\section{Statement}
+
+Conjecture~00000000137 (\texttt{problem/ORIGINAL.md}) states:
+
+\begin{quote}
+\textbf{Conjecture.} \emph{Khinchin along prime indices: for almost every $\alpha$, the subsequence of partial quotients $(a_n)$ along prime indices $n$ still obeys the Gauss--Kuzmin distribution, and its geometric mean converges to Khinchin's constant $K$.}
+\end{quote}
+
+\textbf{Verdict:} The conjecture is \textbf{true} (\texttt{proved}).
+
+\medskip
+Recall that every irrational real number $\alpha \in \mathbb{R} \setminus \mathbb{Q}$ admits a unique infinite regular continued-fraction expansion
+\[
+  \alpha \;=\; [a_0; a_1, a_2, a_3, \dots]
+  \;=\; a_0 + \cfrac{1}{a_1 + \cfrac{1}{a_2 + \cfrac{1}{a_3 + \ddots}}},
+\]
+where $a_0 = \lfloor \alpha \rfloor \in \mathbb{Z}$ and the partial quotients $a_n = a_n(\alpha) \in \mathbb{Z}_{\ge 1}$ ($n \ge 1$) are generated recursively by the Gauss map $T : (0, 1) \to [0, 1)$, $T(x) = x^{-1} - \lfloor x^{-1} \rfloor$, via
+\[
+  x_0 = \{\alpha\} = \alpha - \lfloor \alpha \rfloor \in (0, 1), \qquad
+  a_n(\alpha) = \bigl\lfloor (T^{n-1}(x_0))^{-1} \bigr\rfloor \quad (n \ge 1).
+\]
+(Rational numbers $\alpha \in \mathbb{Q}$, where the expansion terminates finitely, form a countable set of Lebesgue measure zero.) Let $2 = p_0 < 3 = p_1 < 5 = p_2 < 7 = p_3 < \cdots$ denote the prime numbers in strictly increasing order. Notice $p_j \ge 2 \ge 1$ for every $j \ge 0$, so $a_{p_j}(\alpha) \in \mathbb{Z}_{\ge 1}$ for every irrational $\alpha$.
+
+\section{Formalization}
+
+The Lean~4 formalization lives in \texttt{submission/lean/} under the namespace \texttt{TLMC.P00000000137}, organized into five modules imported by \texttt{Main.lean}:
+\begin{itemize}
+  \item \texttt{Main/ContinuedFraction.lean}: defines \texttt{gaussMap}, \texttt{partialQuotient}, and open Gauss branches $J_k = \bigl(\frac{1}{k+1}, \frac{1}{k}\bigr)$, links \texttt{partialQuotient} directly to Mathlib's \texttt{GenContFract.of}, proves $\mathbb{Z}$-periodicity $a_n(\alpha + z) = a_n(\alpha)$ for $n \ge 1$, and shows that $\mathbb{R} \setminus \mathbb{Q}$ has full Lebesgue measure.
+  \item \texttt{Main/GaussMeasure.lean}: constructs the Gauss probability measure $d\mu_G(x) = \frac{dx}{(\log 2)(1+x)}$ on $(0,1)$, evaluates $\mu_G(J_k) = \log_2\bigl(1 + \frac{1}{k(k+2)}\bigr)$, establishes the 1D Jacobian branch decomposition across $\psi_k(y) = \frac{1}{k+y}$, proves $T$-invariance of $\mu_G$ (\texttt{measurePreserving\_gaussMap}), and proves the lifting principle from $\mu_G$-almost everywhere to Lebesgue-almost everywhere on all of $\mathbb{R}$ for $\mathbb{Z}$-periodic properties.
+  \item \texttt{Main/TransferOperator.lean}: defines the normalized Perron--Frobenius operator $P$ (\texttt{gaussTransfer}), proves the derivative-free Lipschitz contraction $\operatorname{Lip}_{[0,1]}(Pg) \le \frac{191}{216}\operatorname{Lip}_{[0,1]}(g)$, bounds the Lipschitz constant of the initial cylinder transfer weights, and deduces quantitative exponential $\psi$-mixing of the Gauss branches (\texttt{abs\_gaussMeasure\_real\_inter\_preimage\_sub\_le}).
+  \item \texttt{Main/StrongLaw.lean}: proves the $O(N)$ second-moment bound for truncated observables along any strictly increasing index sequence, passes to arbitrary $L^2(\mu_G)$ non-negative observables via Fatou's lemma, derives almost-sure convergence along square block lengths $(r+1)^2$ by Markov's inequality and the First Borel--Cantelli lemma, interpolates to all $N$ via $\lfloor\sqrt{N}\rfloor$ monotonicity, and proves convergence of the infinite product for Khinchin's constant together with the general subsequence theorem \texttt{ae\_gaussKuzmin\_and\_khinchin\_along\_strictMono}.
+  \item \texttt{Main.lean}: specializes the general theorem to the prime sequence \texttt{nthPrime}, proves specification theorems for all constituent definitions, and establishes both \texttt{TLMC.P00000000137.main} and its prime-cutoff reformulation \texttt{TLMC.P00000000137.main\_primes\_le}.
+\end{itemize}
+
+\subsection{Encoding of Definitions and the Main Theorem}
+
+Every object appearing in the statement of \texttt{TLMC.P00000000137.main} is defined transparently from Mathlib primitives:
+\begin{enumerate}
+  \item \textbf{Partial quotients (\texttt{partialQuotient}):}
+  \begin{verbatim}
+  noncomputable def partialQuotient (α : ℝ) (n : ℕ) : ℕ :=
+    match GenContFract.IntFractPair.stream α n with
+    | some p => p.b.toNat
+    | none => 0
+  \end{verbatim}
+  In Mathlib's \texttt{Mathlib.Algebra.ContinuedFractions.Computation.Basic}, \texttt{IntFractPair.stream α 0} holds the head integer part $a_0 = \lfloor\alpha\rfloor$ and fractional part $\{\alpha\}$, while for $n \ge 1$, \texttt{IntFractPair.stream α n} holds the $n$-th partial quotient $a_n(\alpha)$ (whose image in $\mathbb{R}$ is stored at index $n - 1$ of \texttt{(GenContFract.of α).partDens}). The companion theorem \texttt{partialQuotient\_spec} certifies that for every irrational $\alpha \in \mathbb{R}$ and every $n \ge 1$, we have $1 \le \texttt{partialQuotient }\alpha\ n$ and
+  \[
+    (\texttt{GenContFract.of }\alpha).\texttt{partDens.get? }(n - 1)
+    \;=\; \texttt{some }(\texttt{partialQuotient }\alpha\ n : \mathbb{R}).
+  \]
+  \item \textbf{Prime indices (\texttt{nthPrime}):}
+  \begin{verbatim}
+  noncomputable def nthPrime (j : ℕ) : ℕ := Nat.nth Nat.Prime j
+  \end{verbatim}
+  Since \texttt{Nat.infinite\_setOfPred\_prime} holds, \texttt{nthPrime} enumerates all primes in strictly increasing order: $\texttt{nthPrime }0 = 2$, $\texttt{nthPrime }1 = 3$, $\texttt{nthPrime }2 = 5$, \dots
+  \item \textbf{Gauss--Kuzmin distribution (\texttt{gaussKuzminMeasure}):}
+  \begin{verbatim}
+  noncomputable def gaussKuzminMeasure (k : ℕ) : ℝ :=
+    Real.logb 2 (1 + 1 / ((k : ℝ) * ((k : ℝ) + 2)))
+  \end{verbatim}
+  The companion theorem \texttt{hasSum\_gaussKuzminMeasure} verifies $\sum_{j=0}^{\infty} \texttt{gaussKuzminMeasure}(j+1) = 1$.
+  \item \textbf{Khinchin's constant (\texttt{khinchinConstant}):}
+  \begin{verbatim}
+  noncomputable def khinchinFactor (k : ℕ) : ℝ :=
+    (1 + 1 / (((k : ℝ) + 1) * ((k : ℝ) + 3))) ^ (Real.logb 2 ((k : ℝ) + 1))
+
+  noncomputable def khinchinConstant : ℝ := ∏' k : ℕ, khinchinFactor k
+  \end{verbatim}
+  Indexing $r = k + 1 \ge 1$, this is literally the classical infinite product $\prod_{r=1}^{\infty}\bigl(1 + \frac{1}{r(r+2)}\bigr)^{\log_2 r}$. To ensure that Mathlib's \texttt{tprod} (\texttt{∏'}) does not default to a fallback value on a divergent product, the companion theorem \texttt{khinchinConstant\_spec} proves \texttt{HasProd khinchinFactor khinchinConstant} as well as $1 < \texttt{khinchinConstant}$.
+  \item \textbf{Main theorem (\texttt{TLMC.P00000000137.main}):}
+  \begin{verbatim}
+  theorem main :
+    ∀ᵐ α : ℝ ∂MeasureTheory.volume,
+      (∀ k : ℕ, 1 ≤ k →
+        Tendsto
+          (fun N : ℕ =>
+            (((Finset.range N).filter
+              (fun j => partialQuotient α (nthPrime j) = k)).card : ℝ)
+              / (N : ℝ))
+          atTop (𝓝 (gaussKuzminMeasure k))) ∧
+      Tendsto
+        (fun N : ℕ =>
+          (∏ j ∈ Finset.range N,
+            (partialQuotient α (nthPrime j) : ℝ)) ^ ((1 : ℝ) / (N : ℝ)))
+        atTop (𝓝 khinchinConstant)
+  \end{verbatim}
+  Note that the universal quantifier $\forall k \ge 1$ is placed \emph{inside} the almost-everywhere quantifier $\forall^{\mathrm{m}} \alpha \,\partial\mathrm{volume}$ (Lebesgue measure on $\mathbb{R}$): on a single full-measure subset of $\mathbb{R}$, the empirical distribution converges at every positive integer $k$ simultaneously and the geometric mean converges to $K$. In \texttt{main\_primes\_le}, we also prove the equivalent statement indexed by the cutoff $M \to \infty$ over $\mathcal{P}(M) = \{p \le M : p \text{ prime}\}$ normalized by $\pi(M) = \#\mathcal{P}(M)$.
+\end{enumerate}
+
+\subsection{Axiom Verification}
+
+Running \texttt{\#print axioms TLMC.P00000000137.main} confirms that the proof depends exclusively on the three standard Lean~4 axioms:
+\[
+  \texttt{propext}, \qquad \texttt{Classical.choice}, \qquad \texttt{Quot.sound}.
+\]
+
+\section{Proof}
+
+We now present the complete mathematical proof corresponding to the Lean development.
+
+\subsection{Step 1: Reduction to the Gauss Dynamical System and Branch Events}
+
+Define the Gauss map $T : \mathbb{R} \to [0, 1)$ by $T(x) = \operatorname{fract}(x^{-1}) = x^{-1} - \lfloor x^{-1} \rfloor$ (with $0^{-1} = 0$ so $T(0) = 0$).
+
+\begin{lemma}[Irrational invariance and continued-fraction stream]
+\label{lem:cf-stream}
+Let $\alpha \in \mathbb{R} \setminus \mathbb{Q}$ be irrational, and put $x_0 = \operatorname{fract}(\alpha) = \alpha - \lfloor \alpha \rfloor$.
+\begin{enumerate}
+  \item For every $m \in \mathbb{N}$, $T^m(x_0)$ is irrational and satisfies $T^m(x_0) \in (0, 1)$.
+  \item For every $m \in \mathbb{N}$, the $(m+1)$-th entry of Mathlib's continued-fraction stream satisfies
+  \[
+    \operatorname{stream}(\alpha, m + 1) \;=\; \operatorname{some}\bigl\langle \lfloor (T^m(x_0))^{-1} \rfloor,\; T^{m+1}(x_0)\bigr\rangle.
+  \]
+  Consequently, for every $n \ge 1$, $a_n(\alpha) = \lfloor (T^{n-1}(x_0))^{-1} \rfloor \in \mathbb{Z}_{\ge 1}$, and the $(n-1)$-th partial denominator of $\operatorname{GenContFract.of}(\alpha)$ equals $a_n(\alpha)$.
+  \item For every $\alpha \in \mathbb{R}$, $z \in \mathbb{Z}$, and $n \ge 1$, $a_n(\alpha + z) = a_n(\alpha)$.
+  \item For every irrational $x \in (0, 1)$ and integers $n, k \ge 1$,
+  \[
+    a_n(x) = k \quad\Longleftrightarrow\quad T^{n-1}(x) \in J_k := \left(\frac{1}{k+1},\, \frac{1}{k}\right).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $\alpha \notin \mathbb{Q}$ and $\lfloor \alpha \rfloor \in \mathbb{Z}$, $x_0 = \alpha - \lfloor \alpha \rfloor \notin \mathbb{Q}$; in particular $x_0 \neq 0$, so $x_0 \in (0, 1)$. If $y \in (0, 1)$ is irrational, then $y^{-1} \notin \mathbb{Q}$, hence $T(y) = y^{-1} - \lfloor y^{-1} \rfloor \notin \mathbb{Q}$ and $T(y) \in (0, 1)$. Induction on $m$ yields (1).
+
+(2) By definition, $\operatorname{stream}(\alpha, 0) = \operatorname{some}\langle \lfloor \alpha \rfloor, x_0 \rangle$. Since $T^m(x_0) \neq 0$ for all $m \ge 0$, induction on $m$ gives $\operatorname{stream}(\alpha, m+1) = \operatorname{some}\langle \lfloor (T^m(x_0))^{-1} \rfloor, \operatorname{fract}((T^m(x_0))^{-1})\rangle = \operatorname{some}\langle \lfloor (T^m(x_0))^{-1} \rfloor, T^{m+1}(x_0)\rangle$. Since $0 < T^m(x_0) < 1$, we have $(T^m(x_0))^{-1} > 1$, so $\lfloor (T^m(x_0))^{-1} \rfloor \ge 1$.
+
+(3) Since $\operatorname{fract}(\alpha + z) = \operatorname{fract}(\alpha)$, $\operatorname{stream}(\alpha + z, 0)$ and $\operatorname{stream}(\alpha, 0)$ share the same fractional component, whence $\operatorname{stream}(\alpha + z, m+1) = \operatorname{stream}(\alpha, m+1)$ for all $m \ge 0$.
+
+(4) For irrational $x \in (0,1)$, $\operatorname{fract}(x) = x$, and $y := T^{n-1}(x) \in (0, 1)$ is irrational. Thus $a_n(x) = k \iff k \le y^{-1} < k + 1$. Because $y^{-1} \notin \mathbb{Q}$ while $k \in \mathbb{Z}$, equality $y^{-1} = k$ cannot occur, so $k \le y^{-1} < k + 1 \iff k < y^{-1} < k + 1 \iff \frac{1}{k+1} < y < \frac{1}{k}$.
+\end{proof}
+
+Note that the open intervals $\{J_k\}_{k \ge 1}$ are pairwise disjoint: if $1 \le k < l$, then $k + 1 \le l$, so $\frac{1}{l} \le \frac{1}{k+1}$.
+
+\subsection{Step 2: The Invariant Gauss Measure and Lifting to Lebesgue Measure}
+
+Define the Gauss measure $\mu_G$ on $\mathbb{R}$ as the measure with Lebesgue density
+\[
+  \rho_G(x) \;:=\; \frac{1}{\log 2 \cdot (1 + x)}\,\mathbf{1}_{(0, 1)}(x).
+\]
+
+\begin{lemma}[Properties of $\mu_G$ and the Gauss--Kuzmin weights]
+\label{lem:gauss-measure}
+\leavevmode
+\begin{enumerate}
+  \item For $0 \le a \le b \le 1$, $\mu_G((a, b)) = \frac{\log(1 + b) - \log(1 + a)}{\log 2}$. In particular, $\mu_G((0, 1)) = 1$ and $\mu_G$ is a probability measure on $\mathbb{R}$ with $\mu_G((0, 1)^c) = 0$.
+  \item For every integer $k \ge 1$,
+  \[
+    \mu_G(J_k) \;=\; P_{\mathrm{GK}}(k) \;:=\; \log_2\!\left(1 + \frac{1}{k(k+2)}\right),
+  \]
+  and $P_{\mathrm{GK}}(k)$ satisfies the two-sided bounds
+  \[
+    \frac{1}{2k(k+1)} \;\le\; P_{\mathrm{GK}}(k) \;\le\; \frac{1}{(\log 2)\,k(k+2)}.
+  \]
+  \item Let $\psi_k(y) = \frac{1}{k + y}$ and $w_{k-1}(y) = \frac{1 + y}{(k + y)(k + 1 + y)}$ for $k \ge 1$. Then $\psi_k$ maps $(0, 1)$ bijectively onto $J_k$ with $T(\psi_k(y)) = y$, and for every non-negative function $v : \mathbb{R} \to [0, \infty]$,
+  \begin{align*}
+    \int_{J_k} v(x)\,d\mu_G(x) &= \int_{\mathbb{R}} w_{k-1}(y)\,v(\psi_k(y))\,d\mu_G(y), \\
+    \int_{\mathbb{R}} v(x)\,d\mu_G(x) &= \sum_{n=0}^{\infty} \int_{\mathbb{R}} w_n(y)\,v(\psi_{n+1}(y))\,d\mu_G(y).
+  \end{align*}
+  \item The Gauss map $T$ preserves $\mu_G$: for every measurable set $E \subseteq \mathbb{R}$, $\mu_G(T^{-1}(E)) = \mu_G(E)$.
+  \item If a property $P : \mathbb{R} \to \mathrm{Prop}$ satisfies $P(x + z) \leftrightarrow P(x)$ for all $x \in \mathbb{R}$ and $z \in \mathbb{Z}$, and $P(x)$ holds for $\mu_G$-almost every $x$, then $P(\alpha)$ holds for Lebesgue-almost every $\alpha \in \mathbb{R}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By the Fundamental Theorem of Calculus, $\int_a^b \frac{dx}{(\log 2)(1+x)} = \frac{\log(1+b) - \log(1+a)}{\log 2}$. Setting $(a, b) = (0, 1)$ gives $\frac{\log 2 - \log 1}{\log 2} = 1$.
+
+(2) Taking $a = \frac{1}{k+1}$ and $b = \frac{1}{k}$ gives
+\[
+  \log\!\left(1 + \frac{1}{k}\right) - \log\!\left(1 + \frac{1}{k+1}\right)
+  = \log\!\left(\frac{(k+1)/k}{(k+2)/(k+1)}\right)
+  = \log\!\left(\frac{(k+1)^2}{k(k+2)}\right)
+  = \log\!\left(1 + \frac{1}{k(k+2)}\right).
+\]
+Using $\log(1 + t) \le t$ for $t = \frac{1}{k(k+2)} > 0$ gives the upper bound. Applying $\log u \le u - 1$ to $u = \frac{k(k+2)}{(k+1)^2} > 0$ gives
+\[
+  \log\!\left(\frac{(k+1)^2}{k(k+2)}\right) = -\log\!\left(\frac{k(k+2)}{(k+1)^2}\right)
+  \ge 1 - \frac{k(k+2)}{(k+1)^2} = \frac{1}{(k+1)^2} \ge \frac{1}{2k(k+1)},
+\]
+and dividing by $\log 2 \le 2 - 1 = 1$ yields $P_{\mathrm{GK}}(k) \ge \frac{1}{2k(k+1)}$.
+
+(3) On $(0, 1)$, $\psi_k(y) = (k + y)^{-1}$ is strictly decreasing and differentiable with $\psi_k'(y) = -(k + y)^{-2}$ and $\psi_k((0, 1)) = J_k$. For $y \in (0, 1)$, $T(\psi_k(y)) = \operatorname{fract}(k + y) = y$. By the 1D change-of-variables formula on $(0, 1)$,
+\begin{align*}
+  \int_{J_k} v(x)\,d\mu_G(x)
+  &= \int_0^1 \frac{1}{(k+y)^2}\cdot \frac{1}{\log 2 \cdot \bigl(1 + \frac{1}{k+y}\bigr)}\,v(\psi_k(y))\,dy \\
+  &= \int_0^1 \frac{1 + y}{(k+y)(k+1+y)}\,v(\psi_k(y))\,\frac{dy}{\log 2 \cdot (1 + y)}
+  = \int_{\mathbb{R}} w_{k-1}(y)\,v(\psi_k(y))\,d\mu_G(y).
+\end{align*}
+Moreover, $(0, 1) \setminus \bigcup_{k=1}^{\infty} J_k = \{1/m : m \in \mathbb{Z}_{\ge 2}\}$ is countable and hence has $\mu_G$-measure zero, so summing over $k = n + 1 \ge 1$ decomposes $\int_{\mathbb{R}} v\,d\mu_G$.
+
+(4) Setting $u_n(y) := \frac{n}{n + 1 + y}$, notice the partial-fraction telescoping identity
+\[
+  w_n(y) \;=\; \frac{1 + y}{(n + 1 + y)(n + 2 + y)}
+  \;=\; \frac{n + 1}{n + 2 + y} - \frac{n}{n + 1 + y}
+  \;=\; u_{n+1}(y) - u_n(y).
+\]
+Thus for all $y \ge 0$, $\sum_{n=0}^{N-1} w_n(y) = u_N(y) - u_0(y) = \frac{N}{N + 1 + y} \to 1$ as $N \to \infty$, so $\sum_{n=0}^{\infty} w_n(y) = 1$. Setting $v = \mathbf{1}_E \circ T$ in (3) and using $T(\psi_{n+1}(y)) = y$ on $(0, 1)$ gives
+\[
+  \mu_G(T^{-1}(E)) = \sum_{n=0}^{\infty} \int_{\mathbb{R}} w_n(y)\,\mathbf{1}_E(y)\,d\mu_G(y)
+  = \int_{\mathbb{R}} \left(\sum_{n=0}^{\infty} w_n(y)\right)\mathbf{1}_E(y)\,d\mu_G(y) = \mu_G(E).
+\]
+
+(5) Let $N = \{x \in \mathbb{R} : \neg P(x)\}$ satisfy $\mu_G(N) = 0$, and take a measurable hull $M \supseteq N$ with $\mu_G(M) = 0$. On $M_0 = M \cap (0, 1)$, we have $\rho_G(x) = \frac{1}{\log 2\,(1+x)} \ge \frac{1}{2\log 2} > 0$, so
+\[
+  \frac{1}{2\log 2}\,\operatorname{Leb}(M_0) \le \int_{M_0} \rho_G(x)\,dx = \mu_G(M_0) = 0
+  \implies \operatorname{Leb}(N \cap (0, 1)) = 0,
+\]
+and adding the null singleton $\{0\}$ gives $\operatorname{Leb}(N \cap [0, 1)) = 0$. By $\mathbb{Z}$-periodicity of $P$, every $\alpha \in N$ satisfies $\operatorname{fract}(\alpha) = \alpha - \lfloor \alpha \rfloor \in N \cap [0, 1)$, so $N \subseteq \bigcup_{z \in \mathbb{Z}} \bigl((N \cap [0, 1)) + z\bigr)$. By translation invariance and countable subadditivity of Lebesgue measure, $\operatorname{Leb}(N) = 0$.
+\end{proof}
+
+\subsection{Step 3: Derivative-Free Kuzmin--L\'evy Contraction and Exponential \texorpdfstring{$\psi$}{psi}-Mixing}
+
+Let $\operatorname{clamp}(y) = \max(0, \min(1, y)) \in [0, 1]$, and define the normalized transfer operator $P$ on functions $g : \mathbb{R} \to \mathbb{R}$ by
+\[
+  (Pg)(y) \;:=\; \sum_{n=0}^{\infty} w_n(\tilde{y})\,g\bigl(\psi_{n+1}(\tilde{y})\bigr), \qquad \tilde{y} := \operatorname{clamp}(y).
+\]
+We say $g$ is $L$-Lipschitz on $[0, 1]$ if $|g(x_1) - g(x_2)| \le L |x_1 - x_2|$ for all $x_1, x_2 \in [0, 1]$. For any such $g$ with $L \ge 0$, $|g(x)| \le |g(0)| + L$ on $[0, 1]$, and since $\psi_{n+1}(\tilde{y}) \in [0, 1]$ and $\sum_{n=0}^\infty w_n(\tilde{y}) = 1$, the defining series of $(Pg)(y)$ converges absolutely.
+
+\begin{proposition}[Explicit Kuzmin--L\'evy Lipschitz contraction]
+\label{prop:contraction}
+Let $L \ge 0$ and suppose $g : \mathbb{R} \to \mathbb{R}$ is $L$-Lipschitz on $[0, 1]$. Then for all $y_1, y_2 \in \mathbb{R}$,
+\[
+  \bigl|(Pg)(y_1) - (Pg)(y_2)\bigr| \;\le\; \theta L\,|y_1 - y_2|, \qquad \theta := \frac{191}{216} < 1.
+\]
+\end{proposition}
+
+\begin{proof}
+Set $z_i = \operatorname{clamp}(y_i) \in [0, 1]$ ($i = 1, 2$), noting $|z_1 - z_2| \le |y_1 - y_2|$, and put $B = |g(0)| + L$. Let $a_n = g(\psi_{n+1}(z_1))$, $b_n = g(\psi_{n+1}(z_2))$, and $d_n = u_n(z_1) - u_n(z_2)$. Notice $d_0 = 0$ and $w_n(z_1) - w_n(z_2) = d_{n+1} - d_n$. For any $N \ge 0$, decompose the $(N+1)$-th partial sum difference as
+\[
+  \sum_{n=0}^{N} \bigl(w_n(z_1) a_n - w_n(z_2) b_n\bigr)
+  \;=\; \sum_{n=0}^{N} (d_{n+1} - d_n) a_n \;+\; \sum_{n=0}^{N} w_n(z_2)(a_n - b_n).
+\]
+Summation by parts on the first sum (using $d_0 = 0$) gives the exact identity
+\[
+  \sum_{n=0}^{N} (d_{n+1} - d_n) a_n
+  \;=\; \sum_{n=0}^{N-1} d_{n+1}(a_n - a_{n+1}) \;+\; d_{N+1} a_N.
+\]
+We bound the three resulting pieces directly:
+\begin{enumerate}
+  \item \emph{First sum:} For every $n \ge 0$,
+  \[
+    |d_{n+1}| = \left|\frac{n+1}{n+2+z_1} - \frac{n+1}{n+2+z_2}\right|
+    = \frac{(n+1)|z_1 - z_2|}{(n+2+z_1)(n+2+z_2)} \le \frac{n+1}{(n+2)^2}|z_1 - z_2|,
+  \]
+  and since $g$ is $L$-Lipschitz on $[0, 1]$,
+  \[
+    |a_n - a_{n+1}| \le L\left|\frac{1}{n+1+z_1} - \frac{1}{n+2+z_1}\right|
+    = \frac{L}{(n+1+z_1)(n+2+z_1)} \le \frac{L}{(n+1)(n+2)}.
+  \]
+  Multiplying cancels $n + 1$, giving $|d_{n+1}(a_n - a_{n+1})| \le \frac{L|z_1 - z_2|}{(n+2)^3}$. For $n = 2 + m$ ($m \ge 0$), $(m+4)^2 = m^2 + 8m + 16 \ge 4(m+3)$, so $\frac{1}{(m+4)^3} \le \frac{1}{4(m+3)(m+4)} = \frac{1}{4}\bigl(\frac{1}{m+3} - \frac{1}{m+4}\bigr)$. Hence for every $N \ge 0$,
+  \[
+    \sum_{n=0}^{N-1} \frac{1}{(n+2)^3}
+    \;\le\; \frac{1}{2^3} + \frac{1}{3^3} + \frac{1}{4}\cdot\frac{1}{3}
+    \;=\; \frac{1}{8} + \frac{1}{27} + \frac{1}{12} \;=\; \frac{53}{216}.
+  \]
+  \item \emph{Boundary term:} Since $|z_1 - z_2| \le 1$ and $|a_N| \le B$, $|d_{N+1} a_N| \le \frac{N+1}{(N+2)^2} B \le \frac{B}{N+1}$.
+  \item \emph{Second sum:} For every $n \ge 0$,
+  \begin{align*}
+    w_n(z_2)|a_n - b_n|
+    &\le w_n(z_2)\,L\left|\frac{1}{n+1+z_1} - \frac{1}{n+1+z_2}\right| \\
+    &= L|z_1 - z_2|\,\frac{1 + z_2}{(n+1+z_1)(n+1+z_2)^2(n+2+z_2)}.
+  \end{align*}
+  Denote the rational factor by $t_n$. Since $z_1, z_2 \in [0, 1]$:
+  \begin{itemize}
+    \item For $n = 0$: $t_0 = \frac{1}{(2+z_2)(1+z_1)(1+z_2)} \le \frac{1}{2 \cdot 1 \cdot 1} = \frac{1}{2}$.
+    \item For $n = 1$: $\frac{1+z_2}{2+z_2} \le \frac{2}{3}$ (as $z_2 \le 1$) and $(3+z_2)(2+z_1)(2+z_2) \ge 3 \cdot 2 \cdot 2 = 12$, so $t_1 \le \frac{2}{3}\cdot\frac{1}{12} = \frac{1}{18}$.
+    \item For $n = m + 2$ ($m \ge 0$): $1 + z_2 \le 2$, while $(m+3+z_1)(m+3+z_2)^2(m+4+z_2) \ge (m+3)^3(m+4) \ge 2(m+2)(m+3)(m+4)$ (since $(m+3)^2 - 2(m+2) = m^2 + 4m + 5 > 0$). Thus
+    \[
+      t_{m+2} \;\le\; \frac{1}{(m+2)(m+3)(m+4)}
+      \;=\; \frac{1}{2}\left(\frac{1}{(m+2)(m+3)} - \frac{1}{(m+3)(m+4)}\right).
+    \]
+  \end{itemize}
+  Telescoping over $m \ge 0$ yields, for every $N \ge 0$,
+  \[
+    \sum_{n=0}^{N} t_n \;\le\; \frac{1}{2} + \frac{1}{18} + \frac{1}{2}\cdot\frac{1}{2\cdot 3}
+    \;=\; \frac{1}{2} + \frac{1}{18} + \frac{1}{12} \;=\; \frac{138}{216}.
+  \]
+\end{enumerate}
+Combining the three estimates gives, for all $N \ge 0$,
+\[
+  \left|\sum_{n=0}^{N} \bigl(w_n(z_1)a_n - w_n(z_2)b_n\bigr)\right|
+  \;\le\; \left(\frac{53}{216} + \frac{138}{216}\right)L|z_1 - z_2| + \frac{B}{N+1}
+  \;=\; \frac{191}{216}\,L|z_1 - z_2| + \frac{B}{N+1}.
+\]
+Letting $N \to \infty$ gives $|(Pg)(y_1) - (Pg)(y_2)| \le \frac{191}{216}L|z_1 - z_2| \le \frac{191}{216}L|y_1 - y_2|$.
+\end{proof}
+
+\begin{theorem}[Exponential $\psi$-mixing of Gauss branches]
+\label{thm:psi-mixing}
+For all integers $j, l, d \ge 1$,
+\[
+  \bigl|\mu_G\bigl(J_j \cap T^{-d}(J_l)\bigr) - P_{\mathrm{GK}}(j)\,P_{\mathrm{GK}}(l)\bigr|
+  \;\le\; 4\,\theta^{d-1}\,P_{\mathrm{GK}}(j)\,P_{\mathrm{GK}}(l),
+  \qquad \theta = \frac{191}{216}.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $j = j_0 + 1$ ($j_0 \ge 0$) and define $f_{j_0}(y) = w_{j_0}(\operatorname{clamp}(y))$. Let $z_i = \operatorname{clamp}(y_i) \in [0, 1]$. Direct algebraic simplification gives
+\[
+  f_{j_0}(y_1) - f_{j_0}(y_2)
+  \;=\; \frac{(z_1 - z_2)\bigl(j^2 - j - 1 - z_1 - z_2 - z_1 z_2\bigr)}{(j + z_1)(j + 1 + z_1)(j + z_2)(j + 1 + z_2)}.
+\]
+Since $j \ge 1$ and $0 \le z_1 + z_2 + z_1 z_2 \le 3$, we have $|j^2 - j - 1 - z_1 - z_2 - z_1 z_2| \le 2j(j+1)$ (indeed $j^2 \le 2j(j+1)$ and $j^2 - j - 4 \ge -2j(j+1)$ since $3j^2 + j - 4 \ge 0$ for $j \ge 1$), while the denominator is at least $j^2(j+1)^2$. Using Lemma~\ref{lem:gauss-measure}(2),
+\[
+  |f_{j_0}(y_1) - f_{j_0}(y_2)|
+  \;\le\; \frac{2}{j(j+1)}|z_1 - z_2|
+  \;\le\; 4\,P_{\mathrm{GK}}(j)\,|y_1 - y_2|.
+\]
+Iterating Proposition~\ref{prop:contraction} $m = d - 1 \ge 0$ times, $g_{j_0, m} := P^m f_{j_0}$ is non-negative, continuous, and globally $\delta$-Lipschitz with $\delta := 4\theta^m P_{\mathrm{GK}}(j)$.
+
+Next, for any Lipschitz non-negative $g$ and measurable $E \subseteq \mathbb{R}$, Lemma~\ref{lem:gauss-measure}(3) and Tonelli's theorem for non-negative series give the adjoint relation
+\[
+  \int_{\mathbb{R}} g(x)\,\mathbf{1}_E(T(x))\,d\mu_G(x)
+  = \sum_{n=0}^{\infty} \int_{\mathbb{R}} w_n(y)\,g(\psi_{n+1}(y))\,\mathbf{1}_E(y)\,d\mu_G(y)
+  = \int_{E} (Pg)(y)\,d\mu_G(y).
+\]
+For $m = 0$, Lemma~\ref{lem:gauss-measure}(3) on $J_j$ directly yields $\mu_G(J_j \cap T^{-1}(E)) = \int_E f_{j_0}(y)\,d\mu_G(y)$; by induction on $m$ (replacing $E$ by $T^{-1}(E)$ at each step),
+\[
+  \mu_G\bigl(J_j \cap T^{-(m+1)}(E)\bigr) \;=\; \int_E g_{j_0, m}(y)\,d\mu_G(y) \qquad (\forall m \ge 0).
+\]
+Taking $E = \mathbb{R}$ gives $\int_{\mathbb{R}} g_{j_0, m}(z)\,d\mu_G(z) = \mu_G(J_j) = P_{\mathrm{GK}}(j)$. Since $|g_{j_0, m}(y) - g_{j_0, m}(z)| \le \delta|y - z| \le \delta$ for all $y \in [0, 1]$ and $z \in (0, 1)$, integrating in $z$ against the probability measure $\mu_G$ yields $|g_{j_0, m}(y) - P_{\mathrm{GK}}(j)| \le \delta$ for all $y \in [0, 1]$. Integrating this uniform bound over $E = J_l \subseteq (0, 1)$ gives
+\[
+  \bigl|\mu_G(J_j \cap T^{-d}(J_l)) - P_{\mathrm{GK}}(j)P_{\mathrm{GK}}(l)\bigr|
+  \;\le\; \delta\,\mu_G(J_l) \;=\; 4\theta^{d-1} P_{\mathrm{GK}}(j)P_{\mathrm{GK}}(l). \qedhere
+\]
+\end{proof}
+
+\subsection{Step 4: General Subsequence Strong Law of Large Numbers}
+
+\begin{theorem}[Strong law along arbitrary strictly increasing subsequences]
+\label{thm:slln}
+Let $h : \mathbb{N} \to \mathbb{R}_{\ge 0}$ satisfy $\sum_{k=1}^{\infty} h(k)^2 P_{\mathrm{GK}}(k) < \infty$, and let $1 \le u_0 < u_1 < u_2 < \cdots$ be any strictly increasing sequence of positive integers. Then $\mu_h := \sum_{k=1}^{\infty} h(k) P_{\mathrm{GK}}(k) < \infty$, and for Lebesgue-almost every $\alpha \in \mathbb{R}$,
+\[
+  \lim_{N \to \infty} \frac{1}{N} \sum_{i=0}^{N-1} h\bigl(a_{u_i}(\alpha)\bigr) \;=\; \mu_h.
+\]
+\end{theorem}
+
+\begin{proof}
+Since $h(k) \le 1 + h(k)^2$ and $\sum_{k=1}^{\infty} P_{\mathrm{GK}}(k) = 1$, comparison gives $\mu_h < \infty$. Put $v_h := \sum_{k=1}^{\infty} h(k)^2 P_{\mathrm{GK}}(k)$.
+
+For each $q \ge 1$ and $j \ge 0$, set $A_{q, j} := (T^{q-1})^{-1}(J_{j+1})$. By $T$-invariance of $\mu_G$, $\mu_G(A_{q, j}) = P_{\mathrm{GK}}(j+1)$. For each truncation threshold $M \in \mathbb{N}$, define the bounded measurable observable and its mean:
+\[
+  Y_{q, M}(x) := \sum_{j=0}^{M-1} h(j+1)\,\mathbf{1}_{A_{q, j}}(x),
+  \qquad
+  \mu_M := \int_{\mathbb{R}} Y_{q, M}\,d\mu_G = \sum_{j=0}^{M-1} h(j+1) P_{\mathrm{GK}}(j+1).
+\]
+Because $\{A_{q, j}\}_{j \ge 0}$ are pairwise disjoint for fixed $q$,
+\[
+  \int_{\mathbb{R}} (Y_{q, M} - \mu_M)^2\,d\mu_G
+  = \sum_{j=0}^{M-1} h(j+1)^2 P_{\mathrm{GK}}(j+1) - \mu_M^2 \;\le\; v_h.
+\]
+For $1 \le q_1 < q_2$, set $d = q_2 - q_1 \ge 1$. Then $A_{q_1, j} \cap A_{q_2, l} = (T^{q_1 - 1})^{-1}\bigl(J_{j+1} \cap T^{-d}(J_{l+1})\bigr)$, so $T$-invariance of $\mu_G$ and Theorem~\ref{thm:psi-mixing} give
+\begin{align*}
+  \int_{\mathbb{R}} (Y_{q_1, M} - \mu_M)(Y_{q_2, M} - \mu_M)\,d\mu_G
+  &= \sum_{j,l=0}^{M-1} h(j+1)h(l+1)\bigl(\mu_G(J_{j+1} \cap T^{-d}J_{l+1})
+     - P_{\mathrm{GK}}(j+1)P_{\mathrm{GK}}(l+1)\bigr) \\
+  &\le 4\theta^{d-1}\mu_M^2 \;\le\; 4\theta^{d-1}\mu_h^2.
+\end{align*}
+Now write $Z_i = Y_{u_i, M} - \mu_M$. Because $(u_i)$ is strictly increasing, $u_N - u_i \ge N - i$ for all $0 \le i < N$, so $\theta^{u_N - u_i - 1} \le \theta^{N - 1 - i}$. By induction on $N \ge 0$,
+\begin{align*}
+  \int_{\mathbb{R}} \left(\sum_{i=0}^{N} Z_i\right)^2 d\mu_G
+  &= \int_{\mathbb{R}} \left(\sum_{i=0}^{N-1} Z_i\right)^2 d\mu_G + \int_{\mathbb{R}} Z_N^2\,d\mu_G + 2\sum_{i=0}^{N-1} \int_{\mathbb{R}} Z_i Z_N\,d\mu_G \\
+  &\le C_h N + v_h + 8\mu_h^2 \sum_{i=0}^{N-1} \theta^{N - 1 - i}
+  \;\le\; C_h N + v_h + \frac{8\mu_h^2}{1 - \theta} \;=\; C_h(N + 1),
+\end{align*}
+where $C_h := v_h + \frac{8\mu_h^2}{1 - \theta}$ is independent of both $M$ and $N$.
+
+Let $\tilde{a}_q(x) := \max\bigl(0, \lfloor (T^{q-1}(x))^{-1} \rfloor\bigr)$, which is measurable on $\mathbb{R}$ and agrees with $a_q(x) \ge 1$ on the full-$\mu_G$-measure set $\Omega_0 = (0, 1) \setminus \mathbb{Q}$. For every $x \in \Omega_0$ and $0 \le i < N$, Lemma~\ref{lem:cf-stream}(4) implies $Y_{u_i, M}(x) = h(a_{u_i}(x))$ for all $M \ge a_{u_i}(x)$, while $\mu_M \to \mu_h$ as $M \to \infty$. Applying Fatou's lemma as $M \to \infty$ to $S_N(x) := \sum_{i=0}^{N-1} \bigl(h(\tilde{a}_{u_i}(x)) - \mu_h\bigr)$ gives
+\[
+  \int_{\mathbb{R}} S_N(x)^2\,d\mu_G(x)
+  \;\le\; \liminf_{M \to \infty} \int_{\mathbb{R}} \left(\sum_{i=0}^{N-1} (Y_{u_i, M}(x) - \mu_M)\right)^2 d\mu_G(x)
+  \;\le\; C_h N.
+\]
+Along square block sizes $N_r = (r + 1)^2$ ($r \ge 0$), Markov's inequality yields, for every integer $q \ge 0$ and $\varepsilon_q = \frac{1}{q+1}$,
+\[
+  \mu_G\Bigl(\bigl\{x : |S_{(r+1)^2}(x)| \ge \varepsilon_q (r+1)^2\bigr\}\Bigr)
+  \;\le\; \frac{C_h (r+1)^2}{\varepsilon_q^2 (r+1)^4}
+  \;=\; \frac{C_h(q+1)^2}{(r+1)^2}.
+\]
+Since $\sum_{r=0}^{\infty} (r+1)^{-2} < \infty$, the First Borel--Cantelli lemma (intersected over the countable family $q \in \mathbb{N}$ and $\Omega_0$) shows that for $\mu_G$-almost every $x$,
+\[
+  \lim_{r \to \infty} \frac{1}{(r+1)^2} \sum_{i=0}^{(r+1)^2 - 1} h\bigl(a_{u_i}(x)\bigr) \;=\; \mu_h.
+\]
+For arbitrary $N \ge 1$, put $s = \lfloor \sqrt{N} \rfloor \ge 1$, so $s^2 \le N \le (s+1)^2$. Because $h \ge 0$, the unnormalized partial sums $T_m(x) := \sum_{i=0}^{m-1} h(a_{u_i}(x))$ satisfy $0 \le T_{s^2}(x) \le T_N(x) \le T_{(s+1)^2}(x)$, whence
+\[
+  \frac{s^2}{(s+1)^2}\cdot\frac{T_{s^2}(x)}{s^2}
+  \;\le\; \frac{T_N(x)}{N}
+  \;\le\; \frac{(s+1)^2}{s^2}\cdot\frac{T_{(s+1)^2}(x)}{(s+1)^2}.
+\]
+As $N \to \infty$, $s = \lfloor \sqrt{N} \rfloor \to \infty$ and $\frac{s^2}{(s+1)^2} \to 1$, so both extremes converge to $\mu_h$. Thus $\frac{1}{N}T_N(x) \to \mu_h$ for $\mu_G$-almost every $x$. Finally, since $u_i \ge 1$ for all $i$, Lemma~\ref{lem:cf-stream}(3) ensures that the convergence predicate is $\mathbb{Z}$-periodic, so Lemma~\ref{lem:gauss-measure}(5) lifts it to Lebesgue-almost every $\alpha \in \mathbb{R}$.
+\end{proof}
+
+\subsection{Step 5: Deduction of the Prime-Indexed Gauss--Kuzmin and Khinchin Laws}
+
+\begin{proof}[Proof of Conjecture~00000000137]
+By Euclid's theorem, the prime enumeration $u_j = p_j$ ($j \ge 0$) is strictly increasing with $p_j \ge 2 \ge 1$.
+
+\smallskip\noindent
+\textbf{1. Gauss--Kuzmin distribution along primes.}
+For each fixed integer $k \ge 1$, define $h_k(m) = \mathbf{1}_{m = k} \ge 0$. Clearly $\sum_{m=1}^{\infty} h_k(m)^2 P_{\mathrm{GK}}(m) = P_{\mathrm{GK}}(k) < \infty$ and $\mu_{h_k} = P_{\mathrm{GK}}(k)$. Theorem~\ref{thm:slln} yields a full-measure set $\Omega_k \subseteq \mathbb{R}$ on which
+\[
+  \frac{1}{N}\,\#\bigl\{0 \le j < N : a_{p_j}(\alpha) = k\bigr\}
+  \;=\; \frac{1}{N}\sum_{j=0}^{N-1} h_k\bigl(a_{p_j}(\alpha)\bigr)
+  \;\xrightarrow{N \to \infty}\; P_{\mathrm{GK}}(k)
+  \;=\; \log_2\!\left(1 + \frac{1}{k(k+2)}\right).
+\]
+Intersecting the countably many full-measure sets $\bigcap_{k=1}^{\infty} \Omega_k$ yields a single full-measure set on which the Gauss--Kuzmin frequency law holds for all $k \ge 1$ simultaneously.
+
+\smallskip\noindent
+\textbf{2. Khinchin's constant along primes.}
+Define $h_{\log}(m) = \log m$ for $m \ge 1$ and $h_{\log}(0) = 0$. Clearly $h_{\log}(m) \ge 0$. For $r \ge 1$, applying $\log t \le t - 1 < t$ to $t = r^{1/4} > 0$ gives $\frac{1}{4}\log r = \log(r^{1/4}) \le r^{1/4}$, so $(\log r)^2 \le 16 r^{1/2}$. Combining with Lemma~\ref{lem:gauss-measure}(2),
+\[
+  (\log r)^2 P_{\mathrm{GK}}(r)
+  \;\le\; 16 r^{1/2} \cdot \frac{1}{(\log 2)\,r(r+2)}
+  \;\le\; \frac{16}{\log 2}\,r^{-3/2}.
+\]
+Since $\sum_{r=1}^{\infty} r^{-3/2} < \infty$, $\sum_{r=1}^{\infty} (\log r)^2 P_{\mathrm{GK}}(r) < \infty$ and $\lambda := \sum_{r=1}^{\infty} (\log r) P_{\mathrm{GK}}(r) < \infty$. Furthermore, for every finite index set $S \subset \mathbb{N}$,
+\begin{align*}
+  \prod_{k \in S} \left(1 + \frac{1}{(k+1)(k+3)}\right)^{\log_2(k+1)}
+  &= \prod_{k \in S} \exp\bigl(\log(k+1)\,P_{\mathrm{GK}}(k+1)\bigr) \\
+  &= \exp\!\left(\sum_{k \in S} \log(k+1)\,P_{\mathrm{GK}}(k+1)\right),
+\end{align*}
+so continuity of $\exp$ implies that Khinchin's infinite product converges to $K = e^{\lambda}$.
+
+Applying Theorem~\ref{thm:slln} to $h_{\log}$ and intersecting with the full-measure set $\mathbb{R} \setminus \mathbb{Q}$ (on which $a_{p_j}(\alpha) \ge 1$ for all $j$), we obtain for Lebesgue-almost every $\alpha \in \mathbb{R}$:
+\[
+  \lim_{N \to \infty} \left(\prod_{j=0}^{N-1} a_{p_j}(\alpha)\right)^{1/N}
+  \;=\; \lim_{N \to \infty} \exp\!\left(\frac{1}{N}\sum_{j=0}^{N-1} \log a_{p_j}(\alpha)\right)
+  \;=\; e^{\lambda} \;=\; K.
+\]
+Finally, since $\{p \le M : p \text{ prime}\} = \{p_0, p_1, \dots, p_{\pi(M)-1}\}$ with $\pi(M) \to \infty$ as $M \to \infty$, the limits indexed by $N$ and by the prime cutoff $M$ coincide.
+\end{proof}
+
+\section{Numerical Verification}
+
+The executable script \texttt{scripts/verify} inside \texttt{submission/} performs two independent computational checks:
+\begin{enumerate}
+  \item Direct numerical verification of the two rational series bounds $\sum_{n=0}^{\infty} (n+2)^{-3} < \frac{53}{216}$ and $\sup_{y \in [0,1]} \sum_{n=0}^{\infty} \frac{1+y}{(n+1+y)^3(n+2+y)} \le \frac{138}{216}$ underlying the contraction factor $\theta = \frac{191}{216}$.
+  \item High-precision computation of $\pi$ to $3900$ decimal digits via the Chudnovsky algorithm, extraction of its first $3500$ continued-fraction partial quotients, and sampling along the $\pi(3500) = 489$ prime indices $p \le 3500$. Across these $489$ prime indices, the geometric mean is $2.761622\dots$ compared to $K = 2.6854520010\dots$ (relative deviation $2.84\%$, consistent with $O(N^{-1/2})$ central-limit fluctuations at $N = 489$), and the empirical frequencies match the Gauss--Kuzmin law (Table~\ref{tab:pi-primes}).
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$k$ & Empirical ($p \le 3500$, $N = 489$) & Gauss--Kuzmin $\log_2\!\bigl(1 + \frac{1}{k(k+2)}\bigr)$ & $|$Difference$|$ \\
+\midrule
+$1$ & $0.396728$ & $0.415037$ & $0.018309$ \\
+$2$ & $0.188139$ & $0.169925$ & $0.018214$ \\
+$3$ & $0.075665$ & $0.093109$ & $0.017445$ \\
+$4$ & $0.063395$ & $0.058894$ & $0.004501$ \\
+$5$ & $0.055215$ & $0.040642$ & $0.014573$ \\
+\bottomrule
+\end{tabular}
+\caption{Empirical partial-quotient frequencies of $\pi$ along primes $p \le 3500$ versus the Gauss--Kuzmin distribution.}
+\label{tab:pi-primes}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{Khinchin1964}
+A.~Ya.~Khinchin, \emph{Continued Fractions}, University of Chicago Press, Chicago, 1964.
+
+\bibitem{Kuzmin1928}
+R.~O.~Kuzmin, Sur un probl\`eme de Gauss, \emph{Atti del Congresso Internazionale dei Matematici, Bologna} \textbf{6} (1928), 83--89.
+
+\bibitem{Levy1929}
+P.~L\'evy, Sur les lois de probabilit\'e dont d\'ependent les quotients complets et incomplets d'une fraction continue, \emph{Bull.\ Soc.\ Math.\ France} \textbf{57} (1929), 178--194.
+
+\bibitem{Billingsley1965}
+P.~Billingsley, \emph{Ergodic Theory and Information}, John Wiley \& Sons, New York, 1965.
+
+\bibitem{Nair1994}
+R.~Nair, On the metrical theory of continued fractions, \emph{Proc.\ Amer.\ Math.\ Soc.} \textbf{120} (1994), no.~4, 1041--1046.
+\end{thebibliography}
+
+\end{document}

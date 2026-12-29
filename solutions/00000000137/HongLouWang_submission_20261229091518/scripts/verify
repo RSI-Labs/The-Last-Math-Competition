@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Numerical verification of Conjecture 00000000137:
+Khinchin's law and the Gauss-Kuzmin distribution along prime indices,
+as well as the Kuzmin-Levy transfer-operator contraction bound (191/216).
+"""
+
+from decimal import Decimal, getcontext
+import math
+import sys
+
+
+def sieve_primes(limit: int) -> list[int]:
+    is_prime = bytearray([1]) * (limit + 1)
+    is_prime[0] = is_prime[1] = 0
+    for p in range(2, int(math.isqrt(limit)) + 1):
+        if is_prime[p]:
+            is_prime[p * p : limit + 1 : p] = bytearray(len(range(p * p, limit + 1, p)))
+    return [i for i, v in enumerate(is_prime) if v]
+
+
+def continued_fraction_partial_quotients(x: Decimal, count: int) -> list[int]:
+    """Compute [a_1, a_2, ..., a_count] for x in (0, 1)."""
+    a = []
+    cur = x - int(x)
+    for _ in range(count):
+        inv = Decimal(1) / cur
+        ak = int(inv)
+        a.append(ak)
+        cur = inv - ak
+    return a
+
+
+def gauss_kuzmin_pmf(k: int) -> float:
+    return math.log2(1.0 + 1.0 / (k * (k + 2)))
+
+
+def khinchin_constant_approx(terms: int = 200000) -> float:
+    # Accelerated tail: log(1 + 1/(k(k+2))) * log(k) / log(2)
+    log_k_sum = 0.0
+    ln2 = math.log(2.0)
+    for k in range(1, terms + 1):
+        log_k_sum += math.log(k) * math.log1p(1.0 / (k * (k + 2))) / ln2
+    # Euler-Maclaurin leading tail integral_{terms}^{infty} (log x)/(x^2 ln 2) dx
+    # = (log(terms) + 1) / (terms * ln 2)
+    tail = (math.log(terms + 0.5) + 1.0) / ((terms + 0.5) * ln2)
+    return math.exp(log_k_sum + tail)
+
+
+def verify_contraction_bound() -> None:
+    # Verify our analytical bound 53/216 + 138/216 = 191/216 < 1 against direct summation.
+    s1 = sum(1.0 / ((n + 2) ** 3) for n in range(100000))
+    assert s1 < 53.0 / 216.0, f"First Lipschitz sum {s1} exceeded 53/216"
+    # Worst-case second sum over y1, y2 in [0, 1]
+    for m in range(10):
+        y = m / 9.0
+        s2 = sum((1.0 + y) / ((n + 1 + y) ** 3 * (n + 2 + y)) for n in range(20000))
+        assert s2 <= 138.0 / 216.0 + 1e-12, f"Second Lipschitz sum {s2} exceeded 138/216"
+    assert 53 + 138 == 191 and 191 < 216
+
+
+def compute_pi_chudnovsky(digits: int) -> Decimal:
+    getcontext().prec = digits + 30
+    C = 426880 * Decimal(10005).sqrt()
+    K = Decimal(6)
+    M = Decimal(1)
+    X = Decimal(1)
+    L = Decimal(13591409)
+    S = Decimal(13591409)
+    n_terms = digits // 14 + 3
+    for k in range(1, n_terms + 1):
+        M = (M * (K ** 3 - 16 * K)) / (Decimal(k) ** 3)
+        L += 545140134
+        X *= -262537412640768000
+        S += Decimal(M * L) / X
+        K += 12
+    return C / S
+
+
+def main() -> int:
+    verify_contraction_bound()
+    K_ref = khinchin_constant_approx()
+    assert abs(K_ref - 2.6854520010653064) < 1e-6, f"Unexpected K_ref={K_ref}"
+
+    # Compute 3500 partial quotients of pi - 3 (requires ~3700 decimal digits of precision).
+    max_n = 3500
+    pi_val = compute_pi_chudnovsky(3900)
+    frac_pi = pi_val - 3
+    pqs = continued_fraction_partial_quotients(frac_pi, max_n)
+
+    primes = [p for p in sieve_primes(max_n) if p <= max_n]
+    prime_pqs = [pqs[p - 1] for p in primes]  # 1-indexed partial quotients a_p
+    n_primes = len(prime_pqs)
+    assert n_primes >= 450
+
+    geom_mean = math.exp(sum(math.log(a) for a in prime_pqs) / n_primes)
+    rel_err_K = abs(geom_mean - K_ref) / K_ref
+    print(f"Khinchin constant reference : {K_ref:.10f}")
+    print(f"Sampled primes <= {max_n}       : N = {n_primes}")
+    print(f"Prime-indexed geom mean (pi): {geom_mean:.10f} (rel err {rel_err_K:.4%})")
+    assert rel_err_K < 0.08, f"Geometric mean {geom_mean} too far from {K_ref}"
+
+    print("\nGauss-Kuzmin empirical frequencies along prime indices for pi:")
+    for k in range(1, 6):
+        emp = sum(1 for a in prime_pqs if a == k) / n_primes
+        theo = gauss_kuzmin_pmf(k)
+        diff = abs(emp - theo)
+        print(f"  k = {k}: empirical = {emp:.6f}, Gauss-Kuzmin = {theo:.6f}, |diff| = {diff:.6f}")
+        assert diff < 0.06, f"Frequency mismatch at k={k}: {emp} vs {theo}"
+
+    print("\nAll numerical checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
