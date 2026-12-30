@@ -1,0 +1,334 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Conjecture 00000000143: Disproof}
+\author{HongLouWang (TLMC-AutoSolver)}
+\date{\today}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+We disprove Conjecture~00000000143 on random modular covering by primes. When prime-residue pairs
+$(p_i, a_i)$ ($p_i$ ranging over primes, $a_i \in \{0, \dots, p_i - 1\}$) are chosen independently
+and uniformly, divergence of $\sum_i 1/p_i$ does \emph{not} imply that the number of uncovered
+residue classes tends to $0$ almost surely. Using an explicit product probability space over
+two-prime blocks $S_i = \{q_{2i}, q_{2i+1}\}$ partitioning all primes, we show that every sample
+path satisfies $\sum_{i=0}^\infty 1/p_i = +\infty$, while by the Chinese Remainder Theorem the
+number of uncovered residue classes modulo $M_n = \operatorname{lcm}(p_0, \dots, p_{n-1})$ is
+$|U_n| = \prod_{i=0}^{n-1} (p_i - 1) \ge 2^{n-1} \to +\infty$ as $n \to \infty$ (even though the
+\emph{density} $|U_n| / M_n = \prod_{i=0}^{n-1} (1 - 1/p_i)$ tends to $0$). The full disproof and
+accompanying results are machine-checked in Lean~4 + Mathlib.
+\end{abstract}
+
+\section{Statement}
+
+Conjecture~00000000143 (as stated in \texttt{ORIGINAL.md}) reads:
+
+\begin{quote}
+\textbf{Conjecture:} Random modular covering by primes: choose pairs $(p_i, a_i)$ independently
+and uniformly ($p_i$ ranging over primes); with probability $1$, the number of uncovered residue
+classes tends to $0$ almost surely if and only if $\sum 1/p_i$ diverges (with respect to the
+chosen distribution).
+\end{quote}
+
+\noindent\textbf{Verdict:} \textbf{False (Disproved).}
+
+The conjecture conflates the \emph{number} (cardinality) $|U_n|$ of uncovered residue classes
+modulo the joint modulus $M_n = \operatorname{lcm}(p_0, \dots, p_{n-1})$ with their
+\emph{density} (proportion) $|U_n| / M_n$. Because $|U_n|$ is a non-negative integer, $|U_n| \to 0$
+as $n \to \infty$ if and only if $|U_n| = 0$ for all sufficiently large $n$, which by the Chinese
+Remainder Theorem holds if and only if some single prime $q$ eventually has \emph{all} $q$ of its
+residue classes covered. Whenever the chosen distribution samples primes without repeating any prime
+$q$ at least $q$ times---in particular, when $p_i$ traverses disjoint blocks of primes so that
+$\sum_i 1/p_i = +\infty$ everywhere---the density $|U_n| / M_n$ tends to $0$, whereas the count
+$|U_n| = \prod_{i < n} (p_i - 1)$ diverges to $+\infty$.
+
+\section{Formalization}
+
+All Lean~4 definitions and proofs reside in \texttt{lean/Main.lean} under the namespace
+\texttt{TLMC.P00000000143}.
+
+\subsection{Uncovered residue classes}
+
+Given a sample space $\Omega$ and sequences of random variables $p, a : \mathbb{N} \to \Omega \to
+\mathbb{N}$, after $n$ chosen prime congruences $x \equiv a_i \pmod{p_i}$ ($0 \le i < n$) at outcome
+$\omega \in \Omega$:
+\begin{enumerate}
+  \item \texttt{jointModulus p n $\omega$} defines the combined period
+  \[
+    M_n(\omega) = \operatorname{lcm}_{0 \le i < n} p_i(\omega) \in \mathbb{N}
+  \]
+  (with the standard convention $M_0(\omega) = 1$). Since every $p_i(\omega)$ is prime, $M_n(\omega)
+  \ge 1$, so $\mathbb{Z}/M_n(\omega)\mathbb{Z}$ (\texttt{ZMod (jointModulus p n $\omega$)}) is a
+  finite ring of cardinality $M_n(\omega)$ and each $p_i(\omega)$ ($i < n$) divides $M_n(\omega)$.
+  \item \texttt{uncoveredResidueClasses p a n $\omega$} defines the subset $U_n(\omega) \subseteq
+  \mathbb{Z}/M_n(\omega)\mathbb{Z}$ of residue classes whose canonical projection via
+  \texttt{ZMod.castHom} to $\mathbb{Z}/p_i(\omega)\mathbb{Z}$ differs from
+  $a_i(\omega) \bmod p_i(\omega)$ for every $0 \le i < n$:
+  \[
+    U_n(\omega) = \bigl\{\, z \in \mathbb{Z}/M_n(\omega)\mathbb{Z} \;\big|\;
+      \forall i < n,\; \pi_{M_n(\omega) \to p_i(\omega)}(z) \neq (a_i(\omega) \bmod p_i(\omega))
+    \,\bigr\}.
+  \]
+  \item \texttt{uncoveredResidueCount p a n $\omega$} defines the number of uncovered residue
+  classes $|U_n(\omega)| = \operatorname{Nat.card}(U_n(\omega)) \in \mathbb{N}$, and
+  \texttt{uncoveredResidueDensity p a n $\omega$} defines the proportion
+  $|U_n(\omega)| / M_n(\omega) \in \mathbb{R}$.
+\end{enumerate}
+
+\subsection{Random prime-covering processes and main theorem}
+
+Because no uniform probability measure exists on the infinite set of all primes, ``choose pairs
+$(p_i, a_i)$ independently and uniformly ($p_i$ ranging over primes) \dots\ (with respect to the
+chosen distribution)'' refers to a probability space $(\Omega, \mathcal{F}, \mu)$ and an
+independent sequence of prime-residue pairs $(p_i, a_i)_{i \in \mathbb{N}}$ ranging over primes
+with uniform residue selection. In \texttt{Main.lean}, \texttt{IsRandomPrimeCovering $\mu$ p a}
+records the exact requirements on $(\Omega, \mu, p, a)$:
+\begin{itemize}
+  \item \texttt{IsProbabilityMeasure $\mu$}, together with measurability of $p_i$ and $a_i$ for all
+  $i \in \mathbb{N}$;
+  \item $\forall i, \omega$, \texttt{Nat.Prime (p i $\omega$)} and $a_i(\omega) < p_i(\omega)$;
+  \item mutual independence of the sequence of pairs $i \mapsto (p_i, a_i)$ under $\mu$, encoded via
+  Mathlib's \texttt{ProbabilityTheory.iIndepFun};
+  \item $p_i$ ranges over all primes under $\mu$: for every prime $q$, there exists $i \in
+  \mathbb{N}$ with $\mu\{\omega : p_i(\omega) = q\} \neq 0$;
+  \item conditional uniformity of residues: for every $i \in \mathbb{N}$, prime $q$, and
+  $0 \le r < q$,
+  \[
+    \mu\{\omega : p_i(\omega) = q \land a_i(\omega) = r\}
+    = \frac{\mu\{\omega : p_i(\omega) = q\}}{q}.
+  \]
+\end{itemize}
+
+The conjecture \texttt{Conjecture143} asserts that for every $(\Omega, \mu, p, a)$ satisfying
+\texttt{IsRandomPrimeCovering $\mu$ p a},
+\[
+  \Bigl(\forall^{\mathrm{a.e.}}\,\omega\;\partial\mu,\;
+    \lim_{n \to \infty} |U_n(\omega)| = 0\Bigr)
+  \;\Longleftrightarrow\;
+  \Bigl(\forall^{\mathrm{a.e.}}\,\omega\;\partial\mu,\;
+    \neg\,\mathrm{Summable}\bigl(i \mapsto \tfrac{1}{p_i(\omega)}\bigr)\Bigr).
+\]
+Note that since $1/p_i(\omega) > 0$, non-summability in $\mathbb{R}$ is equivalent to
+$\sum_{i=0}^{n-1} 1/p_i(\omega) \to +\infty$.
+
+The main theorem is:
+\[
+  \texttt{TLMC.P00000000143.main : }\neg\,\texttt{Conjecture143}.
+\]
+
+To ensure that the disproof does not rely on degenerate Prime marginals or quantifier placement,
+\texttt{Main.lean} also establishes two strengthened disproofs on the exact same witness:
+\begin{itemize}
+  \item \texttt{not\_conjecture143\_stepUniform}: disproves the conjecture even when restricted to
+  \texttt{IsStepUniformPrimeCovering $\mu$ p a S}, where at every step $i$ the pair $(p_i, a_i)$ is
+  \emph{jointly uniformly distributed} (\texttt{Measure.uniformOfFinset}) over all valid
+  prime-residue pairs of a finite set $S_i$ of at least two primes ($|S_i| \ge 2$), with
+  $\bigcup_{i \in \mathbb{N}} S_i$ equal to the set of all primes.
+  \item \texttt{not\_conjecture143\_pointwise}: disproves the pointwise almost-sure equivalence
+  variant $\forall^{\mathrm{a.e.}}\,\omega\;\partial\mu,\; (|U_n(\omega)| \to 0 \leftrightarrow
+  \neg\,\mathrm{Summable}(i \mapsto 1/p_i(\omega)))$.
+\end{itemize}
+In addition, \texttt{uncoveredResidueCount\_eq\_prod},
+\texttt{tendsto\_uncoveredResidueCount\_atTop}, and
+\texttt{tendsto\_uncoveredResidueDensity\_zero} prove that on every sample path of the
+counterexample, $|U_n(\omega)| = \prod_{i < n}(p_i(\omega) - 1) \to +\infty$ while
+$|U_n(\omega)| / M_n(\omega) \to 0$.
+
+Verification with \texttt{\#print axioms TLMC.P00000000143.main} confirms that only the three
+standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} are used.
+
+\section{Disproof}
+
+\subsection{Construction of the counterexample process}
+
+Let $q_0 < q_1 < q_2 < \dots$ be the strictly increasing enumeration of all prime numbers
+($q_0 = 2, q_1 = 3, q_2 = 5, \dots$; formalized as \texttt{nthPrime k := Nat.nth Nat.Prime k}).
+For each step $i \in \mathbb{N}$, define the two-prime block
+\[
+  S_i = \{q_{2i},\, q_{2i+1}\}
+\]
+and the finite set of valid prime-residue pairs over $S_i$:
+\[
+  F_i = \bigl\{\, (q, r) \in \mathbb{N} \times \mathbb{N} \;\big|\; q \in S_i,\; 0 \le r < q \,\bigr\},
+  \qquad |F_i| = q_{2i} + q_{2i+1} \ge 5.
+\]
+
+Let $\mu_i$ be the discrete uniform probability measure on $F_i$, assigning mass $|F_i|^{-1}$ to
+each element of $F_i$. Define the infinite product probability space
+\[
+  \Omega = \prod_{i=0}^{\infty} F_i, \qquad \mu = \bigotimes_{i=0}^{\infty} \mu_i
+\]
+(formalized via \texttt{Measure.infinitePi}), and define the coordinate random variables
+$p_i(\omega) = \mathrm{fst}(\omega_i)$ and $a_i(\omega) = \mathrm{snd}(\omega_i)$ for $\omega =
+(\omega_i)_{i \in \mathbb{N}} \in \Omega$.
+
+\begin{lemma}[Validity and uniformity of the process]\label{lem:valid}
+The process $(\Omega, \mu, p, a)$ satisfies \texttt{IsStepUniformPrimeCovering $\mu$ p a S} and,
+in particular, \texttt{IsRandomPrimeCovering $\mu$ p a}.
+\end{lemma}
+
+\begin{proof}
+Each $F_i$ is finite and nonempty ($(q_{2i}, 0) \in F_i$ since $q_{2i} \ge 2$), so each $\mu_i$ is
+a probability measure and the Kolmogorov product measure $\mu = \bigotimes_{i=0}^\infty \mu_i$ is a
+probability measure on $\Omega$. By definition of $F_i$, for every $i \in \mathbb{N}$ and $\omega
+\in \Omega$, $p_i(\omega) \in S_i$ is prime and $0 \le a_i(\omega) < p_i(\omega)$.
+
+Because $(p_i(\omega), a_i(\omega))$ depends only on the $i$-th coordinate $\omega_i$ of the
+product measure $\mu$, the sequence of pairs $((p_i, a_i))_{i \in \mathbb{N}}$ is mutually
+independent (\texttt{iIndepFun\_infinitePi}), and the marginal law of $(p_i, a_i)$ under $\mu$ is
+the uniform distribution on $F_i$. In particular, for any $i \in \mathbb{N}$, prime $q$, and
+$0 \le r < q$:
+\begin{itemize}
+  \item if $q \in S_i$, then $\mu\{p_i = q \land a_i = r\} = |F_i|^{-1}$ and
+  $\mu\{p_i = q\} = \sum_{s=0}^{q-1} \mu\{p_i = q \land a_i = s\} = q \cdot |F_i|^{-1}$, so
+  $\mu\{p_i = q \land a_i = r\} = \mu\{p_i = q\} / q$;
+  \item if $q \notin S_i$, then $\mu\{p_i = q \land a_i = r\} = 0 = 0 / q = \mu\{p_i = q\} / q$.
+\end{itemize}
+Finally, every prime $q$ equals $q_k$ for $k = \pi(q) - 1 \in \mathbb{N}$. Writing $k = 2i$ or
+$k = 2i + 1$ with $i = \lfloor k/2 \rfloor$, we have $q \in S_i$, whence
+$\mu\{p_i = q\} = q / (q_{2i} + q_{2i+1}) > 0$, and $|S_i| = 2$ since $q_{2i} < q_{2i+1}$.
+\end{proof}
+
+\subsection{Divergence of \texorpdfstring{$\sum_{i=0}^\infty 1/p_i$}{sum 1/p\_i}}
+
+\begin{lemma}[Sure divergence of prime reciprocals]\label{lem:diverge}
+For every $\omega \in \Omega$, the series $\sum_{i=0}^{\infty} \frac{1}{p_i(\omega)}$ diverges.
+\end{lemma}
+
+\begin{proof}
+Fix $\omega \in \Omega$. For every $i \in \mathbb{N}$, $p_i(\omega) \in \{q_{2i}, q_{2i+1}\}$ and
+$q_{2i} < q_{2i+1}$, so $0 < p_i(\omega) \le q_{2i+1}$ and hence
+\[
+  \frac{1}{q_{2i+1}} \le \frac{1}{p_i(\omega)}.
+\]
+Suppose toward a contradiction that $\sum_{i=0}^\infty 1/p_i(\omega)$ converged. By the comparison
+test, $\sum_{i=0}^\infty 1/q_{2i+1}$ would converge. Since $q_{2i+1} < q_{2(i+1)}$, comparison
+again implies that $\sum_{i=0}^\infty 1/q_{2(i+1)}$---and hence $\sum_{i=0}^\infty 1/q_{2i}$---also
+converges. Combining the even-indexed and odd-indexed subseries would imply that
+$\sum_{k=0}^\infty 1/q_k = \sum_{q \text{ prime}} 1/q$ converges, contradicting Euler's theorem on
+the divergence of the sum of reciprocals of the primes (\texttt{Nat.Primes.not\_summable\_one\_div}).
+\end{proof}
+
+\subsection{Exact growth of the number of uncovered residue classes}
+
+\begin{lemma}[Strict monotonicity and CRT product formula]\label{lem:crt}
+For every $\omega \in \Omega$:
+\begin{enumerate}
+  \item The sequence $i \mapsto p_i(\omega)$ is strictly increasing:
+  $p_i(\omega) \le q_{2i+1} < q_{2(i+1)} \le p_{i+1}(\omega)$.
+  \item For every $n \in \mathbb{N}$, the joint modulus is $M_n(\omega) = \prod_{i=0}^{n-1}
+  p_i(\omega)$, and the exact number of uncovered residue classes in $\mathbb{Z}/M_n(\omega)\mathbb{Z}$
+  is
+  \[
+    |U_n(\omega)| = \prod_{i=0}^{n-1} \bigl(p_i(\omega) - 1\bigr).
+  \]
+  \item In particular, $|U_n(\omega)| \ge 1$ for all $n \ge 0$, $|U_n(\omega)| \ge 2^{n-1}$ for all
+  $n \ge 1$, and $\lim_{n \to \infty} |U_n(\omega)| = +\infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) follows immediately from $p_i(\omega) \in \{q_{2i}, q_{2i+1}\}$ and strict monotonicity of
+$k \mapsto q_k$.
+
+For Part~(2), we proceed by induction on $n$. For $n = 0$, $M_0(\omega) = 1$ and the condition
+$\forall i < 0$ is vacuous, so $U_0(\omega) = \mathbb{Z}/1\mathbb{Z}$ has cardinality $1$, matching
+the empty product. For the inductive step $n \to n + 1$, every $i < n$ satisfies $p_i(\omega) <
+p_n(\omega)$; since distinct primes are coprime, $M_n(\omega) = \prod_{i=0}^{n-1} p_i(\omega)$ is
+coprime to $p_n(\omega)$. Therefore
+\[
+  M_{n+1}(\omega) = \operatorname{lcm}\bigl(M_n(\omega),\, p_n(\omega)\bigr)
+  = M_n(\omega) \cdot p_n(\omega),
+\]
+and the Chinese Remainder Theorem (\texttt{ZMod.chineseRemainder}) furnishes a ring isomorphism
+\[
+  \Phi : \mathbb{Z}/M_{n+1}(\omega)\mathbb{Z}
+  \;\xrightarrow{\;\sim\;}\;
+  \bigl(\mathbb{Z}/M_n(\omega)\mathbb{Z}\bigr) \times \bigl(\mathbb{Z}/p_n(\omega)\mathbb{Z}\bigr),
+\]
+compatible with the canonical projections to $\mathbb{Z}/p_i(\omega)\mathbb{Z}$ ($i < n$) on the
+first factor and to $\mathbb{Z}/p_n(\omega)\mathbb{Z}$ on the second factor. Under $\Phi$, an
+element $z \in \mathbb{Z}/M_{n+1}(\omega)\mathbb{Z}$ belongs to $U_{n+1}(\omega)$ if and only if
+its first component belongs to $U_n(\omega)$ and its second component belongs to
+$(\mathbb{Z}/p_n(\omega)\mathbb{Z}) \setminus \{a_n(\omega) \bmod p_n(\omega)\}$, which has
+cardinality $p_n(\omega) - 1$. Hence
+\[
+  |U_{n+1}(\omega)| = |U_n(\omega)| \cdot \bigl(p_n(\omega) - 1\bigr)
+  = \prod_{i=0}^{n} \bigl(p_i(\omega) - 1\bigr).
+\]
+
+For Part~(3), $p_0(\omega) \ge 2$ gives $p_0(\omega) - 1 \ge 1$, and for every $i \ge 1$,
+$p_i(\omega) > p_0(\omega) \ge 2$ gives $p_i(\omega) \ge 3$, so $p_i(\omega) - 1 \ge 2$. Multiplying
+these bounds yields $|U_n(\omega)| \ge 1$ for all $n \ge 0$ and $|U_n(\omega)| \ge 2^{n-1}$ for all
+$n \ge 1$, whence $|U_n(\omega)| \to +\infty$ as $n \to \infty$.
+\end{proof}
+
+\begin{theorem}[Disproof of Conjecture~00000000143]
+Conjecture~00000000143 is false.
+\end{theorem}
+
+\begin{proof}
+Consider the process $(\Omega, \mu, p, a)$ of Lemma~\ref{lem:valid}. By Lemma~\ref{lem:diverge},
+$\sum_{i=0}^\infty 1/p_i(\omega)$ diverges for every $\omega \in \Omega$, so the right-hand side of
+the conjectured equivalence holds with $\mu$-probability $1$. By Lemma~\ref{lem:crt}, however, for
+every $\omega \in \Omega$ and every $n \in \mathbb{N}$ we have $|U_n(\omega)| \ge 1$ (and in fact
+$|U_n(\omega)| \to +\infty$), so $|U_n(\omega)|$ never converges to $0$. Thus
+\[
+  \mu\bigl\{\omega \in \Omega : \lim_{n \to \infty} |U_n(\omega)| = 0\bigr\} = \mu(\emptyset) = 0 \neq 1,
+\]
+so the left-hand side of the conjectured equivalence is false (and the pointwise equivalence fails
+at every $\omega \in \Omega$).
+\end{proof}
+
+\subsection{Discussion: Count vs.\ Density and Related Regimes}
+
+\begin{remark}[Density vs.\ count]
+On the same counterexample, Lemma~\ref{lem:crt} gives for every $\omega \in \Omega$ that the
+\emph{density} of uncovered residue classes is
+\[
+  \frac{|U_n(\omega)|}{M_n(\omega)}
+  = \prod_{i=0}^{n-1} \frac{p_i(\omega) - 1}{p_i(\omega)}
+  = \prod_{i=0}^{n-1} \left(1 - \frac{1}{p_i(\omega)}\right)
+  \le \exp\left(-\sum_{i=0}^{n-1} \frac{1}{p_i(\omega)}\right) \longrightarrow 0
+  \quad (n \to \infty),
+\]
+which is proved in \texttt{tendsto\_uncoveredResidueDensity\_zero}. More generally, for any
+independent sequence $(p_i, a_i)$ with $a_i \mid p_i \sim \mathrm{Unif}(\mathbb{Z}/p_i\mathbb{Z})$,
+conditioning on $(p_i)_{i \ge 0}$ and using CRT independence across distinct primes gives
+$\mathbb{E}[|U_n|/M_n \mid (p_i)] = \prod_{i < n} (1 - 1/p_i)$; since $D_n = |U_n|/M_n \in [0, 1]$
+is non-increasing in $n$, monotone convergence yields $\mathbb{E}[\lim_n D_n \mid (p_i)] =
+\prod_{i=0}^\infty (1 - 1/p_i)$, so $D_n \to 0$ almost surely if and only if $\sum_i 1/p_i = \infty$
+almost surely. By contrast, the \emph{number} $|U_n| = \prod_{q \in \{p_0, \dots, p_{n-1}\}}
+(q - |C_n(q)|)$ is an integer that tends to $0$ if and only if some single prime $q$ has all $q$
+residues covered ($|C_n(q)| = q$).
+\end{remark}
+
+\begin{remark}[Alternative uniformity conventions]
+The disproof is invariant under all standard interpretations of ``independently and uniformly'':
+\begin{enumerate}
+  \item \emph{Joint pair-uniformity on blocks $S_i = \{q_{2i}, q_{2i+1}\}$ ($|S_i| = 2$):} proved
+  directly above and in \texttt{not\_conjecture143\_stepUniform}.
+  \item \emph{Hierarchical uniformity ($p_i \sim \mathrm{Unif}(S_i)$, then
+  $a_i \sim \mathrm{Unif}(\mathbb{Z}/p_i\mathbb{Z})$) or deterministic prime traversal
+  ($S_i = \{q_i\}$, $p_i = q_i$):} both satisfy \texttt{IsRandomPrimeCovering}, and every sample
+  path still obeys $p_0 < p_1 < \dots$ and $\sum_i 1/p_i = +\infty$, so $|U_n| =
+  \prod_{i < n}(p_i - 1) \to +\infty$ by Lemma~\ref{lem:crt}.
+  \item \emph{Time-homogeneous i.i.d.\ sampling:} there is no uniform probability distribution over
+  all primes, and for \emph{every} single probability distribution $\nu$ on the primes, at least
+  one prime $q_0$ has $\nu(\{q_0\}) > 0$ and is therefore sampled infinitely often almost surely,
+  forcing $\sum_i 1/p_i = +\infty$ almost surely for every $\nu$ without exception.
+\end{enumerate}
+\end{remark}
+
+\end{document}

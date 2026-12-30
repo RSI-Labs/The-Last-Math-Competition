@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Auxiliary verification script for Conjecture 00000000143 disproof.
+
+Verifies on finite prefixes of the two-prime block process S_i = {q_{2i}, q_{2i+1}}:
+1. For every sample path of (p_i, a_i), the joint modulus M_n = lcm(p_0, ..., p_{n-1})
+   equals prod_{i < n} p_i, and direct brute-force enumeration of Z / M_n Z agrees with
+   the exact CRT count |U_n| = prod_{i < n} (p_i - 1) >= 2^{n-1} -> +infinity.
+2. While the count |U_n| diverges to +infinity, the density |U_n| / M_n decreases
+   monotonically toward 0 as sum_{i < n} 1 / p_i grows.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+
+
+def first_primes(count: int) -> list[int]:
+    primes: list[int] = []
+    candidate = 2
+    while len(primes) < count:
+        if all(candidate % p != 0 for p in primes if p * p <= candidate):
+            primes.append(candidate)
+        candidate += 1
+    return primes
+
+
+def brute_force_uncovered_count(pairs: list[tuple[int, int]]) -> tuple[int, int]:
+    modulus = 1
+    for p, _ in pairs:
+        modulus = math.lcm(modulus, p)
+    uncovered = sum(
+        1 for x in range(modulus) if all(x % p != a for p, a in pairs)
+    )
+    return modulus, uncovered
+
+
+def main() -> None:
+    primes = first_primes(200)
+    rng = random.Random(143)
+
+    # 1. Exact brute-force check against Z / M_n Z for n = 0..5 across 20 sampled paths.
+    for _ in range(20):
+        chosen: list[tuple[int, int]] = []
+        for i in range(5):
+            block = [primes[2 * i], primes[2 * i + 1]]
+            valid_pairs = [(q, r) for q in block for r in range(q)]
+            chosen.append(rng.choice(valid_pairs))
+            modulus, uncovered = brute_force_uncovered_count(chosen)
+            expected_modulus = math.prod(p for p, _ in chosen)
+            expected_uncovered = math.prod(p - 1 for p, _ in chosen)
+            assert modulus == expected_modulus, (modulus, expected_modulus)
+            assert uncovered == expected_uncovered, (uncovered, expected_uncovered)
+            assert uncovered >= 1
+
+    # 2. Prefix growth of |U_n| vs decay of density |U_n| / M_n over 100 steps.
+    uncovered_count = 1
+    density = 1.0
+    harmonic_prime_sum = 0.0
+    for i in range(100):
+        block = [primes[2 * i], primes[2 * i + 1]]
+        valid_pairs = [(q, r) for q in block for r in range(q)]
+        p_i, a_i = rng.choice(valid_pairs)
+        assert 0 <= a_i < p_i
+        uncovered_count *= p_i - 1
+        density *= (p_i - 1) / p_i
+        harmonic_prime_sum += 1.0 / p_i
+        if i >= 1:
+            assert uncovered_count >= 2 ** i
+
+    assert uncovered_count > 10 ** 100
+    assert density < math.exp(-harmonic_prime_sum) + 1e-12
+    print(
+        f"Verified Conjecture 00000000143 counterexample: "
+        f"after 100 steps, |U_100| has {len(str(uncovered_count))} digits, "
+        f"sum(1/p_i) = {harmonic_prime_sum:.4f}, density = {density:.6f}."
+    )
+
+
+if __name__ == "__main__":
+    main()
