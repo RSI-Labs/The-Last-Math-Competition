@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+r"""
+Deterministic numerical verification for Conjecture 00000000149 (Disproof).
+
+Checks two core quantitative phenomena established in the Lean 4 disproof:
+1. Sublinear fibers and L^2(T) Weyl-sum decay:
+   For non-zero integer vectors k = (k_0, ..., k_{L-1}), both in Case 1 (sum(k) != 0)
+   and Case 2 (sum(k) == 0, requiring the Selberg prime-tuple sieve), the exact L^2(T)
+   squared norm
+       \int_0^1 |W_N(z; k)|^2 dz = (N + 1)^{-2} \sum_v #{0 <= n <= N : \sum_j k_j p_{n+j} = v}^2
+   and the maximum fiber density max_v #{...} / (N + 1) decay rapidly toward 0 as N -> infinity.
+2. Exponential block complexity (m^L) and positive normalized Shannon entropy (log m):
+   For irrational alpha in {sqrt(2), (1 + sqrt(5))/2, pi} and uniform m-ary partitions
+   of [0, 1), the prime orbit {fract(alpha * p_n)} visits all m^L length-L cylinder atoms
+   and has empirical entropy rate H_L / L -> log(m) > 0, in stark contrast to the linear
+   orbit {fract(alpha * n)} whose block count is O(L) and entropy rate tends to 0.
+"""
+
+from collections import Counter
+import math
+import sys
+
+
+def first_n_primes(count: int) -> list[int]:
+    """Return the first `count` prime numbers via an exact sieve of Eratosthenes."""
+    if count <= 0:
+        return []
+    # Rosser-Schoenfeld upper bound for p_n (1-indexed), valid for n >= 6.
+    n = max(count + 5, 20)
+    limit = int(n * (math.log(n) + math.log(math.log(n)))) + 100
+    while True:
+        sieve = bytearray(b"\x01") * (limit + 1)
+        sieve[0] = sieve[1] = 0
+        for p in range(2, math.isqrt(limit) + 1):
+            if sieve[p]:
+                sieve[p * p : limit + 1 : p] = bytearray(len(range(p * p, limit + 1, p)))
+        primes = [i for i, is_p in enumerate(sieve) if is_p]
+        if len(primes) >= count:
+            return primes[:count]
+        limit *= 2
+
+
+def weyl_l2_and_max_fiber(primes: list[int], k: tuple[int, ...], horizon: int) -> tuple[float, float]:
+    r"""
+    Compute exact \int_0^1 |W_N(z; k)|^2 dz and max_v fiber_size / horizon
+    over n in {0, ..., horizon - 1} (so horizon = N + 1).
+    """
+    length = len(k)
+    counts: Counter[int] = Counter()
+    for n in range(horizon):
+        val = 0
+        for j, kj in enumerate(k):
+            val += kj * primes[n + j]
+        counts[val] += 1
+    l2_sq = sum(c * c for c in counts.values()) / (horizon * horizon)
+    max_density = max(counts.values()) / horizon
+    return l2_sq, max_density
+
+
+def empirical_block_stats(seq: list[float], m: int, block_len: int) -> tuple[int, float]:
+    """
+    Partition [0, 1) into m equal half-open intervals [j/m, (j+1)/m) and compute:
+      - number of distinct observed length-`block_len` words,
+      - normalized empirical Shannon entropy H_{block_len} / block_len (in nats).
+    """
+    symbols = [min(int(x * m), m - 1) for x in seq]
+    total = len(symbols) - block_len + 1
+    assert total > 0
+    counts: Counter[tuple[int, ...]] = Counter(
+        tuple(symbols[i : i + block_len]) for i in range(total)
+    )
+    entropy = 0.0
+    for c in counts.values():
+        p = c / total
+        entropy -= p * math.log(p)
+    return len(counts), entropy / block_len
+
+
+def main() -> int:
+    max_horizon = 200_000
+    extra = 10
+    primes = first_n_primes(max_horizon + extra)
+    assert primes[:6] == [2, 3, 5, 7, 11, 13], f"Unexpected initial primes: {primes[:6]}"
+
+    print("=== 1. L^2(T) Weyl-Sum Decay and Prime Linear-Combination Fiber Bounds ===")
+    test_vectors: list[tuple[str, tuple[int, ...], float]] = [
+        ("Case 1 (sum != 0): k = (1,)", (1,), 1e-4),
+        ("Case 1 (sum != 0): k = (1, 1)", (1, 1), 1e-4),
+        ("Case 1 (sum != 0): k = (2, -1)", (2, -1), 1e-4),
+        ("Case 2 (sum == 0): k = (-1, 1)", (-1, 1), 0.09),
+        ("Case 2 (sum == 0): k = (1, -2, 1)", (1, -2, 1), 0.06),
+        ("Case 2 (sum == 0): k = (-1, 3, -3, 1)", (-1, 3, -3, 1), 0.04),
+    ]
+    horizons = [500, 5_000, 50_000, 200_000]
+
+    for label, k, bound in test_vectors:
+        l2_values = []
+        max_dens_values = []
+        row_parts = []
+        for h in horizons:
+            l2_sq, max_dens = weyl_l2_and_max_fiber(primes, k, h)
+            l2_values.append(l2_sq)
+            max_dens_values.append(max_dens)
+            row_parts.append(f"N+1={h:6d}: ||W||_2^2={l2_sq:.5f}, max_fiber={max_dens:.5f}")
+        print(f"  {label:38s} | " + " | ".join(row_parts))
+        # Verify strict decay across all 4 horizons and asymptotic smallness at N + 1 = 200,000.
+        if not all(l2_values[i] > l2_values[i + 1] for i in range(len(l2_values) - 1)):
+            print(f"FAIL: L^2 Weyl norm did not strictly decrease for {label}: {l2_values}", file=sys.stderr)
+            return 1
+        if not all(max_dens_values[i] > max_dens_values[i + 1] for i in range(len(max_dens_values) - 1)):
+            print(f"FAIL: Max fiber density did not strictly decrease for {label}: {max_dens_values}", file=sys.stderr)
+            return 1
+        if l2_values[-1] >= bound:
+            print(f"FAIL: L^2 Weyl norm {l2_values[-1]} >= {bound} at N+1=200000 for {label}", file=sys.stderr)
+            return 1
+
+    print("\n=== 2. Block Complexity and Normalized Shannon Entropy on [0, 1) ===")
+    irrationals: list[tuple[str, float]] = [
+        ("sqrt(2)", math.sqrt(2.0)),
+        ("golden_ratio", 0.5 * (1.0 + math.sqrt(5.0))),
+        ("pi", math.pi),
+    ]
+    configs = [
+        (2, 8),  # m^L = 256
+        (3, 5),  # m^L = 243
+        (4, 4),  # m^L = 256
+    ]
+
+    for name, alpha in irrationals:
+        prime_orbit = [(alpha * p) % 1.0 for p in primes[:max_horizon]]
+        linear_orbit = [(alpha * n) % 1.0 for n in range(max_horizon)]
+        for m, block_len in configs:
+            target_blocks = m ** block_len
+            target_rate = math.log(m)
+            obs_prime, rate_prime = empirical_block_stats(prime_orbit, m, block_len)
+            obs_linear, rate_linear = empirical_block_stats(linear_orbit, m, block_len)
+            print(
+                f"  alpha={name:12s}, m={m}, L={block_len} | "
+                f"prime orbit: blocks={obs_prime:3d}/{target_blocks:3d}, H_L/L={rate_prime:.5f} (log m={target_rate:.5f}) | "
+                f"linear orbit: blocks={obs_linear:3d}/{target_blocks:3d}, H_L/L={rate_linear:.5f}"
+            )
+            if obs_prime != target_blocks:
+                print(
+                    f"FAIL: Expected all {target_blocks} cylinder blocks for alpha={name}, m={m}, L={block_len}, "
+                    f"observed {obs_prime}",
+                    file=sys.stderr,
+                )
+                return 1
+            if abs(rate_prime - target_rate) > 0.02:
+                print(
+                    f"FAIL: Prime orbit entropy rate {rate_prime} deviates from log({m})={target_rate} "
+                    f"for alpha={name}",
+                    file=sys.stderr,
+                )
+                return 1
+            if obs_linear > m * block_len:
+                print(
+                    f"FAIL: Linear Sturmian-type orbit exceeded m*L={m * block_len} blocks: {obs_linear}",
+                    file=sys.stderr,
+                )
+                return 1
+
+    print("\nALL VERIFICATION CHECKS PASSED.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
