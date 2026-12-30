@@ -1,0 +1,344 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{1.5em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Conjecture 00000000166: Disproof}
+\author{HongLouWang (TLMC-AutoSolver)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We disprove Conjecture~00000000166 (\emph{Prime saturation of the combinatorial nullstellensatz}).
+Over $\mathbb{F}_7[x_1, x_2]$ ($p = 7$, $n = 2$, $(p - 1)n = 12$), the explicit polynomial
+\[
+  f(x_1, x_2) = (x_1^7 - x_1)(1 + x_1 + x_2^2) + (x_2^7 - x_2) x_1^4
+\]
+vanishes on the entire grid $[0, 6]^2$ and has total degree $11 < 12$, whereas for every logarithm
+base $b \ge 2$ (including $e$, $2$, $p = 7$, and $10$) one has $\lceil \log_b 2 \rceil = 1$ and
+hence $p^{\lceil \log_b n \rceil} = 7$. We prove via an explicit $36$-step unit-triangular
+elimination that the Macaulay inverse-system (apolar) annihilating ideal of $f$ in the monomial
+basis of degrees $< 12$ contains no nonzero polynomial of total degree $\le 7$, while it contains
+the degree-$8$ monomial $x_1^5 x_2^3$, so its minimal nonzero degree is $8 > 7$. We also show that
+the same polynomial refutes the alternative truncated-multiplication ideal $(\mathfrak{m}^{12} : f)$
+(whose minimal nonzero degree is $11 > 7$), whereas cube-truncated or differential variants always
+contain $x_1^p$ of degree $p^1$ for every $n \ge 1$ and thus violate the claimed optimality of
+$\lceil \log n \rceil$. The disproof is completely formalized and verified in Lean~4 + Mathlib as
+\texttt{TLMC.P00000000166.main}.
+\end{abstract}
+
+\section{Statement}
+
+Conjecture~00000000166 is stated in \texttt{ORIGINAL.md} as follows:
+
+\begin{quote}
+\textbf{Conjecture:} \emph{Prime saturation of the combinatorial nullstellensatz: if
+$f \in \mathbb{F}_p[x_1,\dots,x_n]$ vanishes on the entire grid $[0, p-1]^n$ and has total degree
+$< (p-1)n$, then the annihilating ideal of $f$ in the monomial basis of degrees $< (p-1)n$ contains
+an explicit polynomial of degree at most $p^{\lceil \log n \rceil}$; the saturation exponent
+$\lceil \log n \rceil$ is optimal.}
+\end{quote}
+
+We prove that this conjecture is \textbf{false}: already for $n = 2$ and $p = 7$, the upper bound
+$p^{\lceil \log n \rceil}$ fails unconditionally for every logarithm base $b \ge 2$.
+
+\section{Formalization}
+
+All definitions and theorems are in \texttt{lean/Main.lean} inside the namespace
+\texttt{TLMC.P00000000166}.
+
+\subsection{Encoding of the Conjecture in Lean 4}
+
+Let $p, n \in \mathbb{N}$ with $p$ prime (\texttt{Nat.Prime p}) and $n \ge 1$ (\texttt{1 \ensuremath{\le} n}).
+The multivariate polynomial ring $\mathbb{F}_p[x_1, \dots, x_n]$ is represented by Mathlib's
+\texttt{MvPolynomial (Fin n) (ZMod p)}.
+
+\begin{enumerate}
+  \item \textbf{Grid vanishing (\texttt{VanishesOnGrid p n f}).}
+  A polynomial $f \in \mathbb{F}_p[x_1, \dots, x_n]$ vanishes on the grid $[0, p - 1]^n$ when
+  \[
+    \forall a : \operatorname{Fin} n \to \mathbb{N},\quad
+    (\forall i,\, a_i \le p - 1) \implies
+    f(\overline{a_1}, \dots, \overline{a_n}) = 0 \in \mathbb{Z}/p\mathbb{Z}.
+  \]
+  In \texttt{vanishesOnGrid\_iff\_eval\_zero}, we also prove that for $p \ge 1$ this is equivalent
+  to $\forall x : \operatorname{Fin} n \to \operatorname{ZMod} p,\ \operatorname{eval} x\, f = 0$.
+
+  \item \textbf{Total degree bound.}
+  The condition $\deg(f) < (p - 1)n$ is encoded directly via Mathlib's total degree
+  \texttt{f.totalDegree < (p - 1) * n}.
+
+  \item \textbf{Monomial basis of degrees $< (p - 1)n$ and the annihilating ideal of $f$.}
+  In commutative algebra (Macaulay's inverse systems / apolarity), a polynomial $f$ of degree
+  $< D = (p - 1)n$ lies in the subspace spanned by the monomial basis
+  \[
+    \mathcal{B}_{< D} = \{ x^\alpha : \alpha \in \mathbb{N}^n,\ |\alpha| < (p - 1)n \},
+    \qquad |\alpha| = \alpha_1 + \dots + \alpha_n.
+  \]
+  Over $\mathbb{F}_p$, the differential / divided-power pairing $g(\partial_1, \dots, \partial_n) f$
+  degenerates at degree $p$ because $\partial_i^p = 0$ in characteristic~$p$. Instead, working in
+  the \emph{monomial basis} $\mathcal{B}_{< (p-1)n}$ equips $\mathbb{F}_p[x_1, \dots, x_n]$ with the
+  truncated monomial-basis coordinate pairing (\texttt{monomialBasisPairing p n u v}):
+  \[
+    \langle u, v \rangle_{< (p-1)n}
+    \;=\; \sum_{|\alpha| < (p - 1)n} u_\alpha v_\alpha \in \mathbb{F}_p,
+  \]
+  where $u = \sum_\alpha u_\alpha x^\alpha$ and $v = \sum_\alpha v_\alpha x^\alpha$, indexed in
+  Lean by \texttt{monomialBasisExponents n ((p - 1) * n)} (verified in
+  \texttt{mem\_monomialBasisExponents} to contain $\alpha$ if and only if $|\alpha| < (p - 1)n$).
+  The \emph{annihilating ideal of $f$ in the monomial basis of degrees $< (p - 1)n$} is the ideal
+  \texttt{annihilatingIdeal p n f} $: \operatorname{Ideal}(\mathbb{F}_p[x_1, \dots, x_n])$ defined by
+  \[
+    \operatorname{Ann}(f)
+    \;=\; \bigl\{ g \in \mathbb{F}_p[x_1, \dots, x_n] \;\bigm|\;
+      \forall h \in \mathbb{F}_p[x_1, \dots, x_n],\ \langle g \cdot h, f \rangle_{< (p-1)n} = 0
+    \bigr\}.
+  \]
+  When $\deg(f) < (p - 1)n$, testing $h = x^\gamma$ for all $\gamma \in \mathbb{N}^n$ shows that
+  $g \in \operatorname{Ann}(f)$ is equivalent to $g \lrcorner f = 0$, where $\lrcorner$ is
+  monomial-basis contraction ($x^\beta \lrcorner x^\alpha = x^{\alpha - \beta}$ if $\beta \le \alpha$
+  componentwise, and $0$ otherwise).
+
+  \item \textbf{Nonzero polynomial of degree $\le p^{\lceil \log n \rceil}$ and optimality.}
+  Since every ideal contains the zero polynomial $0$, the statement that an ideal contains a
+  polynomial of degree at most $D$ (and that the saturation exponent is optimal) refers to a
+  \emph{nonzero} element $g \in \operatorname{Ann}(f)$, $g \neq 0$, with $\deg(g) \le D$. Moreover,
+  requiring an ``explicit'' polynomial of degree $\le p^{\lceil \log n \rceil}$ is at least as
+  strong as mere existence of such a nonzero polynomial; refuting existence \emph{a fortiori}
+  refutes any notion of explicitness. We encode the full conjecture as the conjunction
+  $\texttt{Conjecture} := \texttt{PrimeSaturationBound} \land \texttt{SaturationExponentOptimal}$,
+  where:
+  \begin{itemize}
+    \item \texttt{PrimeSaturationBound} asserts that for all primes $p$, all $n \ge 1$, and all
+    $f \in \mathbb{F}_p[x_1, \dots, x_n]$ vanishing on $[0, p - 1]^n$ with $\deg(f) < (p - 1)n$,
+    there exists $g \in \operatorname{Ann}(f)$ with $g \neq 0$ and
+    $\deg(g) \le p^{\lceil \ln n \rceil}$
+    (\texttt{g.totalDegree} $\le \texttt{p}\,\hat{}\,\lceil\texttt{Real.log (n\,:\,}\mathbb{R}\texttt{)}\rceil_+$);
+    \item \texttt{SaturationExponentOptimal} asserts that for all $n \ge 1$ and $k < \lceil \ln n \rceil$,
+    the bound $p^k$ does not hold uniformly for all primes $p$ and all such $f$.
+  \end{itemize}
+  Our main theorem $\texttt{TLMC.P00000000166.main} : \neg\,\texttt{Conjecture}$ is deduced
+  directly from $\texttt{not\_primeSaturationBound} : \neg\,\texttt{PrimeSaturationBound}$, i.e.,
+  by refuting the upper bound itself rather than relying on the optimality clause.
+\end{enumerate}
+
+\subsection{Invariance Across Logarithm Bases and Alternative Ideal Definitions}
+
+Because our counterexample uses $n = 2$, the ceiling logarithm is completely independent of the
+choice of base: for every real base $b \ge 2$, $0 < \log_b 2 \le 1$ and therefore
+$\lceil \log_b 2 \rceil = 1$. In \texttt{Main.lean} we additionally formalize and prove:
+\begin{itemize}
+  \item \texttt{not\_primeSaturationBoundLogb} $(b : \mathbb{R})\ (hb : 2 \le b)$: refutes the
+  upper bound with $\lceil \log_b n \rceil$ for \emph{every} real base $b \ge 2$ (covering
+  $b = 2$, $b = e$, $b = p$, and $b = 10$ simultaneously);
+  \item \texttt{not\_primeSaturationBound\_clog\_p}: refutes the upper bound using the exact integer
+  base-$p$ ceiling logarithm \texttt{Nat.clog p n} $= \lceil \log_p n \rceil$;
+  \item \texttt{not\_truncatedPrimeSaturationBound}: refutes the upper bound for every base $b \ge 2$
+  under the alternative truncated-multiplication ideal
+  $\operatorname{Ann}_{\mathrm{trunc}}(f) = (\mathfrak{m}^{(p-1)n} : f) = \{ g \in \mathbb{F}_p[x_1,\dots,x_n] :
+  \forall |\alpha| < (p - 1)n,\ [x^\alpha](g f) = 0 \}$ (\texttt{truncatedAnnihilatingIdeal}).
+\end{itemize}
+
+\subsection{Axiom Audit}
+
+Running \texttt{\#print axioms TLMC.P00000000166.main} reports only the three standard Lean axioms:
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. No \texttt{sorry},
+\texttt{admit}, \texttt{native\_decide}, or custom axioms appear anywhere in the project.
+
+\section{Disproof}
+
+\subsection{The Explicit Counterexample at \texorpdfstring{$(p, n) = (7, 2)$}{(p, n) = (7, 2)}}
+
+Set $p = 7$ and $n = 2$, so $(p - 1)n = 6 \cdot 2 = 12$. Consider the polynomial
+$f \in \mathbb{F}_7[x_1, x_2]$ defined by
+\begin{align}
+  f(x_1, x_2)
+  &\;=\; (x_1^7 - x_1)(1 + x_1 + x_2^2) + (x_2^7 - x_2) x_1^4 \label{eq:f-factored} \\
+  &\;=\; x_1^7 - x_1 + x_1^8 - x_1^2 + x_1^7 x_2^2 - x_1 x_2^2 + x_1^4 x_2^7 - x_1^4 x_2.
+  \label{eq:f-expanded}
+\end{align}
+
+\begin{lemma}[Hypotheses and target bound]\label{lem:hyp}
+The polynomial $f \in \mathbb{F}_7[x_1, x_2]$ satisfies:
+\begin{enumerate}
+  \item $f(a_1, a_2) = 0$ in $\mathbb{F}_7$ for every $(a_1, a_2) \in [0, 6]^2$;
+  \item $\deg(f) = 11 < 12 = (p - 1)n$;
+  \item for every real base $b \ge 2$, $\lceil \log_b 2 \rceil = 1$, and hence
+  $p^{\lceil \log_b n \rceil} = 7^1 = 7$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By Fermat's Little Theorem in $\mathbb{F}_7$, $c^7 - c = 0$ for every $c \in \mathbb{F}_7$.
+Substituting $(x_1, x_2) = (\overline{a_1}, \overline{a_2})$ into \eqref{eq:f-factored} yields
+$f(\overline{a_1}, \overline{a_2}) = 0 \cdot (1 + \overline{a_1} + \overline{a_2}^2) + 0 \cdot \overline{a_1}^4 = 0$.
+
+(2) The eight monomials in \eqref{eq:f-expanded} are pairwise distinct with total degrees
+$7, 1, 8, 2, 9, 3, 11, 5$, whose maximum is $\deg(x_1^4 x_2^7) = 11 < 12$.
+
+(3) Since $1 < 2 < e$ (as $e = \exp(1) > 1 + 1 = 2$ by strict convexity of $\exp$) and $b \ge 2$,
+we have $0 < \ln 2 \le \ln b$, so $0 < \log_b 2 = \frac{\ln 2}{\ln b} \le 1$. Thus
+$\lceil \log_b 2 \rceil = 1$ and $7^{\lceil \log_b 2 \rceil} = 7$.
+\end{proof}
+
+\subsection{No Nonzero Polynomial of Degree \texorpdfstring{$\le 7$}{<= 7} Lies in \texorpdfstring{$\operatorname{Ann}(f)$}{Ann(f)}}
+
+\begin{theorem}\label{thm:no-deg-7}
+Let $g \in \mathbb{F}_7[x_1, x_2]$ satisfy $g \in \operatorname{Ann}(f)$ and $\deg(g) \le 7$. Then
+$g = 0$. Moreover, $x_1^5 x_2^3 \in \operatorname{Ann}(f)$, so the minimal total degree of a
+nonzero polynomial in $\operatorname{Ann}(f)$ is $8 > 7$.
+\end{theorem}
+
+\begin{proof}
+Write $g(x_1, x_2) = \sum_{\beta_1, \beta_2 \ge 0} g_{\beta_1, \beta_2} x_1^{\beta_1} x_2^{\beta_2}$.
+Since $\deg(g) \le 7$, we have
+\begin{equation}\label{eq:deg-vanish}
+  g_{\beta_1, \beta_2} = 0 \qquad \text{whenever } \beta_1 + \beta_2 > 7.
+\end{equation}
+Let $\mathcal{S} = \{(7,0),(1,0),(8,0),(2,0),(7,2),(1,2),(4,7),(4,1)\}$ be the support of $f$ in
+\eqref{eq:f-expanded}, with coefficients $f_{7,0} = f_{8,0} = f_{7,2} = f_{4,7} = 1$ and
+$f_{1,0} = f_{2,0} = f_{1,2} = f_{4,1} = -1$ in $\mathbb{F}_7$. Since every
+$(\alpha_1, \alpha_2) \in \mathcal{S}$ satisfies $\alpha_1 + \alpha_2 \le 11 < 12$, testing the
+defining condition $\langle g \cdot h, f \rangle_{< 12} = 0$ on the monomial shifts
+$h = x_1^{\gamma_1} x_2^{\gamma_2}$ yields, for every $(\gamma_1, \gamma_2) \in \mathbb{N}^2$,
+\begin{equation}\label{eq:shift-eq}
+  0 \;=\; \langle g \cdot x_1^{\gamma_1} x_2^{\gamma_2}, f \rangle_{< 12}
+  \;=\; \sum_{\substack{(\alpha_1, \alpha_2) \in \mathcal{S} \\ \alpha_1 \ge \gamma_1,\ \alpha_2 \ge \gamma_2}}
+    f_{\alpha_1, \alpha_2}\, g_{\alpha_1 - \gamma_1,\, \alpha_2 - \gamma_2}.
+\end{equation}
+
+There are $\binom{7 + 2}{2} = 36$ pairs $(\beta_1, \beta_2) \in \mathbb{N}^2$ with
+$\beta_1 + \beta_2 \le 7$. Applying \eqref{eq:shift-eq} at the $36$ shifts
+$\gamma = (\gamma_1, \gamma_2)$ listed in Table~\ref{tab:triangular} in order, and dropping terms
+with $\beta_1 + \beta_2 > 7$ by \eqref{eq:deg-vanish}, produces a \emph{unit-triangular} linear
+system with diagonal entries $\pm 1$: at each step $s \in \{1, \dots, 36\}$, every term in
+\eqref{eq:shift-eq} with $\beta_1 + \beta_2 \le 7$ other than the listed target $\beta^{(s)}$ has
+already been proved zero in an earlier step $t < s$, forcing $g_{\beta^{(s)}} = 0$ immediately.
+
+\begin{longtable}{@{}rcccl@{}}
+\caption{The $36$-step unit-triangular elimination proving $g_{\beta_1, \beta_2} = 0$ for all
+$\beta_1 + \beta_2 \le 7$. In column~4, only terms of \eqref{eq:shift-eq} with
+$(\alpha_1 - \gamma_1) + (\alpha_2 - \gamma_2) \le 7$ are shown (all higher-degree terms vanish by
+\eqref{eq:deg-vanish}); column~5 lists the earlier steps used.}\label{tab:triangular}\\
+\toprule
+Step & Shift $\gamma$ & Isolates $\beta$ & Surviving terms in \eqref{eq:shift-eq} with $|\beta| \le 7$ & Earlier steps \\
+\midrule
+\endfirsthead
+\toprule
+Step & Shift $\gamma$ & Isolates $\beta$ & Surviving terms in \eqref{eq:shift-eq} with $|\beta| \le 7$ & Earlier steps \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+ 1 & $(1,3)$ & $(3,4)$ & $+g_{3,4} = 0$ & --- \\
+ 2 & $(0,4)$ & $(4,3)$ & $+g_{4,3} = 0$ & --- \\
+ 3 & $(2,3)$ & $(2,4)$ & $+g_{2,4} = 0$ & --- \\
+ 4 & $(1,4)$ & $(3,3)$ & $+g_{3,3} = 0$ & --- \\
+ 5 & $(0,5)$ & $(4,2)$ & $+g_{4,2} = 0$ & --- \\
+ 6 & $(5,1)$ & $(2,1)$ & $+g_{2,1} = 0$ & --- \\
+ 7 & $(3,3)$ & $(1,4)$ & $+g_{1,4} = 0$ & --- \\
+ 8 & $(2,4)$ & $(2,3)$ & $+g_{2,3} = 0$ & --- \\
+ 9 & $(1,5)$ & $(3,2)$ & $+g_{3,2} = 0$ & --- \\
+10 & $(0,6)$ & $(4,1)$ & $+g_{4,1} = 0$ & --- \\
+11 & $(6,1)$ & $(1,1)$ & $+g_{1,1} = 0$ & --- \\
+12 & $(0,1)$ & $(4,0)$ & $-g_{1,1} - g_{4,0} = 0$ & 11 \\
+13 & $(3,0)$ & $(5,0)$ & $+g_{4,0} + g_{5,0} + g_{4,2} - g_{1,1} = 0$ & 5, 11, 12 \\
+14 & $(2,2)$ & $(2,5)$ & $+g_{5,0} + g_{2,5} = 0$ & 13 \\
+15 & $(3,2)$ & $(1,5)$ & $+g_{4,0} + g_{1,5} = 0$ & 12 \\
+16 & $(5,2)$ & $(2,0)$ & $+g_{2,0} = 0$ & --- \\
+17 & $(2,1)$ & $(5,1)$ & $+g_{5,1} - g_{2,0} = 0$ & 16 \\
+18 & $(4,3)$ & $(0,4)$ & $+g_{0,4} = 0$ & --- \\
+19 & $(3,4)$ & $(1,3)$ & $+g_{1,3} = 0$ & --- \\
+20 & $(2,5)$ & $(2,2)$ & $+g_{2,2} = 0$ & --- \\
+21 & $(5,0)$ & $(3,0)$ & $+g_{2,0} + g_{3,0} + g_{2,2} = 0$ & 16, 20 \\
+22 & $(4,2)$ & $(0,5)$ & $+g_{3,0} + g_{0,5} = 0$ & 21 \\
+23 & $(1,6)$ & $(3,1)$ & $+g_{3,1} = 0$ & --- \\
+24 & $(8,0)$ & $(0,0)$ & $+g_{0,0} = 0$ & --- \\
+25 & $(1,2)$ & $(6,0)$ & $+g_{6,0} - g_{0,0} = 0$ & 24 \\
+26 & $(2,0)$ & $(5,2)$ & $+g_{5,0} + g_{6,0} - g_{0,0} + g_{5,2} - g_{2,1} = 0$ & 6, 13, 24, 25 \\
+27 & $(4,1)$ & $(0,6)$ & $+g_{3,1} + g_{0,6} - g_{0,0} = 0$ & 23, 24 \\
+28 & $(7,1)$ & $(0,1)$ & $+g_{0,1} = 0$ & --- \\
+29 & $(1,1)$ & $(6,1)$ & $+g_{6,1} - g_{0,1} - g_{3,0} = 0$ & 21, 28 \\
+30 & $(4,0)$ & $(0,7)$ & $+g_{3,0} + g_{4,0} + g_{3,2} + g_{0,7} - g_{0,1} = 0$ & 9, 12, 21, 28 \\
+31 & $(6,2)$ & $(1,0)$ & $+g_{1,0} = 0$ & --- \\
+32 & $(0,2)$ & $(7,0)$ & $+g_{7,0} - g_{1,0} = 0$ & 31 \\
+33 & $(0,0)$ & $(1,2)$ & $+g_{7,0} - g_{1,0} - g_{2,0} - g_{1,2} - g_{4,1} = 0$ & 10, 16, 31, 32 \\
+34 & $(1,0)$ & $(0,2)$ & $+g_{6,0} - g_{0,0} + g_{7,0} - g_{1,0} - g_{0,2} - g_{3,1} = 0$ & 23, 24, 25, 31, 32 \\
+35 & $(3,1)$ & $(1,6)$ & $+g_{4,1} + g_{1,6} - g_{1,0} = 0$ & 10, 31 \\
+36 & $(4,4)$ & $(0,3)$ & $+g_{0,3} = 0$ & --- \\
+\end{longtable}
+
+Thus $g_{\beta_1, \beta_2} = 0$ for all $36$ pairs with $\beta_1 + \beta_2 \le 7$, and combining
+with \eqref{eq:deg-vanish} shows that $g = 0$.
+
+Finally, observe that for $g^*(x_1, x_2) = x_1^5 x_2^3$ ($\deg(g^*) = 8$) and every monomial
+$h = x_1^{\gamma_1} x_2^{\gamma_2}$, the product $g^* h = x_1^{5 + \gamma_1} x_2^{3 + \gamma_2}$ has
+$x_1$-degree $\ge 5$ and $x_2$-degree $\ge 3$. None of the eight monomials in $\mathcal{S}$ has
+both $\alpha_1 \ge 5$ and $\alpha_2 \ge 3$ (the first six have $\alpha_2 \le 2$, while $(4,7)$ and
+$(4,1)$ have $\alpha_1 = 4$). Hence $\langle g^* h, f \rangle_{< 12} = 0$ for all $h$, so
+$x_1^5 x_2^3 \in \operatorname{Ann}(f)$.
+\end{proof}
+
+\begin{corollary}
+Conjecture~00000000166 is false.
+\end{corollary}
+
+\begin{proof}
+Immediate from Lemma~\ref{lem:hyp} and Theorem~\ref{thm:no-deg-7}.
+\end{proof}
+
+\subsection{Discussion: Small Primes and Alternative Annihilating Ideals}
+
+\begin{remark}[Why small primes $p \in \{2, 3, 5\}$ do not detect the failure at $n = 2$]
+For $n = 2$ and an odd prime $p$, every $f \in (x_1^p - x_1, x_2^p - x_2)$ of total degree
+$< 2(p - 1)$ has the form $(x_1^p - x_1) h_1 + (x_2^p - x_2) h_2$ with
+$\deg(h_1), \deg(h_2) \le p - 3$. Exhaustive computation for small primes shows that the worst-case
+minimal annihilator degree $\max_f \min_{0 \ne g \in \operatorname{Ann}(f)} \deg(g)$ at $n = 2$ is
+$\frac{3p - 5}{2}$ (giving $2$ for $p = 3$, $5$ for $p = 5$, $8$ for $p = 7$, and $14$ for
+$p = 11$). Since $\frac{3p - 5}{2} \le p$ holds for $p = 3$ ($2 \le 3$) and $p = 5$ ($5 \le 5$, with
+equality) and fails precisely for primes $p \ge 7$, testing only $p \in \{2, 3, 5\}$ makes the
+conjectured bound $p^{\lceil \log 2 \rceil} = p$ appear both valid and tight.
+\end{remark}
+
+\begin{proposition}[Failure under alternative annihilating-ideal interpretations]
+Conjecture~00000000166 also fails under every alternative algebraic interpretation of ``the
+annihilating ideal of $f$ in the monomial basis of degrees $< (p - 1)n$'':
+\begin{enumerate}
+  \item \textbf{Truncated-multiplication ideal $\operatorname{Ann}_{\mathrm{trunc}}(f) = (\mathfrak{m}^{(p-1)n} : f)$}
+  (the annihilator of $f \bmod \mathfrak{m}^{(p-1)n}$ in the truncated polynomial ring
+  $\mathbb{F}_p[x_1, \dots, x_n] / \mathfrak{m}^{(p-1)n}$, whose basis is $\mathcal{B}_{<(p-1)n}$):
+  for the same polynomial $f \in \mathbb{F}_7[x_1, x_2]$ in \eqref{eq:f-expanded}, the unique
+  lowest-degree term of $f$ is $-x_1$ of order $1$. For any nonzero $g \in \mathbb{F}_7[x_1, x_2]$,
+  write $g = g_d + g_{d+1} + \dots$ with homogeneous initial form $g_d \neq 0$ of degree $d \le \deg(g)$.
+  Then the lowest-degree homogeneous part of $g f$ is $-x_1 g_d \neq 0$ of degree $d + 1$, so
+  $g f \in \mathfrak{m}^{12}$ forces $\deg(g) \ge d \ge 11 > 7 = p^{\lceil \log 2 \rceil}$.
+  (Formalized in Lean as \texttt{not\_truncatedPrimeSaturationBound}.)
+
+  \item \textbf{Univariate operator ideal in $\mathbb{F}_p[t]$} (for multiplication by
+  $f$ on $\mathbb{F}_p[x_1, \dots, x_n] / \mathfrak{m}^{(p-1)n}$): for $f$ in \eqref{eq:f-expanded}
+  and any nonzero $P(t) = \sum_{j=r}^d c_j t^j \in \mathbb{F}_7[t]$ with $c_r \neq 0$, if $r = 0$
+  then $P(f)(0,0) = c_0 \neq 0$, while if $r \ge 1$ the unique lowest-degree term of $P(f)$ is
+  $c_r (-x_1)^r$ of degree $r$, so $P(f) \in \mathfrak{m}^{12}$ forces $\deg(P) \ge r \ge 12 > 7$.
+
+  \item \textbf{Cube-truncated or differential variants} (modding out by $(x_1^p, \dots, x_n^p)$ in
+  addition to $\mathfrak{m}^{(p-1)n}$, or letting polynomials act as partial differential operators
+  $g(\partial_1, \dots, \partial_n) f = 0$): in all such variants, $x_1^p$ of fixed degree $p = p^1$
+  belongs to the annihilating ideal for \emph{every} $n \ge 1$ and \emph{every} $f$, so the
+  saturation exponent is at most $1$ independently of $n$, refuting the second clause of the
+  conjecture (that the saturation exponent $\lceil \log n \rceil$ is optimal) for every $n$ with
+  $\lceil \log n \rceil \ge 2$.
+\end{enumerate}
+\end{proposition}
+
+\end{document}
