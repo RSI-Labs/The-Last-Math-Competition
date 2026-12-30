@@ -1,0 +1,484 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\sloppy
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Conjecture 00000000158: Proof}
+\author{HongLouWang (TLMC-AutoSolver)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove Conjecture~00000000158 in the affirmative: there exist infinitely many pairwise
+non-isotopic knots in $\mathbb{R}^3$ (or $S^3$) whose normalized Alexander polynomial
+$\Delta_K(t) \in \mathbb{Z}[t]$ has every coefficient $c_0, c_1, \dots, c_{\deg \Delta_K}$ equal to
+$\pm p$ for a prime number $p$ (with no zero coefficients). Specifically, for every integer
+$d \ge 1$, the closure $K_{d-1}$ of the $3$-strand braid
+\[
+  \beta_d \;=\; \sigma_1^{2d+1}\sigma_2\sigma_1^{-1}\sigma_2 \;\in\; B_3
+\]
+(which is the alternating $2$-bridge double-twist knot $C(2d, 3)$ of fraction $(6d+1)/3$, starting
+with the three-twist knot $5_2$ at $d = 1$, $7_3$ at $d = 2$, $9_3$ at $d = 3$, etc.) is a single-component
+knot whose normalized Alexander polynomial has degree $2d$ and is given explicitly by
+\[
+  \Delta_{K_{d-1}}(t)
+  \;=\; 2t^{2d} + \sum_{k=1}^{2d-1} (-1)^k \cdot 3t^k + 2
+  \;=\; 2t^{2d} - 3t^{2d-1} + 3t^{2d-2} - \cdots + 3t^2 - 3t + 2.
+\]
+Every coefficient of $\Delta_{K_{d-1}}(t)$ belongs to $\{+2, +3, -3\}$ (hence is $\pm$ a prime),
+$\Delta_{K_{d-1}}(1) = 1$, and because $\deg \Delta_{K_{d-1}} = 2d$ is strictly increasing with $d$,
+the knots $\{K_{d-1}\}_{d \ge 1}$ have pairwise distinct Alexander polynomials and are therefore
+pairwise non-isotopic (both as unoriented knots and as oriented knots). The entire definition of
+tame knots, Fox's free differential calculus on Artin's knot group presentation, the unreduced and
+reduced Burau representations, full Markov and orientation-reversal invariance of $\Delta_K(t)$,
+and the proof for the infinite family $\{K_{d-1}\}$ are machine-checked from first principles in
+Lean~4 + Mathlib without axioms beyond \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}.
+\end{abstract}
+
+\section{Statement}
+
+We restate Conjecture~00000000158 verbatim from \texttt{problem/ORIGINAL.md}:
+
+\begin{quote}
+\textbf{Conjecture:} There are infinitely many knots whose Alexander polynomial has all
+coefficients equal to $\pm$primes (e.g.\ $2t^2 - 3t + 2$ satisfies $\Delta(1) = 1$).
+\end{quote}
+
+\noindent
+\textbf{Verdict:} \textbf{True (Proved).}
+
+Notice that the parenthetical example $\Delta(t) = 2t^2 - 3t + 2$ with $\Delta(1) = 1$ fixes the
+classical polynomial normalization of the Alexander polynomial: for a tame knot $K \subset \mathbb{R}^3$,
+the Alexander invariant in $\mathbb{Z}[t, t^{-1}]$ (initially defined up to multiplication by units
+$\pm t^k$ of $\mathbb{Z}[t, t^{-1}]$) is uniquely normalized to an ordinary polynomial
+$\Delta_K(t) = \sum_{k=0}^{2g} c_k t^k \in \mathbb{Z}[t]$ by requiring:
+\begin{enumerate}
+  \item $\Delta_K(0) = c_0 \neq 0$ (eliminating the shift ambiguity $t^k$), and
+  \item $\Delta_K(1) = 1$ (eliminating the sign ambiguity $\pm 1$).
+\end{enumerate}
+Moreover, we prove the conjecture under the strongest reading of ``has all coefficients equal to
+$\pm$primes'': \emph{every} coefficient $c_k$ for $0 \le k \le \deg \Delta_K$ satisfies $|c_k|$
+prime (in particular, $c_k \neq 0$ for all $0 \le k \le \deg \Delta_K$, so no internal zero
+coefficients occur), and the infinitely many knots realize \emph{infinitely many distinct}
+Alexander polynomials.
+
+\section{Formalization}
+
+Because Mathlib (\texttt{v4.37.1}) does not contain a built-in knot theory library, our Lean~4
+project (\texttt{submission/lean/}) develops tame knots and their Alexander polynomial faithfully
+from first principles across four modules imported by \texttt{Main.lean}:
+
+\subsection{Tame Knots via Closed Braids and Markov Equivalence (\texttt{Main/Braid.lean})}
+
+By \textbf{Alexander's Theorem} (1923), every tame link in $\mathbb{R}^3$ (or $S^3$) is ambient
+isotopic to the closure $\widehat{\beta}$ of an $n$-strand braid $\beta \in B_n$ for some
+$n \ge 1$. Each elementary generator $\sigma_i^{\pm 1}$ ($0 \le i < n - 1$) induces the adjacent
+transposition $s_i = (i \;\; i+1) \in S_n$, extending to a homomorphism $\pi_n : B_n \to S_n$
+(\texttt{strandPerm}). Under braid closure, the connected components of $\widehat{\beta}$ correspond
+bijectively to the cycles of $\pi_n(\beta)$; hence $\widehat{\beta}$ is a \emph{knot} (a single-component
+link) if and only if $\pi_n(\beta)$ acts transitively as a single $n$-cycle on $\{0, \dots, n-1\}$
+(\texttt{IsSingleCycle}, \texttt{ClosedBraid.IsKnot}).
+
+By \textbf{Markov's Theorem} (1935), two closed braids represent ambient-isotopic oriented tame
+links in $\mathbb{R}^3$ if and only if they are related by a finite sequence of:
+\begin{enumerate}
+  \item \textbf{Artin braid group relations} (\texttt{BraidEquiv}): free-group inverse cancellation
+    $g g^{-1} = 1$, far commutativity $\sigma_i \sigma_j = \sigma_j \sigma_i$ for $|i - j| \ge 2$,
+    and the Yang--Baxter braid relation $\sigma_i \sigma_{i+1} \sigma_i = \sigma_{i+1} \sigma_i \sigma_{i+1}$;
+  \item \textbf{Markov Move~I (Conjugation / cyclic shift)}: $(n, u v) \sim (n, v u)$ in $B_n$;
+  \item \textbf{Markov Move~II (Stabilization / destabilization)}:
+    $(n, w) \sim (n + 1, \iota_n(w)\sigma_{n-1}^{\pm 1})$, including both positive and negative
+    stabilizations.
+\end{enumerate}
+To model \emph{unoriented} tame knots up to ambient isotopy, \texttt{MarkovEquiv} adjoins global
+orientation reversal $(n, w) \sim (n, w^{\mathrm{rev}})$ (reversing the traversal direction of every
+strand from top to bottom while preserving crossing over/under signs). We prove in
+\texttt{MarkovEquiv.isKnot\_iff} that every Artin relation, conjugation, $\pm$-stabilization, and
+orientation reversal preserves the single-cycle knot condition. Quotienting single-component closed
+braids (\texttt{KnotBraid}) by \texttt{MarkovEquiv} (respectively \texttt{OrientedMarkovEquiv})
+yields the type \texttt{Knot} of unoriented tame knots (respectively \texttt{OrientedKnot}).
+
+\subsection{Artin's Knot Group Presentation, Fox Calculus, and Burau (\texttt{Main/FoxBurau.lean})}
+
+Rather than postulating a matrix formula ad hoc, we derive the Alexander matrix directly from the
+fundamental group of the knot complement via \textbf{Artin's presentation} (1925) and
+\textbf{Fox's free differential calculus} (1953):
+\begin{itemize}
+  \item On Mathlib's free group $F_n = \texttt{FreeGroup (Fin n)}$ generated by meridian loops
+    $x_0, \dots, x_{n-1}$, each generator $\sigma_i^{\pm 1}$ acts as an explicit automorphism
+    (\texttt{artinGen}):
+    \[
+      \sigma_i(x_i) = x_i x_{i+1} x_i^{-1}, \quad \sigma_i(x_{i+1}) = x_i, \quad
+      \sigma_i^{-1}(x_i) = x_{i+1}, \quad \sigma_i^{-1}(x_{i+1}) = x_{i+1}^{-1} x_i x_{i+1},
+    \]
+    fixing $x_k$ for $k \notin \{i, i+1\}$. Composing along a braid word $w$ yields $\beta_w = \texttt{artinWord}\; w \in \mathrm{End}(F_n)$, and the knot group $\pi_1(\mathbb{R}^3 \setminus \widehat{w})$ has Artin presentation
+    $\langle x_0, \dots, x_{n-1} \mid r_0, \dots, r_{n-1} \rangle$ with relators
+    $r_i = x_i \cdot \beta_w(x_i)^{-1}$ (\texttt{knotRelator}).
+  \item Using the semidirect product group $\mathbb{Z}[T, T^{-1}]^\times \ltimes \mathbb{Z}[T, T^{-1}]$
+    (\texttt{FoxPair}) and the universal property \texttt{FreeGroup.lift}, we construct the
+    meridian abelianization $\epsilon : F_n \to \mathbb{Z}[T, T^{-1}]^\times$ ($x_k \mapsto T$) and
+    the abelianized Fox free derivatives $\partial_j = \frac{\partial}{\partial x_j} : F_n \to \mathbb{Z}[T, T^{-1}]$
+    (\texttt{foxDeriv}), proving $\partial_j(x_k) = \delta_{k,j}$,
+    $\partial_j(uv) = \partial_j(u) + \epsilon(u)\partial_j(v)$, and the \textbf{Fox Chain Rule}
+    (\texttt{foxDeriv\_comp}):
+    \[
+      \partial_j(\phi(u)) \;=\; \sum_{k=0}^{n-1} \partial_k(u)\,\partial_j(\phi(x_k))
+    \]
+    for every augmentation-preserving endomorphism $\phi : F_n \to F_n$.
+  \item We define the \textbf{Alexander matrix} (\texttt{alexanderMatrix}) directly as the Fox
+    Jacobian of Artin's knot group relators, $A(w)_{i,j} := \partial_j(x_i \cdot \beta_w(x_i)^{-1})$,
+    and prove via the Fox Chain Rule (\texttt{alexanderMatrix\_eq\_one\_sub\_burau}) that
+    \[
+      A(w) \;=\; I_n - \Psi_n(w),
+    \]
+    where $\Psi_n(w) \in M_n(\mathbb{Z}[T, T^{-1}])$ (\texttt{burauWord}) is the unreduced Burau
+    matrix with $2 \times 2$ crossing blocks
+    $\begin{psmallmatrix} 1-T & T \\ 1 & 0 \end{psmallmatrix}$ for $\sigma_i$ and
+    $\begin{psmallmatrix} 0 & 1 \\ T^{-1} & 1-T^{-1} \end{psmallmatrix}$ for $\sigma_i^{-1}$.
+\end{itemize}
+
+\subsection{Topological Invariance and Canonical Normalization (\texttt{Main/Alexander.lean})}
+
+Deleting row~$0$ and column~$0$ of $A(w)$ (corresponding to one redundant Wirtinger/Artin relator
+and one meridian generator) defines the $(0,0)$-cofactor
+$\texttt{alexMinor}(w) := \det(A(w)_{[1..m,\,1..m]}) \in \mathbb{Z}[T, T^{-1}]$ for $n = m + 1$
+strands. We prove in Lean~4:
+\begin{enumerate}
+  \item \texttt{BraidEquiv.alexMinor\_eq}: $\Psi_n$, and hence \texttt{alexMinor}, is invariant
+    under all Artin braid relations.
+  \item \texttt{alexMinor\_conj}: $\texttt{alexMinor}(u \mathbin{++} v) = \texttt{alexMinor}(v \mathbin{++} u)$
+    identically in $\mathbb{Z}[T, T^{-1}]$ (via change-of-basis reduction to the $m \times m$
+    reduced Burau representation $\psi_m$ and the exact factorization
+    $I_m - \psi_m(w) = M_0 \cdot A(w)_{[1..m,\,1..m]}$ with $\det M_0 \neq 0$ in the integral domain
+    $\mathbb{Z}[T, T^{-1}]$).
+  \item \texttt{alexMinor\_stab}: positive stabilization leaves \texttt{alexMinor} unchanged, while
+    negative stabilization multiplies \texttt{alexMinor} by the monomial unit $T^{-1}$.
+  \item \texttt{alexMinor\_reverse}: $\texttt{alexMinor}(w^{\mathrm{rev}}) = \texttt{alexMinor}(w)$
+    identically, using the diagonal intertwining identity
+    $\Psi_n(g)^{\mathsf{T}} D_n = D_n \Psi_n(g)$ for $D_n = \mathrm{diag}(1, T, \dots, T^{n-1})$.
+  \item \texttt{evalAtOne\_alexMinor\_eq\_one}: for \emph{every} single-cycle braid $w$ (i.e.\ every
+    knot), evaluating $\texttt{alexMinor}(w)$ at $T = 1$ yields $+1$ on the nose! Consequently,
+    $\texttt{alexMinor}(w)$ is automatically nonzero and already has the canonical $+1$ sign at $T = 1$.
+  \item \texttt{normalizeLaurent}: shifting any nonzero $f \in \mathbb{Z}[T, T^{-1}]$ by
+    $T^{-\min(\mathrm{supp}\,f)}$ produces an ordinary polynomial in $\mathbb{Z}[X]$ invariant under
+    multiplication by arbitrary powers $T^r$ ($r \in \mathbb{Z}$).
+\end{enumerate}
+Descending \texttt{normalizeLaurent (alexMinor w)} to the quotient \texttt{Knot} defines the knot
+invariant \texttt{alexanderPolynomial : Knot $\to$ Polynomial $\mathbb{Z}$}, accompanied by the
+universal sanity theorems \texttt{alexanderPolynomial\_eval\_one} ($\Delta_K(1) = 1$) and
+\texttt{alexanderPolynomial\_coeff\_zero\_ne\_zero} ($\Delta_K(0) \neq 0$) for every knot $K$.
+
+\subsection{Main Theorem Signature (\texttt{Main.lean})}
+
+The main theorem \texttt{TLMC.P00000000158.main} states (displaying Lean's Unicode tokens
+mathematically):
+\begin{quote}\ttfamily
+theorem main :\\
+\hspace*{1.5em}\{ K : Knot |\\
+\hspace*{2.5em}$\forall$ k $\le$ (alexanderPolynomial K).natDegree,\\
+\hspace*{3.5em}$\exists$ p : $\mathbb{N}$, Nat.Prime p $\land$\\
+\hspace*{4.5em}((alexanderPolynomial K).coeff k = (p : $\mathbb{Z}$) $\lor$\\
+\hspace*{5em}(alexanderPolynomial K).coeff k = -(p : $\mathbb{Z}$)) \}.Infinite
+\end{quote}
+Note that quantifying over all $0 \le k \le \texttt{natDegree}(\Delta_K)$ is essential because in
+Mathlib's \texttt{Polynomial $\mathbb{Z}$}, \texttt{P.coeff k = 0} for all $k > \texttt{P.natDegree}$;
+requiring $|c_k|$ to be prime for every $0 \le k \le \deg \Delta_K$ faithfully encodes that in
+$\Delta_K(t) = c_d t^d + \dots + c_1 t + c_0$, every coefficient from $c_0$ through $c_d$ is $\pm p$
+for a prime $p$ (and in particular nonzero). We also prove the oriented counterpart
+\texttt{TLMC.P00000000158.main\_oriented} and the explicit check
+\texttt{alexanderPolynomial\_familyKnot\_zero} confirming $\Delta_{K_0}(X) = 2X^2 - 3X + 2$,
+matching the example in \texttt{ORIGINAL.md}.
+
+\section{Proof}
+
+We now present the complete mathematical proof, following the structure formalized in
+\texttt{Main/Alexander.lean} and \texttt{Main/Family.lean}.
+
+\subsection{Step 1: Well-Definedness and Normalization of the Alexander Polynomial}
+
+Let $n = m + 1 \ge 1$ and $R = \mathbb{Z}[T, T^{-1}]$. For a braid word $w$ on $n$ strands, let
+$\Psi(w) \in M_n(R)$ be its unreduced Burau matrix and $A(w) = I_n - \Psi(w)$ be the Fox--Artin
+Alexander matrix of $\pi_1(\mathbb{R}^3 \setminus \widehat{w})$, with $(0,0)$-minor
+$\mu(w) := \det(A(w)_{[1..m,\,1..m]}) \in R$ (where the $0 \times 0$ determinant for $m = 0$ is $1$).
+
+\begin{lemma}[Markov and Orientation-Reversal Invariance]
+\label{lem:invariance}
+The minor $\mu(w) \in \mathbb{Z}[T, T^{-1}]$ satisfies:
+\begin{enumerate}
+  \item If $w_1 \equiv w_2$ modulo Artin's braid relations, then $\mu(w_1) = \mu(w_2)$.
+  \item For any $n$-strand words $u, v$, $\mu(u v) = \mu(v u)$.
+  \item For any $n$-strand word $w$, $\mu(\iota_n(w)\sigma_{n-1}) = \mu(w)$ and
+    $\mu(\iota_n(w)\sigma_{n-1}^{-1}) = T^{-1}\mu(w)$.
+  \item For any $n$-strand word $w$, $\mu(w^{\mathrm{rev}}) = \mu(w)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Direct verification on the $2 \times 2$ and $3 \times 3$ crossing blocks shows that
+$\Psi(\sigma_i)\Psi(\sigma_i^{-1}) = I_n$, $\Psi(\sigma_i)\Psi(\sigma_j) = \Psi(\sigma_j)\Psi(\sigma_i)$
+for $|i - j| \ge 2$, and $\Psi(\sigma_i)\Psi(\sigma_{i+1})\Psi(\sigma_i) = \Psi(\sigma_{i+1})\Psi(\sigma_i)\Psi(\sigma_{i+1})$.
+
+(2) Every generator matrix $\Psi(g)$ satisfies right row-sum invariance $\Psi(g)\mathbf{1} = \mathbf{1}$
+for $\mathbf{1} = (1, 1, \dots, 1)^{\mathsf{T}}$ and left weighted column-sum invariance
+$v^{\mathsf{T}}\Psi(g) = v^{\mathsf{T}}$ for $v^{\mathsf{T}} = (1, T, T^2, \dots, T^m)$: indeed, on
+strands $(i, i+1)$,
+\[
+  \begin{pmatrix} T^i & T^{i+1} \end{pmatrix}
+  \begin{pmatrix} 1 - T & T \\ 1 & 0 \end{pmatrix}
+  \;=\;
+  \begin{pmatrix} T^i - T^{i+1} + T^{i+1} & T^{i+1} \end{pmatrix}
+  \;=\;
+  \begin{pmatrix} T^i & T^{i+1} \end{pmatrix},
+\]
+and similarly for $\sigma_i^{-1}$. Thus $A(w)\mathbf{1} = 0$ and $v^{\mathsf{T}}A(w) = 0$.
+Let $P = \begin{psmallmatrix} 1 & 0 \\ \mathbf{1}_m & I_m \end{psmallmatrix} \in \mathrm{GL}_{m+1}(R)$,
+with inverse $P^{-1} = \begin{psmallmatrix} 1 & 0 \\ -\mathbf{1}_m & I_m \end{psmallmatrix}$. Since
+$\Psi(w)\mathbf{1} = \mathbf{1}$, column~$0$ of $P^{-1}\Psi(w)P$ is $(1, 0, \dots, 0)^{\mathsf{T}}$,
+so the lower-right $m \times m$ block $\psi(w) := (P^{-1}\Psi(w)P)_{[1..m,\,1..m]}$ defines a
+multiplicative group representation $\psi : B_{m+1} \to \mathrm{GL}_m(R)$. Conjugation invariance of
+the determinant therefore gives
+\[
+  \det(I_m - \psi(uv))
+  \;=\; \det\!\big(\psi(u)(I_m - \psi(vu))\psi(u)^{-1}\big)
+  \;=\; \det(I_m - \psi(vu)).
+\]
+Writing $A(w) = \begin{psmallmatrix} a_{00} & r^{\mathsf{T}} \\ c & A_{11} \end{psmallmatrix}$ where
+$A_{11} = A(w)_{[1..m,\,1..m]}$, direct block multiplication gives
+$I_m - \psi(w) = A_{11} - \mathbf{1}_m r^{\mathsf{T}}$. On the other hand, $v^{\mathsf{T}}A(w) = 0$
+on columns $1, \dots, m$ yields $r^{\mathsf{T}} + (T, T^2, \dots, T^m)A_{11} = 0$, hence
+\[
+  I_m - \psi(w) \;=\; M_0\, A_{11},
+  \qquad
+  M_0 \;:=\; I_m + \mathbf{1}_m (T, T^2, \dots, T^m).
+\]
+Note that $M_0$ is independent of $w$ and its entries lie in $\mathbb{Z}[T] \subset \mathbb{Z}[T, T^{-1}]$;
+evaluating $M_0$ at $T = 0$ yields $I_m$, whose determinant is $1 \neq 0$, so $\det(M_0) \neq 0$ in
+the integral domain $R$. Since $\det(M_0)\mu(uv) = \det(I_m - \psi(uv)) = \det(I_m - \psi(vu)) = \det(M_0)\mu(vu)$,
+cancelling $\det(M_0)$ yields $\mu(uv) = \mu(vu)$.
+
+(3) For $m = 0$, $w$ is the empty $1$-strand word with $\mu([]) = 1$, and
+$A([\sigma_0])_{1,1} = 1 - 0 = 1$, $A([\sigma_0^{-1}])_{1,1} = 1 - (1 - T^{-1}) = T^{-1}$.
+For $m = k + 1 \ge 1$, $\Psi(\iota_{m+1}(w)) = \mathrm{diag}(\Psi(w), 1)$. Right-multiplying by
+$\Psi(\sigma_m^{\pm 1})$ only modifies the last two columns ($m$ and $m+1$); in the submatrix
+$S' = A(\iota_{m+1}(w)\sigma_m^{\pm 1})_{[1..m+1,\,1..m+1]}$, adding the last column to the
+second-to-last column (an elementary column operation of determinant~$1$) transforms the bottom row
+into $(0, \dots, 0, \varepsilon)$ with $\varepsilon = 1$ (for $\sigma_m$) or $\varepsilon = T^{-1}$
+(for $\sigma_m^{-1}$), while restoring the upper-left $m \times m$ block strictly to
+$S = A(w)_{[1..m,\,1..m]}$, because $(1 - T) + T = 1$ and $0 + 1 = 1$. Cofactor expansion along the
+bottom row gives $\det(S') = \varepsilon \det(S)$.
+
+(4) Let $D_n = \mathrm{diag}(1, T, T^2, \dots, T^{n-1})$. Direct entrywise check on the $2 \times 2$
+block shows $\Psi(g)^{\mathsf{T}} D_n = D_n \Psi(g)$ for every generator $g$. By induction on $w$,
+$\Psi(w^{\mathrm{rev}})^{\mathsf{T}} D_n = D_n \Psi(w)$, hence
+$A(w^{\mathrm{rev}})^{\mathsf{T}} D_n = D_n A(w)$. Restricting to rows and columns $1, \dots, m$
+gives $S(w^{\mathrm{rev}})^{\mathsf{T}} D' = D' S(w)$ where $D' = \mathrm{diag}(T, \dots, T^m)$ has
+unit determinant $\det(D') = T^{m(m+1)/2} \neq 0$. Taking determinants and cancelling $\det(D')$
+yields $\mu(w^{\mathrm{rev}}) = \mu(w)$.
+\end{proof}
+
+\begin{lemma}[Evaluation at $T = 1$ for Knots]
+\label{lem:eval1}
+If $\pi_{m+1}(w) \in S_{m+1}$ is a single $(m+1)$-cycle, then $\mu(w)\big|_{T=1} = 1$ (and hence $\mu(w) \neq 0$).
+\end{lemma}
+
+\begin{proof}
+At $T = 1$, each $2 \times 2$ crossing block becomes $\begin{psmallmatrix} 0 & 1 \\ 1 & 0 \end{psmallmatrix}$,
+so $\Psi(w)\big|_{T=1} = P_\pi$ is the permutation matrix of $\pi = \pi_{m+1}(w)$ with entries
+$(P_\pi)_{r,c} = \delta_{\pi(r), c}$. Since $\pi$ acts transitively on $\{0, \dots, m\}$, the orbit
+map $\tau : \{0, \dots, m\} \to \{0, \dots, m\}$ given by $\tau(k) = \pi^k(0)$ cannot have any
+period $0 < d \le m$ (otherwise the entire $\mathbb{N}$-orbit of $0$ would have cardinality at most
+$d \le m < m + 1$), so $\tau$ is a bijection with $\tau(0) = 0$ and $\pi^{m+1}(0) = 0$. Thus $\tau$
+restricts to a permutation $\tau'$ of $\{1, \dots, m\}$. Reindexing both rows and columns of
+$(I_{m+1} - P_\pi)_{[1..m,\,1..m]}$ by $\tau'$ preserves the determinant; because
+$\pi(\tau(a)) = \tau(a + 1)$ for $1 \le a < m$ and $\pi(\tau(m)) = 0 \notin \{\tau(1), \dots, \tau(m)\}$,
+the reindexed matrix is upper triangular with all diagonal entries equal to $1$ (and $-1$ on the
+superdiagonal), so its determinant is~$1$.
+\end{proof}
+
+For any nonzero Laurent polynomial $f(T) = \sum_{k=k_{\min}}^{k_{\max}} a_k T^k \in \mathbb{Z}[T, T^{-1}]$
+($a_{k_{\min}} \neq 0$), shifting by $T^{-k_{\min}}$ produces the ordinary polynomial
+$\mathrm{norm}(f)(t) := T^{-k_{\min}} f(T)\big|_{T=t} \in \mathbb{Z}[t]$, which satisfies
+$\mathrm{norm}(T^r f) = \mathrm{norm}(f)$ for all $r \in \mathbb{Z}$, $\mathrm{norm}(f)(0) = a_{k_{\min}} \neq 0$,
+and $\mathrm{norm}(f)(1) = f(1)$. Combining Lemmas~\ref{lem:invariance} and~\ref{lem:eval1},
+$\Delta_{\widehat{w}}(t) := \mathrm{norm}(\mu(w))(t) \in \mathbb{Z}[t]$ is a well-defined ambient
+isotopy invariant of unoriented (and oriented) tame knots satisfying $\Delta_K(0) \neq 0$ and
+$\Delta_K(1) = 1$.
+
+\subsection{Step 2: Construction of the Infinite Knot Family and Computation of \texorpdfstring{$\Delta_{K_{d-1}}(t)$}{Delta\_\{K\_\{d-1\}\}(t)}}
+
+For each integer $d \ge 1$ (indexed in Lean by $m = d - 1 \in \mathbb{N}$), consider the $3$-strand
+braid word
+\[
+  w_{d-1} \;:=\; \sigma_1^{2d+1} \sigma_2 \sigma_1^{-1} \sigma_2 \;\in\; B_3,
+\]
+and let $K_{d-1} := \widehat{w_{d-1}}$ be its closure.
+
+\begin{proposition}[Single-Component Knot Property]
+For every $d \ge 1$, $K_{d-1}$ is a knot (i.e.\ $\widehat{w_{d-1}}$ has a single connected component).
+\end{proposition}
+
+\begin{proof}
+In $S_3$ (acting on $\{0, 1, 2\}$), $s_1 = (0 \; 1)$ has order~$2$, so $s_1^{2d+1} = s_1$. Tracing
+strands from top to bottom through $\sigma_1^{2d+1}\sigma_2\sigma_1^{-1}\sigma_2$ gives the
+permutation
+\[
+  \pi_3(w_{d-1}) \;=\; s_2 s_1 s_2 s_1^{2d+1} \;=\; (1 \; 2)(0 \; 1)(1 \; 2)(0 \; 1) \;=\; (0 \; 1 \; 2),
+\]
+which sends $0 \mapsto 1 \mapsto 2 \mapsto 0$ and is a single $3$-cycle for every $d \ge 1$.
+\end{proof}
+
+\begin{theorem}[Explicit Alexander Polynomial of $K_{d-1}$]
+\label{thm:family}
+For every integer $d \ge 1$, the normalized Alexander polynomial of $K_{d-1}$ is
+\[
+  \Delta_{K_{d-1}}(t)
+  \;=\; 1 + (1 - 2t)\sum_{j=0}^{2d-1} (-t)^j
+  \;=\; 2t^{2d} + \sum_{k=1}^{2d-1} (-1)^k \cdot 3t^k + 2.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $a_r(T) := \sum_{j=0}^{r-1} (-T)^j \in \mathbb{Z}[T]$ for $r \ge 0$ (so $a_0 = 0$ and
+$a_{r+1} = 1 - T a_r$). Since $T a_r = 1 - a_{r+1}$ and $a_{r+2} = 1 - T a_{r+1}$, we have
+\[
+  (1 - T)a_{r+1} + T a_r
+  \;=\; a_{r+1} - T a_{r+1} + (1 - a_{r+1})
+  \;=\; 1 - T a_{r+1}
+  \;=\; a_{r+2}.
+\]
+By induction on $r \ge 0$, the $3$-strand unreduced Burau power $\Psi_3(\sigma_1^r)$ is therefore
+\[
+  \Psi_3(\sigma_1^r)
+  \;=\;
+  \begin{pmatrix}
+    1 - T & T & 0 \\
+    1 & 0 & 0 \\
+    0 & 0 & 1
+  \end{pmatrix}^{\!r}
+  \;=\;
+  \begin{pmatrix}
+    a_{r+1} & 1 - a_{r+1} & 0 \\
+    a_r & 1 - a_r & 0 \\
+    0 & 0 & 1
+  \end{pmatrix}.
+\]
+Next, we compute $Q := \Psi_3(\sigma_2)\Psi_3(\sigma_1^{-1})\Psi_3(\sigma_2)$ explicitly. Since
+\[
+  \Psi_3(\sigma_2) = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1-T & T \\ 0 & 1 & 0 \end{pmatrix},
+  \qquad
+  \Psi_3(\sigma_1^{-1}) = \begin{pmatrix} 0 & 1 & 0 \\ T^{-1} & 1-T^{-1} & 0 \\ 0 & 0 & 1 \end{pmatrix},
+\]
+multiplying the three $3 \times 3$ matrices gives
+\[
+  Q \;=\;
+  \begin{pmatrix}
+    0 & 1 - T & T \\
+    T^{-1}(1-T) & (1-T)^2(1-T^{-1}) + T & (1-T)(1-T^{-1})T \\
+    T^{-1} & (1-T^{-1})(1-T) & (1-T^{-1})T
+  \end{pmatrix}.
+\]
+Now set $r = 2d + 1$, let $u := a_{2d}(T) = \sum_{j=0}^{2d-1}(-T)^j$, and note that
+$a_{2d+1} = 1 - T u$ and $1 - a_{2d+1} = T u$. In the product $M = \Psi_3(\sigma_1^{2d+1}) Q$, the
+lower-right $2 \times 2$ entries (rows $1, 2$ and columns $1, 2$, $0$-indexed) are:
+\begin{align*}
+  M_{1,1} &= (1 - Tu)(1 - T) + Tu\big((1-T)^2(1-T^{-1}) + T\big)
+           = (1 - Tu)(1 - T) + u\big((1-T)^2(T - 1) + T^2\big), \\
+  M_{1,2} &= (1 - Tu)T + Tu(1-T)(1-T^{-1})T
+           = (1 - Tu)T + u(1-T)(T - 1)T, \\
+  M_{2,1} &= (1 - T^{-1})(1 - T), \\
+  M_{2,2} &= (1 - T^{-1})T = T - 1,
+\end{align*}
+where we used $T(1 - T^{-1}) = T - 1$. Notice that in the $2 \times 2$ determinant
+$\mu(w_{d-1}) = \det\big((I_3 - M)_{[1..2,\,1..2]}\big) = (1 - M_{1,1})(1 - M_{2,2}) - M_{1,2} M_{2,1}$:
+\begin{itemize}
+  \item $1 - M_{2,2} = 1 - (T - 1) = 2 - T$,
+  \item $M_{1,2} M_{2,1} = \big((1 - Tu) + u(1 - T)(T - 1)\big) \cdot T(1 - T^{-1})(1 - T)
+    = \big((1 - Tu) - u(1 - T)^2\big)(T - 1)(1 - T)$.
+\end{itemize}
+Expanding this polynomial expression in $T$ and $u$ directly:
+\begin{align*}
+  (1 - M_{1,1}) &= 1 - (1 - T) + Tu(1 - T) + u\big((1 - T)^3 - T^2\big)
+                 = T + u(-T^3 + 3T^2 - 4T + 1), \\
+  (1 - M_{1,1})(2 - T) &= 2T - T^2 + u(T^4 - 5T^3 + 10T^2 - 9T + 2), \\
+  M_{1,2} M_{2,1} &= \big(1 - Tu - u(T^2 - 2T + 1)\big)(-T^2 + 2T - 1) \\
+                  &= (-T^2 + 2T - 1) + u(T^4 - 5T^3 + 10T^2 - 7T + 1).
+\end{align*}
+Subtracting the second line from the first cancels $T^2$, $2T$, $uT^4$, $-5uT^3$, and $10uT^2$
+identically, leaving:
+\[
+  \mu(w_{d-1}) \;=\; 1 + (1 - 2T)\,u \;=\; 1 + (1 - 2T)\sum_{j=0}^{2d-1} (-T)^j \;\in\; \mathbb{Z}[T]!
+\]
+Expanding the product with $u = \sum_{j=0}^{2d-1}(-1)^j T^j$:
+\begin{itemize}
+  \item For $k = 0$: the constant term is $1 + 1 = 2$.
+  \item For $1 \le k \le 2d - 1$: the coefficient of $T^k$ is $(-1)^k - 2(-1)^{k-1} = 3(-1)^k$.
+  \item For $k = 2d$: the coefficient of $T^{2d}$ is $-2(-1)^{2d-1} = +2$.
+\end{itemize}
+Because $\mu(w_{d-1})$ already lies in $\mathbb{Z}[T]$ with nonzero constant term $2$, its minimum
+support exponent is $\min(\mathrm{supp}\,\mu(w_{d-1})) = 0$, so
+$\Delta_{K_{d-1}}(t) = \mathrm{norm}(\mu(w_{d-1}))(t) = 2t^{2d} + \sum_{k=1}^{2d-1} 3(-1)^k t^k + 2$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}clll@{}}
+\toprule
+$d$ & Braid word $w_{d-1} \in B_3$ & Knot & Normalized Alexander polynomial $\Delta_{K_{d-1}}(t)$ \\
+\midrule
+$1$ & $\sigma_1^3 \sigma_2 \sigma_1^{-1} \sigma_2$ & $5_2 = C(2,3)$ & $2t^2 - 3t + 2$ \\
+$2$ & $\sigma_1^5 \sigma_2 \sigma_1^{-1} \sigma_2$ & $7_3 = C(4,3)$ & $2t^4 - 3t^3 + 3t^2 - 3t + 2$ \\
+$3$ & $\sigma_1^7 \sigma_2 \sigma_1^{-1} \sigma_2$ & $9_3 = C(6,3)$ & $2t^6 - 3t^5 + 3t^4 - 3t^3 + 3t^2 - 3t + 2$ \\
+$4$ & $\sigma_1^9 \sigma_2 \sigma_1^{-1} \sigma_2$ & $11a_{364}$ & $2t^8 - 3t^7 + 3t^6 - 3t^5 + 3t^4 - 3t^3 + 3t^2 - 3t + 2$ \\
+\bottomrule
+\end{tabular}
+\caption{First four members of the infinite knot family $\{K_{d-1}\}_{d \ge 1}$.}
+\label{tab:family}
+\end{table}
+
+\subsection{Step 3: Conclusion of the Conjecture}
+
+\begin{corollary}[Conjecture 00000000158]
+There exist infinitely many knots $K$ whose Alexander polynomial $\Delta_K(t)$ has every coefficient
+$c_k$ ($0 \le k \le \deg \Delta_K$) equal to $\pm p$ for a prime $p$.
+\end{corollary}
+
+\begin{proof}
+For every $d \ge 1$, Theorem~\ref{thm:family} shows that $\deg \Delta_{K_{d-1}} = 2d$, and for every
+$0 \le k \le 2d$, the coefficient $c_k$ of $t^k$ in $\Delta_{K_{d-1}}(t)$ is either $+2$ (for
+$k \in \{0, 2d\}$) or $(-1)^k \cdot 3 \in \{+3, -3\}$ (for $1 \le k \le 2d - 1$). Since $2$ and $3$
+are prime numbers, every coefficient $c_0, c_1, \dots, c_{2d}$ is $\pm$ a prime. Finally, if
+$K_{d_1 - 1} = K_{d_2 - 1}$ as ambient isotopy classes of knots, topological invariance of the
+Alexander polynomial (Lemma~\ref{lem:invariance}) implies
+$\Delta_{K_{d_1 - 1}} = \Delta_{K_{d_2 - 1}}$, hence
+$2d_1 = \deg \Delta_{K_{d_1 - 1}} = \deg \Delta_{K_{d_2 - 1}} = 2d_2$, so $d_1 = d_2$. Thus
+$d \mapsto K_{d-1}$ injects $\mathbb{N}_{\ge 1}$ into the set of qualifying knots, proving that this
+set is infinite.
+\end{proof}
+
+\section{Axiom Audit and Verification}
+
+Compiling \texttt{submission/lean/} with \texttt{lake build} succeeds cleanly on Lean
+\texttt{v4.37.1}. Querying \texttt{\#print axioms TLMC.P00000000158.main} confirms that the proof
+depends solely on Lean's three standard foundational axioms:
+\[
+  \texttt{propext}, \qquad \texttt{Classical.choice}, \qquad \texttt{Quot.sound},
+\]
+with no \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom axioms anywhere in the
+project. An independent computational check is also provided in \texttt{submission/scripts/verify}.
+
+\end{document}

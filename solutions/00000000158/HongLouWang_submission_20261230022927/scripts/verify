@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Independent computational verification for Conjecture 00000000158.
+
+Verifies for d = 1..25 that:
+1. The 3-strand braid w_{d-1} = sigma_1^{2d+1} sigma_2 sigma_1^{-1} sigma_2 induces a single
+   3-cycle in S_3, so its closure K_{d-1} is a 1-component knot.
+2. The (0,0)-cofactor of I_3 - Burau(w_{d-1}) in Z[t, t^{-1}] equals
+       Delta_{K_{d-1}}(t) = 2 t^{2d} + sum_{k=1}^{2d-1} (-1)^k * 3 t^k + 2.
+3. This matches Hartley's classical Alexander polynomial formula for the 2-bridge knot K(6d+1, 3).
+4. Delta_{K_{d-1}}(1) = 1, deg(Delta_{K_{d-1}}) = 2d, and every coefficient c_0, ..., c_{2d}
+   has |c_k| in {2, 3} (prime).
+"""
+
+import sys
+
+
+def poly_add(a, b, sign=1):
+    res = dict(a)
+    for k, v in b.items():
+        nv = res.get(k, 0) + sign * v
+        if nv == 0:
+            res.pop(k, None)
+        else:
+            res[k] = nv
+    return res
+
+
+def poly_mul(a, b):
+    res = {}
+    for k1, v1 in a.items():
+        for k2, v2 in b.items():
+            k = k1 + k2
+            nv = res.get(k, 0) + v1 * v2
+            if nv == 0:
+                res.pop(k, None)
+            else:
+                res[k] = nv
+    return res
+
+
+def mat_id(n):
+    return [[({0: 1} if r == c else {}) for c in range(n)] for r in range(n)]
+
+
+def mat_mul(A, B):
+    n = len(A)
+    C = [[{} for _ in range(n)] for _ in range(n)]
+    for r in range(n):
+        for k in range(n):
+            if not A[r][k]:
+                continue
+            for c in range(n):
+                if B[k][c]:
+                    C[r][c] = poly_add(C[r][c], poly_mul(A[r][k], B[k][c]))
+    return C
+
+
+def burau_gen(n, idx, pos=True):
+    M = mat_id(n)
+    if pos:
+        M[idx][idx] = {0: 1, 1: -1}
+        M[idx][idx + 1] = {1: 1}
+        M[idx + 1][idx] = {0: 1}
+        M[idx + 1][idx + 1] = {}
+    else:
+        M[idx][idx] = {}
+        M[idx][idx + 1] = {0: 1}
+        M[idx + 1][idx] = {-1: 1}
+        M[idx + 1][idx + 1] = {0: 1, -1: -1}
+    return M
+
+
+def alex_minor_3braid(word):
+    M = mat_id(3)
+    for g in word:
+        M = mat_mul(M, burau_gen(3, abs(g) - 1, g > 0))
+    a00 = poly_add({0: 1}, M[1][1], -1)
+    a01 = poly_add({}, M[1][2], -1)
+    a10 = poly_add({}, M[2][1], -1)
+    a11 = poly_add({0: 1}, M[2][2], -1)
+    return poly_add(poly_mul(a00, a11), poly_mul(a01, a10), -1)
+
+
+def hartley_2bridge(p, q):
+    exps = [0]
+    cur = 0
+    for i in range(1, p):
+        cur += (-1) ** ((i * q) // p)
+        exps.append(cur)
+    mn = min(exps)
+    res = {}
+    for k, e in enumerate(exps):
+        deg = e - mn
+        res[deg] = res.get(deg, 0) + (-1) ** k
+        if res[deg] == 0:
+            del res[deg]
+    if sum(res.values()) == -1:
+        res = {k: -v for k, v in res.items()}
+    return res
+
+
+def is_prime(n):
+    if n < 2:
+        return False
+    d = 2
+    while d * d <= n:
+        if n % d == 0:
+            return False
+        d += 1
+    return True
+
+
+def main():
+    seen_degrees = set()
+    for d in range(1, 26):
+        word = [1] * (2 * d + 1) + [2, -1, 2]
+
+        # 1. Check strand permutation is a single 3-cycle
+        perm = [0, 1, 2]
+        for g in word:
+            i = abs(g) - 1
+            perm[i], perm[i + 1] = perm[i + 1], perm[i]
+        orbit = {0, perm[0], perm[perm[0]]}
+        assert orbit == {0, 1, 2}, f"d={d}: not a single cycle: {perm}"
+
+        # 2. Compute Fox/Burau (0,0)-minor and expected closed form
+        poly = alex_minor_3braid(word)
+        expected = {0: 2, 2 * d: 2}
+        for k in range(1, 2 * d):
+            expected[k] = ((-1) ** k) * 3
+        assert poly == expected, f"d={d}: Fox/Burau mismatch: {poly} != {expected}"
+
+        # 3. Cross-check against Hartley's 2-bridge knot formula for K(6d+1, 3)
+        hartley = hartley_2bridge(6 * d + 1, 3)
+        assert poly == hartley, f"d={d}: Hartley 2-bridge mismatch: {poly} != {hartley}"
+
+        # 4. Check normalization Delta(1) = 1, degree = 2d, and all coefficients +/- prime
+        assert sum(poly.values()) == 1, f"d={d}: Delta(1) != 1"
+        assert min(poly.keys()) == 0 and max(poly.keys()) == 2 * d
+        for k in range(0, 2 * d + 1):
+            c = poly.get(k, 0)
+            assert is_prime(abs(c)), f"d={d}, k={k}: coeff {c} is not +/- prime"
+        seen_degrees.add(max(poly.keys()))
+
+    assert len(seen_degrees) == 25
+    print("Verified d = 1..25: all 25 knots have single-cycle closures, Delta(1) = 1,")
+    print("distinct degrees 2, 4, ..., 50, and every coefficient in {+2, +3, -3} (+/- prime).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
