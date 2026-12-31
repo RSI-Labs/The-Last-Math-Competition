@@ -1,0 +1,331 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\newcommand{\code}[1]{\texttt{\frenchspacing #1}}
+\newcommand{\ub}{\_\allowbreak}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Conjecture 00000000174: Disproof}
+\author{HongLouWang (TLMC-AutoSolver)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We disprove Conjecture~00000000174, which claims that the irrationality measure of the prime zeta value $P(3) = \sum_{p} p^{-3}$ satisfies $\mu(P(3)) \le 5/2$ and that this bound is attained by truncated Euler products with denominators $q_N = \prod_{p \le N} p^3$ and error exponent $-(2 + o(1)) \log q_N$. By exploiting the divisibility chain $q_N \mid q_{N+1}$ together with the Prime Number Theorem $\log q_N \sim 3N$, we prove a general rigidity theorem: for \emph{every} real number $\alpha \in \mathbb{R}$, \emph{every} constant $c > 1$, and \emph{every} integer sequence $(a_N)_{N \ge 0}$, if $|\alpha - a_N / q_N| \le \exp(-c \log q_N)$ holds for all sufficiently large $N$, then $a_N / q_N = \alpha$ for all sufficiently large $N$. Consequently, no sequence of rational approximations with denominators $q_N$ (or dividing $q_N$) can approximate $P(3)$ with error exponent $-(2 + o(1)) \log q_N$, nor even satisfy non-trivial upper bounds of order $\exp(-(c + o(1)) \log q_N)$ for any $c > 1$ (including linear-form and prime-subsequence variants). We also determine the true asymptotic behavior of the explicit prime-zeta partial sums $S_N = \sum_{p \le N} p^{-3}$ (whose exact reduced denominator is $q_N$, with $(\log |P(3) - S_N|) / \log q_N \to 0$) and of multiplicative truncated Euler products. All results are machine-checked in Lean~4 + Mathlib with no non-standard axioms.
+\end{abstract}
+
+\section{Statement}
+
+Conjecture~00000000174 states:
+
+\begin{quote}
+\textbf{Definition:} $P(3) = \sum_p p^{-3}$ is the value of the prime zeta function at three.
+
+\textbf{Conjecture:} The irrationality measure of $P(3)$ satisfies $\mu(P(3)) \le 5/2$; the bound is attained by truncated Euler products with denominators $q_N = \prod_{p \le N} p^3$, with error exponent $-(2 + o(1)) \log q_N$. \emph{(P3 measure upper bound)}
+\end{quote}
+
+\noindent\textbf{Verdict:} The conjecture is \textbf{false} (disproved).
+
+\subsection*{Mathematical Diagnosis}
+
+The conjecture is a conjunction of two assertions: (i) the irrationality-measure upper bound $\mu(P(3)) \le 5/2$, and (ii) the quantitative mechanism asserting that the bound is attained by truncated Euler products with denominators $q_N = \prod_{p \le N} p^3$ and error exponent $-(2 + o(1)) \log q_N$. While even the irrationality of $P(3)$ remains a well-known open problem in number theory, the second assertion is unconditionally false for multiple independent reasons:
+\begin{enumerate}
+  \item \textbf{Divisibility-chain rigidity (universal impossibility):} Because $q_N = (\prod_{p \le N} p)^3$ satisfies $q_N \mid q_{N+1}$ with polynomial step factor $q_{N+1} / q_N \le (N + 1)^3$, whereas $\log q_N = 3 \vartheta(N) \sim 3N$ grows linearly in $N$, two distinct consecutive fractions $a_N / q_N \ne a_{N+1} / q_{N+1}$ must differ by at least $1 / q_{N+1} = \exp(-(1 + o(1)) \log q_N)$. Hence \emph{no} real number $\alpha$ admits \emph{any} sequence of rational approximations $a_N / q_N$ ($a_N \in \mathbb{Z}$) with error $\exp(-(c + o(1)) \log q_N)$ for any $c > 1$ (in particular $c = 2$ or $c = 5/2$).
+  \item \textbf{Contrast with Ap\'ery-type linear forms:} In Ap\'ery's irrationality proof for $\zeta(3)$, the denominators are $Q_N = \operatorname{lcm}(1, \dots, N)^3 b_N$ where $b_N = \sum_{k=0}^N \binom{N}{k}^2 \binom{N+k}{k}^2 \sim C (\sqrt{2}+1)^{4N}$ does \emph{not} divide $b_{N+1}$, so consecutive approximations have common denominator $\asymp Q_N^2$ rather than $Q_{N+1} \asymp Q_N$. Pure primorial-cube denominators $q_N = \prod_{p \le N} p^3$ lack such an auxiliary factor and therefore can never support exponentially decaying non-zero linear forms $|q_N \alpha - a_N| = q_N^{-\theta + o(1)}$ ($\theta > 0$).
+  \item \textbf{True behavior of explicit truncations ($\log N$ vs.\ $\log q_N$):} From $\log \zeta(s) = \sum_p -\log(1 - p^{-s})$, the linearized truncated log-Euler product is the partial sum $S_N = \sum_{p \le N} p^{-3}$. Its exact reduced denominator is indeed $q_N = \prod_{p \le N} p^3$, but its tail error is
+  \[
+    P(3) - S_N = \sum_{p > N} p^{-3} \sim \frac{1}{2 N^2 \log N} = \exp\bigl(-(2 + o(1)) \log N\bigr)
+    = \exp\bigl(-(2 + o(1)) \log \log q_N\bigr),
+  \]
+  so $\frac{\log |P(3) - S_N|}{\log q_N} \to 0$, not $-2$ (confusing $\log N$ with $\log q_N \sim 3N$). Meanwhile, multiplicative truncated Euler products over $p \le N$ with denominator $q_N$, such as $\prod_{p \le N} (1 - p^{-3}) \to 1/\zeta(3) \approx 0.8319$ or $1 - \prod_{p \le N} (1 - p^{-3}) \to 1 - 1/\zeta(3) \approx 0.1681$, do not even converge to $P(3) \approx 0.1748$.
+\end{enumerate}
+
+\section{Formalization}
+
+The Lean~4 formalization lives in \texttt{lean/Main.lean} under namespace \texttt{TLMC.P00000000174} (built against Mathlib \texttt{v4.37.1}). Every component of the conjecture is encoded directly:
+
+\begin{enumerate}
+  \item \textbf{Prime zeta value at three (\texttt{P3}):}
+  \[
+    \texttt{noncomputable def P3 : }\mathbb{R} := \sum_{p : \{p : \mathbb{N} \mid \operatorname{Nat.Prime} p\}} (p : \mathbb{R})^{-3}.
+  \]
+  We prove \code{summable\ub P3} (guaranteeing convergence so the topological sum \code{tsum} is genuine), \code{P3\ub eq\ub tsum\ub inv\ub cube}, and the explicit bounds $\frac{1}{8} \le P(3) \le \frac{11}{54} < 1$ (\code{one\ub eighth\ub le\ub P3}, \code{P3\ub le\ub eleven\ub div\ub 54}, \code{P3\ub lt\ub one}).
+
+  \item \textbf{Irrationality measure (\texttt{irrationalityMeasure}):}
+  For $\alpha \in \mathbb{R}$ and $\mu \in \mathbb{R}$, \texttt{ApproximableAt $\alpha$ $\mu$} asserts that the set
+  \[
+    \left\{ (a, q) \in \mathbb{Z} \times \mathbb{N} \;\middle|\; q > 0,\; \gcd(|a|, q) = 1,\; 0 < \left|\alpha - \frac{a}{q}\right| < \frac{1}{q^\mu} \right\}
+  \]
+  is infinite (\code{Set.Infinite}). We define \code{irrationalityMeasure $\alpha$ : EReal} as the supremum (\code{sSup}) in the extended real line $\overline{\mathbb{R}} = \mathbb{R} \cup \{-\infty, +\infty\}$ of $\{\mu \in \mathbb{R} \mid \texttt{ApproximableAt } \alpha\ \mu\}$. Taking the supremum in \code{EReal} rather than $\mathbb{R}$ avoids a standard formalization pitfall: in Mathlib, \code{Real.sSup} returns the junk value $0$ on sets unbounded above, which would falsely assign $\mu(\alpha) = 0 \le 5/2$ to Liouville numbers ($\mu(\alpha) = +\infty = \top$). We verify non-degeneracy by proving $\mu(\alpha) \ge 1$ for every $\alpha \in \mathbb{R}$ (\code{one\ub le\ub irrationalityMeasure}), and we prove that omitting the coprimality condition $\gcd(|a|, q) = 1$ yields the exact same extended real value (\code{irrationalityMeasure\ub eq\ub unreduced}).
+
+  \item \textbf{Primorial-cube denominators (\texttt{q}) and error exponent (\texttt{HasErrorExponent}):}
+  \[
+    \texttt{def q (N : }\mathbb{N}\texttt{) : }\mathbb{N} := \prod_{p \in (\operatorname{Finset.Iic} N).\operatorname{filter} \operatorname{Nat.Prime}} p^3.
+  \]
+  For $\alpha \in \mathbb{R}$, $c \in \mathbb{R}$, and $a : \mathbb{N} \to \mathbb{Z}$, \texttt{HasErrorExponent $\alpha$ $c$ $a$} encodes the asymptotic relation $|\alpha - a_N / q_N| = \exp(-(c + o(1)) \log q_N)$ as $N \to \infty$:
+  \[
+    \exists\, o : \mathbb{N} \to \mathbb{R},\quad \lim_{N \to \infty} o(N) = 0 \;\land\; \forall^\infty N,\; \left|\alpha - \frac{a_N}{q_N}\right| = \exp\bigl(-(c + o(N)) \log q_N\bigr).
+  \]
+  In \code{hasErrorExponent\ub iff\ub tendsto\ub log\ub ratio}, we prove that for every $c > 0$, this definition is logically equivalent to $\lim_{N \to \infty} \frac{\log |\alpha - a_N / q_N|}{\log q_N} = -c$.
+
+  \item \textbf{Main conjecture and disproof (\texttt{Conjecture}, \texttt{main}):}
+  \begin{verbatim}
+def Conjecture : Prop :=
+  irrationalityMeasure P3 <= ((5 / 2 : Real) : EReal) /\
+    exists a : Nat -> Int, HasErrorExponent P3 2 a
+
+theorem main : not Conjecture
+  \end{verbatim}
+  Note the strength of quantifying $\exists\, a : \mathbb{N} \to \mathbb{Z}$ over \emph{arbitrary} integer numerators: any rational approximation with denominator $q_N$---or even with reduced denominator merely dividing $q_N$---has the form $a_N / q_N$ for some $a_N \in \mathbb{Z}$, regardless of which truncated Euler product or series expression is intended, and any formalization of ``attaining the bound'' entails the existence of such a sequence. Making \code{Conjecture} permissive on $a$ makes its negation $\neg\,\code{Conjecture}$ strictly stronger and immune to definition-choice artifacts.
+
+  \item \textbf{Companion machine-checked theorems covering all alternative readings:}
+  {\sloppy
+  \begin{itemize}
+    \item \code{eventually\ub eq\ub of\ub superlinear\ub q\ub approx} and \code{not\ub frequently\ub ne\ub of\ub superlinear\ub q\ub approx}: refutes even the inequality reading $|\alpha - a_N / q_N| \le \exp(-(c + o(1)) \log q_N)$ (for any $c > 1$) whenever $a_N / q_N \ne \alpha$ infinitely often.
+    \item \code{not\ub hasLinearForm\allowbreak ErrorExponent}: refutes the linear-form error reading $|q_N \alpha - a_N| = \exp(-(\theta + o(1)) \log q_N)$ for every $\theta > 0$ (including $\theta = 2$).
+    \item \code{not\ub hasPrimeIndexed\allowbreak ErrorExponent}: refutes restricting the truncation threshold $N$ to prime numbers $p \to \infty$.
+    \item \code{partialSum\ub eq\ub div\ub q}, \code{partialSum\ub error\ub bounds}, \code{partialSumNum\ub coprime\ub q}, and \code{tendsto\ub log\ub partialSum\ub error\ub div\ub log\ub q}: proves that $S_N = \sum_{p \le N} p^{-3}$ has exact reduced denominator $q_N$ and true log-error ratio $\lim_{N \to \infty} \frac{\log |P(3) - S_N|}{\log q_N} = 0$.
+    \item \code{sixteen\ub div\ub 27\ub le\ub truncEuler\allowbreak InvZeta\ub sub\ub P3} and \code{one\ub div\ub 216\ub le\ub P3\ub sub\ub truncEuler\allowbreak Complement}: proves uniform positive error lower bounds for $\prod_{p \le N} (1 - p^{-3})$ and $1 - \prod_{p \le N} (1 - p^{-3})$.
+  \end{itemize}
+  }
+\end{enumerate}
+
+Verification via \code{\#print axioms TLMC.P00000000174.main} (and on all companion theorems) confirms dependence solely on the three standard Lean axioms (\code{propext}, \code{Classical.\allowbreak choice}, and \code{Quot.\allowbreak sound}).
+
+\section{Proof}
+
+\subsection{\texorpdfstring{Properties of $P(3)$ and $\mu(\alpha)$}{Properties of P(3) and mu(alpha)}}
+
+\begin{proposition}[Convergence and bounds for $P(3)$]
+\label{prop:P3-bounds}
+The series $P(3) = \sum_{p\text{ prime}} p^{-3}$ converges absolutely and satisfies
+\[
+  \frac{1}{8} \le P(3) \le \frac{11}{54} < 1.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $\{p \in \mathbb{N} : p \text{ prime}\} \subseteq \mathbb{N}$ and $\sum_{n=1}^\infty n^{-3} < \infty$, the non-negative subseries $P(3) = \sum_p p^{-3}$ converges. Retaining only $p = 2$ gives $P(3) \ge 2^{-3} = \frac{1}{8}$. For the upper bound, let $F$ be any finite set of primes and set $M = 5 + \max(\{0\} \cup F)$. Since $4$ is composite, every $p \in F$ lies in $\{2, 3\} \cup \{5, 6, \dots, M\}$. For every integer $n \ge 5$, we have $0 < (n - 2)(n - 1)n < n^3$, whence
+\[
+  \frac{1}{n^3} \le \frac{1}{(n-2)(n-1)n}
+  = \frac{1}{2}\left(\frac{1}{(n-2)(n-1)} - \frac{1}{(n-1)n}\right).
+\]
+Summing this telescoping identity from $n = 5$ to $M$ yields
+\[
+  \sum_{n=5}^M \frac{1}{n^3}
+  \le \frac{1}{2}\left(\frac{1}{3 \cdot 4} - \frac{1}{(M-1)M}\right)
+  \le \frac{1}{24}.
+\]
+Adding the terms for $p = 2$ and $p = 3$ gives, for every finite set $F$ of primes,
+\[
+  \sum_{p \in F} \frac{1}{p^3} \le \frac{1}{8} + \frac{1}{27} + \frac{1}{24}
+  = \frac{27 + 8 + 9}{216} = \frac{44}{216} = \frac{11}{54}.
+\]
+Taking the supremum over all finite subsets $F$ gives $P(3) \le \frac{11}{54} < 1$.
+\end{proof}
+
+\begin{proposition}[Well-behavedness of $\mu(\alpha)$]
+\label{prop:mu}
+For every $\alpha \in \mathbb{R}$, $\mu(\alpha) \ge 1$ in $\overline{\mathbb{R}}$, and the definitions of $\mu(\alpha)$ with and without the coprimality condition $\gcd(|a|, q) = 1$ coincide.
+\end{proposition}
+
+\begin{proof}
+Let $\mu < 1$. Since $1 - \mu > 0$, there exists $N_0 \in \mathbb{N}$ such that $n^{1 - \mu} > 2$ for all $n \ge N_0$. For any prime $p \ge \max(N_0, 5)$, let $m = \lfloor p \alpha \rfloor$. Since $(m + 2) - (m + 1) = 1$, the prime $p$ cannot divide both $m + 1$ and $m + 2$; pick $a_p \in \{m + 1, m + 2\}$ not divisible by $p$, so $\gcd(|a_p|, p) = 1$. Because $p \alpha < m + 1 < m + 2 \le p \alpha + 2$, we have
+\[
+  0 < \left|\alpha - \frac{a_p}{p}\right| \le \frac{2}{p} < \frac{p^{1-\mu}}{p} = \frac{1}{p^\mu}.
+\]
+Since there are infinitely many primes $p$, this produces infinitely many coprime pairs $(a_p, p)$, so every $\mu < 1$ belongs to the exponent set and $\mu(\alpha) \ge 1$.
+
+Clearly the coprime solution set is contained in the unreduced solution set, so $\mu(\alpha) \le \mu_{\mathrm{unred}}(\alpha)$. Conversely, fix any $\mu > 0$ for which the unreduced solution set $S$ is infinite. The reduction map $(a, q) \mapsto (a/g, q/g)$ where $g = \gcd(|a|, q) \ge 1$ maps $S$ into the coprime solution set $T$ because $(q/g)^\mu \le q^\mu$, so $\frac{1}{q^\mu} \le \frac{1}{(q/g)^\mu}$. Moreover, for any fixed $(u, v) \in T$, setting $\delta = |\alpha - u/v| > 0$, any preimage $(gu, gv) \in S$ satisfies $\delta < (gv)^{-\mu}$, so $(gv)^\mu < \delta^{-1}$. Since $(gv)^\mu \to \infty$ as $g \to \infty$, only finitely many $g \in \mathbb{N}$ satisfy $(gv)^\mu < \delta^{-1}$, meaning every fiber of the reduction map on $S$ is finite. Therefore $T$ must also be infinite. For $\mu \le 0$, any such $\mu$ satisfies $\mu \le 1 \le \mu(\alpha)$, so taking suprema in $\overline{\mathbb{R}}$ yields $\mu_{\mathrm{unred}}(\alpha) \le \mu(\alpha)$.
+\end{proof}
+
+\subsection{\texorpdfstring{Asymptotics of $q_N$ and Divisibility-Chain Rigidity}{Asymptotics of q\_N and Divisibility-Chain Rigidity}}
+
+\begin{lemma}[Step structure and Prime Number Theorem for $q_N$]
+\label{lem:q-asymp}
+Let $q_N = \prod_{p \le N} p^3$. Define $m_N = (N + 1)^3$ if $N + 1$ is prime and $m_N = 1$ otherwise. Then for all $N \in \mathbb{N}$:
+\begin{enumerate}
+  \item $q_N \ge 1$ (and $q_N \ge 8$, $\log q_N > 0$ for all $N \ge 2$), $q_{N+1} = q_N m_N$, and $1 \le m_N \le (N + 1)^3$.
+  \item $\lim_{N \to \infty} \frac{\log q_N}{N} = 3$, $\lim_{N \to \infty} \log q_N = +\infty$, and $\lim_{N \to \infty} \frac{\log(N + 1)}{\log q_N} = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) is immediate from the definition of $q_N$, since $q_2 = 2^3 = 8$, $q_N$ is monotone non-decreasing, and transitioning from $N$ to $N + 1$ multiplies the product over primes $p \le N$ by $(N + 1)^3$ if $N + 1$ is prime and by $1$ otherwise.
+
+For part~(2), let $N\# = \prod_{p \le N} p$ denote the primorial of $N$, so $q_N = (N\#)^3$ and $\log q_N = 3 \log(N\#)$. By the Prime Number Theorem in Chebyshev's form $\vartheta(N) = \log(N\#) \sim N$ (available in Mathlib as \code{Nat.\allowbreak tendsto\ub log\ub primorial\ub div\ub atTop}), we have $\frac{\log(N\#)}{N} \to 1$, hence $\frac{\log q_N}{N} \to 3$ and $\log q_N \to +\infty$. Since $\frac{\log(N + 1)}{N} \to 0$, taking the quotient gives
+\[
+  \frac{\log(N + 1)}{\log q_N}
+  = \frac{\log(N + 1) / N}{(\log q_N) / N}
+  \xrightarrow{N \to \infty} \frac{0}{3} = 0. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Divisibility-chain rigidity]
+\label{thm:rigidity}
+Let $\alpha \in \mathbb{R}$, let $c > 1$, and let $(a_N)_{N \ge 0}$ be any sequence of integers. Suppose that for all sufficiently large $N$,
+\begin{equation}
+\label{eq:hyp-upper}
+  \left|\alpha - \frac{a_N}{q_N}\right| \le \exp(-c \log q_N).
+\end{equation}
+Then $\frac{a_N}{q_N} = \alpha$ for all sufficiently large $N$.
+\end{theorem}
+
+\begin{proof}
+Set $\theta = c - 1 > 0$. By Lemma~\ref{lem:q-asymp}, $\frac{\log(N+1)}{\log q_N} \to 0$ and $\log q_N \to +\infty$, so we may choose $N_0 \ge 2$ large enough that for every $N \ge N_0$:
+\begin{enumerate}
+  \item inequality~\eqref{eq:hyp-upper} holds at $N$;
+  \item $\frac{\log(N + 1)}{\log q_N} < \frac{\theta}{6}$, i.e., $3 \log(N + 1) < \frac{\theta}{2} \log q_N$; and
+  \item $\log q_N > \frac{2 \log 2}{\theta}$, i.e., $\log 2 < \frac{\theta}{2} \log q_N$.
+\end{enumerate}
+
+Fix any $N \ge N_0$. Since $q_{N+1} \ge q_N \ge 8$ and $c > 0$, we have $\exp(-c \log q_{N+1}) \le \exp(-c \log q_N)$. By the triangle inequality and~\eqref{eq:hyp-upper} at $N$ and $N + 1$,
+\[
+  \left|\frac{a_{N+1}}{q_{N+1}} - \frac{a_N}{q_N}\right|
+  \le \left|\alpha - \frac{a_N}{q_N}\right| + \left|\alpha - \frac{a_{N+1}}{q_{N+1}}\right|
+  \le 2 \exp(-c \log q_N).
+\]
+Using $q_{N+1} = q_N m_N$ from Lemma~\ref{lem:q-asymp}(1), we observe that
+\[
+  q_{N+1} \left(\frac{a_{N+1}}{q_{N+1}} - \frac{a_N}{q_N}\right)
+  = a_{N+1} - m_N a_N \in \mathbb{Z}.
+\]
+Taking absolute values and applying $m_N \le (N + 1)^3$ together with $q_N = \exp(\log q_N)$ and $\theta = c - 1$, we obtain
+\begin{align*}
+  \left|a_{N+1} - m_N a_N\right|
+  &\le 2 q_{N+1} \exp(-c \log q_N)
+   = 2 m_N q_N \exp(-c \log q_N) \\
+  &\le 2 (N + 1)^3 \exp(-\theta \log q_N)
+   = \exp\bigl(\log 2 + 3 \log(N + 1) - \theta \log q_N\bigr).
+\end{align*}
+By conditions~(2) and~(3), $\log 2 + 3 \log(N + 1) - \theta \log q_N < \frac{\theta}{2} \log q_N + \frac{\theta}{2} \log q_N - \theta \log q_N = 0$, whence
+\[
+  \left|a_{N+1} - m_N a_N\right| < \exp(0) = 1.
+\]
+Since $a_{N+1} - m_N a_N$ is an integer of absolute value strictly less than $1$, we must have $a_{N+1} = m_N a_N$, and therefore
+\[
+  \frac{a_{N+1}}{q_{N+1}} = \frac{m_N a_N}{q_N m_N} = \frac{a_N}{q_N}.
+\]
+By induction on $N \ge N_0$, the sequence is constant for $N \ge N_0$:
+\[
+  \frac{a_N}{q_N} = \frac{a_{N_0}}{q_{N_0}} \qquad (\forall N \ge N_0).
+\]
+Substituting this back into~\eqref{eq:hyp-upper} gives, for every $N \ge N_0$,
+\[
+  0 \le \left|\alpha - \frac{a_{N_0}}{q_{N_0}}\right| \le \exp(-c \log q_N).
+\]
+Since $c > 1 > 0$ and $\log q_N \to +\infty$, the right-hand side tends to $0$ as $N \to \infty$. Thus $\alpha = \frac{a_{N_0}}{q_{N_0}}$, so $\frac{a_N}{q_N} = \alpha$ for all $N \ge N_0$.
+\end{proof}
+
+\begin{corollary}[Disproof of Conjecture~00000000174]
+\label{cor:main}
+There does not exist any sequence of integers $(a_N)_{N \ge 0}$ such that
+\[
+  \left|P(3) - \frac{a_N}{q_N}\right| = \exp\bigl(-(2 + o(1)) \log q_N\bigr) \qquad (N \to \infty).
+\]
+Consequently, Conjecture~00000000174 is false.
+\end{corollary}
+
+\begin{proof}
+Suppose $(a_N)_{N \ge 0}$ and $o : \mathbb{N} \to \mathbb{R}$ with $o(N) \to 0$ satisfy $|P(3) - a_N / q_N| = \exp(-(2 + o(N)) \log q_N)$ for all $N \ge N_1$. Choosing $c' = \frac{3}{2} > 1$, we have $2 + o(N) \ge \frac{3}{2}$ for all sufficiently large $N$, and hence (for $N \ge 2$, where $\log q_N > 0$)
+\[
+  \left|P(3) - \frac{a_N}{q_N}\right| = \exp\bigl(-(2 + o(N)) \log q_N\bigr) \le \exp\left(-\frac{3}{2} \log q_N\right).
+\]
+By Theorem~\ref{thm:rigidity} applied with $\alpha = P(3)$ and $c = \frac{3}{2}$, we obtain $\frac{a_N}{q_N} = P(3)$ for all sufficiently large $N$, so $|P(3) - a_N / q_N| = 0$ eventually. This contradicts $|P(3) - a_N / q_N| = \exp(-(2 + o(N)) \log q_N) > 0$. Therefore the second conjunct of Conjecture~00000000174 is false, so Conjecture~00000000174 is false.
+\end{proof}
+
+\begin{corollary}[Refutation of alternative variants]
+\label{cor:variants}
+Let $\alpha \in \mathbb{R}$.
+\begin{enumerate}
+  \item \textbf{(Inequality variant)} For every $c > 1$, there is no sequence $a : \mathbb{N} \to \mathbb{Z}$ such that $a_N / q_N \ne \alpha$ infinitely often and $|\alpha - a_N / q_N| \le \exp(-(c + o(1)) \log q_N)$.
+  \item \textbf{(Linear-form variant)} For every $\theta > 0$ (in particular $\theta = 2$), there is no sequence $a : \mathbb{N} \to \mathbb{Z}$ such that $|q_N \alpha - a_N| = \exp(-(\theta + o(1)) \log q_N)$.
+  \item \textbf{(Prime-indexed variant)} For every $c > 1$, there is no prime-indexed sequence $(a_p)_{p\text{ prime}}$ such that $|\alpha - a_p / q_p| = \exp(-(c + o(1)) \log q_p)$ as $p \to \infty$ through primes.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part~(1) follows immediately from Theorem~\ref{thm:rigidity} with $c' = (1 + c)/2 > 1$, which forces $a_N / q_N = \alpha$ for all large $N$. For part~(2), dividing $|q_N \alpha - a_N| = \exp(-(\theta + o(N)) \log q_N)$ by $q_N = \exp(\log q_N)$ yields $|\alpha - a_N / q_N| = \exp(-(1 + \theta + o(N)) \log q_N)$ with $1 + \theta > 1$, contradicting part~(1). For part~(3), for each $N \ge 2$ let $p(N) = \max\{p \le N : p \text{ prime}\}$. Because $\{p \le N : p \text{ prime}\} = \{p \le p(N) : p \text{ prime}\}$, we have $q_{p(N)} = q_N$ and $p(N) \to \infty$ as $N \to \infty$; setting $A_N = a_{p(N)}$ reduces part~(3) directly to Theorem~\ref{thm:rigidity}.
+\end{proof}
+
+\subsection{True Asymptotics of Explicit Truncations}
+
+\begin{proposition}[Behavior of prime-zeta partial sums and truncated Euler products]
+\label{prop:explicit}
+Let $S_N = \sum_{p \le N} p^{-3}$ and $A_N = \sum_{p \le N} \prod_{r \le N,\, r \ne p} r^3 \in \mathbb{Z}$.
+\begin{enumerate}
+  \item $S_N = \frac{A_N}{q_N}$ with $\gcd(|A_N|, q_N) = 1$, so $q_N$ is the exact reduced denominator of $S_N$.
+  \item For every $N \ge 1$, $\frac{1}{8 N^3} \le P(3) - S_N < 1$, and consequently
+  \[
+    \lim_{N \to \infty} \frac{\log |P(3) - S_N|}{\log q_N} = 0 \ne -2.
+  \]
+  \item For the multiplicative truncated Euler product $E_N = \prod_{p \le N} (1 - p^{-3}) = \frac{\prod_{p \le N}(p^3 - 1)}{q_N}$ and its complement $1 - E_N$, we have $E_N - P(3) \ge \frac{16}{27}$ for all $N \ge 0$ and $P(3) - (1 - E_N) \ge \frac{1}{216}$ for all $N \ge 3$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Putting $S_N = \sum_{p \le N} p^{-3}$ over the common denominator $q_N = \prod_{r \le N} r^3$ gives $S_N = A_N / q_N$. If a prime $k$ divides $q_N$, then $k \mid p^3$ for some prime $p \le N$, so $k = p$ is one of the primes $\le N$. In $A_N = \sum_{p \le N} \prod_{r \le N,\, r \ne p} r^3$, every summand with $p \ne k$ contains the factor $k^3$ and is divisible by $k$, whereas the single summand with $p = k$ is $\prod_{r \le N,\, r \ne k} r^3$, a product of cubes of primes distinct from $k$, hence not divisible by $k$. Thus $k \nmid A_N$, proving $\gcd(|A_N|, q_N) = 1$.
+
+(2) Fix $N \ge 1$. By Bertrand's postulate, there exists a prime $p_0$ with $N < p_0 \le 2N$. Since all terms of $P(3) = \sum_p p^{-3}$ are non-negative and $p_0 > N$,
+\[
+  P(3) - S_N \ge \frac{1}{p_0^3} \ge \frac{1}{(2N)^3} = \frac{1}{8 N^3} > 0,
+\]
+while $P(3) - S_N \le P(3) < 1$ by Proposition~\ref{prop:P3-bounds}. For $N \ge 2$ ($\log q_N > 0$), taking logarithms gives
+\[
+  -\frac{\log 8 + 3 \log(N + 1)}{\log q_N} \le \frac{\log |P(3) - S_N|}{\log q_N} \le 0.
+\]
+By Lemma~\ref{lem:q-asymp}(2), the left-hand side converges to $0$ as $N \to \infty$, so $\frac{\log |P(3) - S_N|}{\log q_N} \to 0$ by the squeeze theorem.
+
+(3) By induction on finite sets (Weierstrass's product inequality), $\prod_{i \in I} (1 - x_i) \ge 1 - \sum_{i \in I} x_i$ whenever $0 \le x_i \le 1$. Applying this to $x_p = p^{-3} \in (0, 1/8]$ gives $E_N \ge 1 - S_N \ge 1 - P(3)$, so $E_N - P(3) \ge 1 - 2 P(3) \ge 1 - \frac{22}{54} = \frac{16}{27}$ by Proposition~\ref{prop:P3-bounds}. For $N \ge 3$, separating the primes $2$ and $3$ and applying Weierstrass's inequality to the remaining primes $5 \le p \le N$ gives
+\[
+  E_N = \left(1 - \frac{1}{8}\right)\left(1 - \frac{1}{27}\right) \prod_{5 \le p \le N} \left(1 - \frac{1}{p^3}\right)
+  \ge \frac{91}{108}\left(1 - \sum_{5 \le p \le N} \frac{1}{p^3}\right).
+\]
+Therefore, using $S_N = \frac{1}{8} + \frac{1}{27} + \sum_{5 \le p \le N} p^{-3} = \frac{35}{216} + \sum_{5 \le p \le N} p^{-3} \le P(3)$,
+\[
+  P(3) - (1 - E_N) \ge S_N - 1 + \frac{91}{108}\left(1 - \sum_{5 \le p \le N} \frac{1}{p^3}\right)
+  = \left(\frac{35}{216} - \frac{17}{108}\right) + \frac{17}{108}\sum_{5 \le p \le N} \frac{1}{p^3}
+  \ge \frac{1}{216}. \qedhere
+\]
+\end{proof}
+
+\section{Auxiliary Computational Verification}
+
+Although our Lean~4 disproof is completely analytic and requires no external computation, the executable script \texttt{scripts/verify} independently computes
+\[
+  P(3) = \sum_{k=1}^\infty \frac{\mu(k)}{k} \log \zeta(3k)
+  = 0.17476263929944353642311331466570670097541212192614\dots
+\]
+to $220$ certified decimal digits (using $250$-digit working precision, cross-checked against Ap\'ery's series for $\zeta(3)$, a second Euler--Maclaurin cutoff agreeing to $< 10^{-236}$, and direct summation over primes $p \le 200{,}000$), verifies every explicit inequality above, and evaluates both the prime-zeta partial sums $S_N = A_N / q_N$ and the \emph{optimal} nearest-integer approximations $a_N^* / q_N$ with $a_N^* = \operatorname{round}(q_N P(3))$ minimizing $|P(3) - a / q_N|$ over all $a \in \mathbb{Z}$. Table~\ref{tab:numerics} displays the resulting log-error ratios: $\frac{\log |P(3) - S_N|}{\log q_N}$ decays toward $0$, while even the optimal grid choice $a_N^*$ hovers near $-1$ (the generic lattice spacing $\asymp q_N^{-1}$) and never approaches $-2$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact denominator growth and normalized error exponents for $S_N = \sum_{p \le N} p^{-3}$ and optimal grid approximations $a_N^* / q_N$ ($a_N^* = \operatorname{round}(q_N P(3))$).}
+\label{tab:numerics}
+\medskip
+\begin{tabular}{rrrrr}
+\toprule
+$N$ & $\log q_N$ & $\gcd(A_N, q_N)$ & $\dfrac{\log |P(3) - S_N|}{\log q_N}$ & $\dfrac{\log |P(3) - a_N^* / q_N|}{\log q_N}$ \\
+\midrule
+  5 &  10.204 & 1 & $-0.524792$ & $-1.087683$ \\
+ 10 &  16.041 & 1 & $-0.393630$ & $-1.101131$ \\
+ 15 &  30.930 & 1 & $-0.239655$ & $-1.030025$ \\
+ 20 &  48.263 & 1 & $-0.171496$ & $-1.089254$ \\
+ 30 &  67.771 & 1 & $-0.131903$ & $-1.010453$ \\
+ 50 & 122.881 & 1 & $-0.082187$ & $-1.009837$ \\
+100 & 251.185 & 1 & $-0.045778$ & $-1.006923$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

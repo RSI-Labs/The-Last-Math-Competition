@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Independent numerical and arithmetic verification for Conjecture 00000000174.
+
+Computes P(3) = sum_p p^{-3} to 220 certified decimal digits (using 250-digit working
+precision) via Mobius inversion
+    P(3) = sum_{k >= 1} (mu(k) / k) * log(zeta(3 * k))
+with enforced-convergence Euler-Maclaurin evaluation of zeta(s), independently
+cross-checked to >225 digits against both a second Euler-Maclaurin cutoff and Apery's
+series zeta(3) = (5/2) * sum_{n >= 1} (-1)^{n-1} / (n^3 * binom(2n, n)), and checks:
+1. Bounds 1/8 <= P(3) <= 11/54 formalized in Lean.
+2. Exact reduced denominators q_N = prod_{p <= N} p^3 of S_N = sum_{p <= N} p^{-3},
+   error bounds 1 / (8 N^3) <= P(3) - S_N < 1, and (log |P(3) - S_N|) / log q_N -> 0.
+3. Uniform error lower bounds for multiplicative truncated Euler products:
+   prod_{p <= N} (1 - p^{-3}) - P(3) >= 16 / 27, and
+   P(3) - (1 - prod_{p <= N} (1 - p^{-3})) >= 1 / 216 (N >= 3).
+4. Optimal integer numerators a_N* = round(q_N * P(3)) on the 1 / q_N grid for N <= 100:
+   verifies |P(3) - a_N* / q_N| > 0 and (log |P(3) - a_N* / q_N|) / log q_N ~ -1 (never -2),
+   as forced by the divisibility-chain rigidity bound 2 * (N + 1)^3 * q_N^{-1} < 1 (for N >= 7).
+"""
+
+from __future__ import annotations
+
+import decimal
+import math
+import sys
+from decimal import Decimal
+from fractions import Fraction
+
+
+def primes_up_to(limit: int) -> list[int]:
+    sieve = bytearray(b"\x01") * (limit + 1)
+    sieve[0:2] = b"\x00\x00"
+    for p in range(2, int(math.isqrt(limit)) + 1):
+        if sieve[p]:
+            sieve[p * p : limit + 1 : p] = b"\x00" * (((limit - p * p) // p) + 1)
+    return [i for i, is_p in enumerate(sieve) if is_p]
+
+
+def mobius_up_to(limit: int) -> list[int]:
+    out = [1] * (limit + 1)
+    out[0] = 0
+    for p in primes_up_to(limit):
+        for mult in range(p, limit + 1, p):
+            out[mult] = -out[mult]
+        p2 = p * p
+        for mult in range(p2, limit + 1, p2):
+            out[mult] = 0
+    return out
+
+
+def bernoulli_even(max_two_m: int) -> dict[int, tuple[int, int]]:
+    """Exact rational Bernoulli numbers B_{2m} as (num, den) using Akiyama-Tanigawa."""
+    a: list[Fraction] = []
+    b: dict[int, tuple[int, int]] = {}
+    for m in range(max_two_m + 1):
+        a.append(Fraction(1, m + 1))
+        for j in range(m, 0, -1):
+            a[j - 1] = j * (a[j - 1] - a[j])
+        if m >= 2 and m % 2 == 0:
+            b[m] = (a[0].numerator, a[0].denominator)
+    return b
+
+
+def dec_ln_one_plus(x: Decimal) -> Decimal:
+    """High-precision ln(1 + x) for x >= 0 via decimal.Decimal.ln()."""
+    return (Decimal(1) + x).ln()
+
+
+def zeta_minus_one(
+    s: int,
+    bern: dict[int, tuple[int, int]],
+    threshold: Decimal,
+    em_cutoff: int = 1200,
+    direct_s_min: int = 120,
+    max_bern_pairs: int = 56,
+) -> Decimal:
+    """Compute zeta(s) - 1 for integer s >= 3 with certified remainder < threshold."""
+    if s >= direct_s_min:
+        total = Decimal(0)
+        n = 2
+        while True:
+            total += Decimal(n) ** (-s)
+            # Integral bound: sum_{m > n} m^{-s} < n^{1-s} / (s - 1)
+            rem_bound = (Decimal(n) ** (1 - s)) / Decimal(s - 1)
+            if rem_bound < threshold:
+                break
+            n += 1
+        return total
+
+    M = em_cutoff
+    total = Decimal(0)
+    for n in range(2, M):
+        total += Decimal(n) ** (-s)
+
+    M_dec = Decimal(M)
+    inv_Ms = M_dec ** (-s)
+    total += (M_dec * inv_Ms) / Decimal(s - 1) + inv_Ms / Decimal(2)
+
+    # Euler-Maclaurin correction: sum_{r=1}^{R} (B_{2r}/(2r)!) * s(s+1)...(s+2r-2) * M^{-(s+2r-1)}
+    # For x^{-s} (s > 0), the remainder has the sign of and smaller magnitude than the next term.
+    rising = Decimal(1)
+    inv_M2 = Decimal(1) / (M_dec * M_dec)
+    power = inv_Ms / M_dec  # M^{-(s+1)}
+    fact = Decimal(1)
+    for r in range(1, max_bern_pairs + 1):
+        two_r = 2 * r
+        if r == 1:
+            rising = Decimal(s)
+            fact = Decimal(2)
+        else:
+            rising *= Decimal(s + two_r - 3) * Decimal(s + two_r - 2)
+            fact *= Decimal(two_r - 1) * Decimal(two_r)
+            power *= inv_M2
+        b_num, b_den = bern[two_r]
+        corr = (Decimal(b_num) / Decimal(b_den)) * (rising / fact) * power
+        total += corr
+        if abs(corr) < threshold:
+            break
+    else:
+        raise AssertionError(
+            f"Euler-Maclaurin failed to converge below {threshold} for s={s}, M={M}"
+        )
+    return total
+
+
+def zeta3_minus_one_apery(threshold: Decimal) -> Decimal:
+    """Independent evaluation of zeta(3) - 1 via Apery's series:
+    zeta(3) = (5/2) * sum_{n >= 1} (-1)^{n-1} / (n^3 * binom(2n, n)).
+    """
+    total = Decimal(0)
+    binom = 2  # binom(2, 1)
+    n = 1
+    while True:
+        term = Decimal(1) / (Decimal(n**3) * Decimal(binom))
+        if n % 2 == 1:
+            total += term
+        else:
+            total -= term
+        if Decimal(5) * term / Decimal(2) < threshold:
+            break
+        n += 1
+        binom = (binom * (2 * n - 1) * (2 * n)) // (n * n)
+    return (Decimal(5) * total) / Decimal(2) - Decimal(1)
+
+
+def compute_P3_high_prec(
+    target_digits: int = 220,
+    working_prec: int = 250,
+    mobius_cutoff: int = 270,
+    em_cutoff: int = 1200,
+    direct_s_min: int = 120,
+) -> Decimal:
+    assert working_prec >= target_digits + 25
+    decimal.getcontext().prec = working_prec
+    threshold = Decimal(10) ** (-(target_digits + 15))
+    # Tail check: for k > K, log(zeta(3k)) < 2 * 2^{-3k}, so tail < 2 * 2^{-3(K+1)} / (K+1)
+    tail_bound = (Decimal(2) * (Decimal(2) ** (-3 * (mobius_cutoff + 1)))) / Decimal(
+        mobius_cutoff + 1
+    )
+    assert tail_bound < threshold, f"Mobius cutoff {mobius_cutoff} too small: {tail_bound}"
+
+    max_bern_pairs = 58
+    mu = mobius_up_to(mobius_cutoff)
+    bern = bernoulli_even(2 * max_bern_pairs)
+
+    # Cross-check s = 3 against Apery's series before summing
+    z3_em = zeta_minus_one(3, bern, threshold, em_cutoff, direct_s_min, max_bern_pairs)
+    z3_apery = zeta3_minus_one_apery(threshold)
+    assert abs(z3_em - z3_apery) < Decimal(10) ** (-(target_digits + 10)), (
+        f"zeta(3) mismatch: |EM - Apery| = {abs(z3_em - z3_apery)}"
+    )
+
+    total = Decimal(0)
+    for k in range(1, mobius_cutoff + 1):
+        if mu[k] == 0:
+            continue
+        zm1 = (
+            z3_em
+            if k == 1
+            else zeta_minus_one(
+                3 * k, bern, threshold, em_cutoff, direct_s_min, max_bern_pairs
+            )
+        )
+        log_zeta = dec_ln_one_plus(zm1)
+        total += Decimal(mu[k]) * log_zeta / Decimal(k)
+    return total
+
+
+def main() -> int:
+    p3 = compute_P3_high_prec(
+        target_digits=220, working_prec=250, mobius_cutoff=270, em_cutoff=1200, direct_s_min=120
+    )
+    # Second evaluation with shifted parameters to certify >220 stable digits of P(3)
+    p3_alt = compute_P3_high_prec(
+        target_digits=220, working_prec=255, mobius_cutoff=285, em_cutoff=1500, direct_s_min=135
+    )
+    assert abs(p3 - p3_alt) < Decimal("1e-228"), (
+        f"High-precision P(3) stability check failed: {abs(p3 - p3_alt)}"
+    )
+
+    decimal.getcontext().prec = 250
+
+    # Cross-check against direct prime sum up to 200,000 (tail ~ 1 / (2 * 2e5^2 * ln(2e5)) ~ 1e-12)
+    primes_200k = primes_up_to(200_000)
+    direct_sum = sum((Decimal(1) / Decimal(p**3) for p in primes_200k), Decimal(0))
+    diff_direct = p3 - direct_sum
+    assert Decimal(0) < diff_direct < Decimal("2e-11"), f"Direct prime sum mismatch: {diff_direct}"
+
+    # 1. Check Lean Section 1 bounds: 1/8 <= P(3) <= 11/54
+    assert Decimal(1) / Decimal(8) <= p3 <= Decimal(11) / Decimal(54), "Section 1 bound failed"
+
+    print(f"P(3) = {str(p3)[:65]}...")
+    print(f"Certified 220-digit stability: |P3(M=1200) - P3(M=1500)| = {abs(p3 - p3_alt):.2e} [OK]")
+    print(f"Bounds check: 1/8 = 0.125 <= P(3) <= 11/54 = {float(Decimal(11)/Decimal(54)):.10f} [OK]")
+    print()
+
+    cutoffs = [5, 10, 15, 20, 30, 50, 100]
+    primes_100 = primes_up_to(100)
+
+    print(
+        f"{'N':>4} | {'log(q_N)':>10} | {'gcd(A_N,q_N)':>12} | "
+        f"{'log|P3-S_N|/log q_N':>20} | {'log|P3-a*_N/q_N|/log q_N':>25}"
+    )
+    print("-" * 83)
+
+    for N in cutoffs:
+        ps = [p for p in primes_100 if p <= N]
+        q_N = 1
+        for p in ps:
+            q_N *= p**3
+
+        # Exact numerator A_N of S_N = sum_{p <= N} p^{-3}
+        A_N = 0
+        for p in ps:
+            A_N += q_N // (p**3)
+        g = math.gcd(A_N, q_N)
+        assert g == 1, f"Expected gcd(A_{N}, q_{N}) == 1, got {g}"
+
+        q_dec = Decimal(q_N)
+        log_q = q_dec.ln()
+        S_N = Decimal(A_N) / q_dec
+        err_S = p3 - S_N
+
+        # Check Lean Section 5 partial-sum error bounds: 1 / (8 N^3) <= P(3) - S_N < 1
+        lb_S = Decimal(1) / Decimal(8 * (N**3))
+        assert lb_S <= err_S < Decimal(1), f"Partial sum bound failed at N={N}"
+
+        ratio_S = err_S.ln() / log_q
+
+        # Check multiplicative truncated Euler products
+        prod_num = 1
+        for p in ps:
+            prod_num *= p**3 - 1
+        trunc_inv_zeta = Decimal(prod_num) / q_dec
+        trunc_comp = Decimal(1) - trunc_inv_zeta
+        assert trunc_inv_zeta - p3 >= Decimal(16) / Decimal(27), "Euler product bound 1 failed"
+        if N >= 3:
+            assert p3 - trunc_comp >= Decimal(1) / Decimal(216), "Euler complement bound failed"
+
+        # Optimal integer numerator a_N* = round(q_N * P(3)) on the 1/q_N grid
+        scaled = q_dec * p3
+        scaled_alt = q_dec * p3_alt
+        a_star = int(scaled.to_integral_value(rounding=decimal.ROUND_HALF_EVEN))
+        a_star_alt = int(scaled_alt.to_integral_value(rounding=decimal.ROUND_HALF_EVEN))
+        assert a_star == a_star_alt, f"Rounding ambiguity in a_star at N={N}"
+        err_star = abs(p3 - Decimal(a_star) / q_dec)
+        # Ensure our certified 220-digit precision far exceeds log10(q_N) <= 110
+        assert err_star > Decimal("1e-180"), f"Unexpected grid hit at N={N}"
+        ratio_star = err_star.ln() / log_q
+
+        # For N >= 7, verify divisibility-chain rigidity step bound 2 * (N + 1)^3 < q_N
+        if N >= 7:
+            assert 2 * ((N + 1) ** 3) < q_N, f"Step rigidity inequality failed at N={N}"
+
+        print(
+            f"{N:>4d} | {float(log_q):>10.3f} | {g:>12d} | "
+            f"{float(ratio_S):>20.6f} | {float(ratio_star):>25.6f}"
+        )
+
+    print()
+    print("All deterministic arithmetic and numerical checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
