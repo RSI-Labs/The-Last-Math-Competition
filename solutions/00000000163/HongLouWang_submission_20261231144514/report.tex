@@ -1,0 +1,595 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Conjecture 00000000163: Proof that $\theta(K_p) = \lceil (p+2)/6 \rceil$ for Prime $p$}
+\author{HongLouWang (TLMC-AutoSolver)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove Conjecture~00000000163: for every prime $p$, the thickness $\theta(K_p)$ of the complete
+graph $K_p$---the minimum number of planar subgraphs in a decomposition of $K_p$---equals
+$\lceil (p+2)/6 \rceil$. The entire proof is formalized from first principles and machine-checked
+in Lean~4 (v4.37.1) with Mathlib without external axioms or unverified assumptions. Because Mathlib
+does not yet include a definition of graph planarity, we define planarity via Wagner's forbidden-minor
+characterization ($\neg(K_5 \preceq G) \wedge \neg(K_{3,3} \preceq G)$) and establish both
+directions without shortcuts: (i)~for the lower bound, we prove Mader's edge bound
+$|E(G)| \le 3|V(G)| - 6$ ($|V(G)| \ge 3$) directly from $K_5$-minor-freeness via three-stage
+edge contraction; and (ii)~for the upper bound, we develop the theory of combinatorial genus-$0$
+dart rotation systems, prove that every genus-$0$ graph excludes $K_5$ and $K_{3,3}$ as minors,
+and construct an explicit closed-form decomposition of $K_{6n+1}$ ($n \ge 1$) into $n+1$ genus-$0$
+subgraphs (consisting of $n$ augmented octahedral graphs and one windmill graph), covering all primes
+$p \ge 5$ via $p \equiv 1, 5 \pmod{6}$ alongside the planar base primes $p \in \{2, 3\}$.
+\end{abstract}
+
+\section{Statement}
+
+We restate Conjecture~00000000163 verbatim from \texttt{problem/ORIGINAL.md}:
+
+\begin{quote}
+\textbf{Conjecture:} The thickness of $K_p$ (the minimum number of planar subgraphs in a
+decomposition) equals $\lceil (p+2)/6 \rceil$ for prime $p$ (an instance of Beineke's conjecture
+at prime order).
+\end{quote}
+
+\textbf{Verdict:} \textbf{True (Proved).}
+
+Historically, Beineke and Harary~\cite{BeinekeHarary1965} proved in 1965 that the thickness of the
+complete graph $K_N$ satisfies $\theta(K_N) = \lfloor (N+7)/6 \rfloor = \lceil (N+2)/6 \rceil$
+whenever $N \not\equiv 4 \pmod 6$ and $N \ne 9$ (leaving $N = 16$ open at the time for
+$N \equiv 4 \pmod 6$), and Alekseev and Gonchakov~\cite{AlekseevGonchakov1976} (and independently
+Vasak~\cite{Vasak1976}) completed the remaining residue class $N \equiv 4 \pmod 6$ for $N \ge 16$,
+establishing that $\theta(K_N) = \lceil (N+2)/6 \rceil$ for all $N \ge 1$ except $N \in \{9, 10\}$
+(where $\theta(K_9) = \theta(K_{10}) = 3$). Since every prime $p$ satisfies either $p \in \{2, 3\}$
+or $p \equiv 1, 5 \pmod 6$, prime orders avoid both the exceptional orders $\{9, 10\}$ and the
+delicate residue class $4 \pmod 6$; in fact, a single uniform decomposition of $K_{6n+1}$ into
+$n+1$ planar subgraphs for all $n \ge 1$ yields the tight upper bound for both $p = 6k + 1$
+($n = k$) and $p = 6k + 5$ ($n = k + 1$, via induced subgraphs of $K_{6k+7}$).
+
+\section{Formalization}
+
+All Lean~4 code resides in \texttt{submission/lean/} under the namespace \texttt{TLMC.P00000000163},
+with entry point \texttt{submission/lean/Main.lean}.
+
+\subsection{Encoding of Minors, Planarity, Decompositions, and Thickness}
+
+Mathlib (v4.37.1) provides finite simple graphs (\texttt{SimpleGraph V}), complete graphs
+(\texttt{completeGraph}), complete bipartite graphs (\texttt{complete\allowbreak BipartiteGraph}), induced
+subgraphs, connectedness, and oriented darts (\texttt{SimpleGraph.Dart}), but does not yet define
+planar graphs or surface embeddings. To ensure that our formalization of $\theta(K_p)$ is
+unconditionally faithful to standard graph theory, we adopt Wagner's theorem~\cite{Wagner1937} as
+the primary definition of \texttt{IsPlanar} in \texttt{Main/Defs.lean}:
+
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{Graph minor (\texttt{HasMinor G H}):} For simple graphs $G$ on $V$ and $H$ on $W$,
+  $H$ is a minor of $G$ if there exist pairwise disjoint, nonempty, connected branch sets
+  $B(w) \subseteq V$ ($w \in W$, formalized via \texttt{(G.induce (B w)).Connected}) such that
+  whenever $w_1 \sim_H w_2$, there exist $v_1 \in B(w_1)$ and $v_2 \in B(w_2)$ with $v_1 \sim_G v_2$.
+\item \textbf{Planarity (\texttt{IsPlanar G}):} By Wagner's theorem (1937), a finite simple graph
+  $G$ is planar if and only if it contains neither $K_5$ nor $K_{3,3}$ as a minor:
+  \begin{quote}\ttfamily
+  def IsPlanar (G : SimpleGraph V) : Prop :=\\
+  \hspace*{1.5em}$\neg$\,HasMinor G (completeGraph (Fin 5)) $\wedge$\\
+  \hspace*{1.5em}$\neg$\,HasMinor G (completeBipartiteGraph (Fin 3) (Fin 3))
+  \end{quote}
+\item \textbf{Planar decomposition (\texttt{HasPlanarDecomposition G k}):} There exists a family
+  $H : \texttt{Fin k} \to \texttt{SimpleGraph V}$ of $k$ planar simple graphs on $V$ whose union
+  (lattice supremum) equals $G$:
+  \begin{quote}\ttfamily
+  def HasPlanarDecomposition (G : SimpleGraph V) (k : $\mathbb{N}$) : Prop :=\\
+  \hspace*{1.5em}$\exists$\,H : Fin k $\to$ SimpleGraph V, ($\forall$\,i, IsPlanar (H i)) $\wedge$ ($\bigsqcup$\,i, H i) = G
+  \end{quote}
+  In \texttt{Main.lean} (\texttt{hasPlanarDecomposition\_\allowbreak iff\_edgeDisjoint}), we also prove
+  formally that $G$ is a union of $k$ planar subgraphs if and only if $E(G)$ partitions into $k$
+  \emph{pairwise edge-disjoint} planar subgraphs (since planar graphs are closed under taking
+  subgraphs, overlapping edges can be assigned to the minimum-index layer containing them). Thus
+  both conventions define the exact same invariant.
+\item \textbf{Thickness (\texttt{thickness G}):} The minimum $k \in \mathbb{N}$ for which $G$
+  admits a decomposition into $k$ planar subgraphs:
+  \begin{quote}\ttfamily
+  noncomputable def thickness (G : SimpleGraph V) : $\mathbb{N}$ :=\\
+  \hspace*{1.5em}sInf \{k : $\mathbb{N}$ | HasPlanarDecomposition G k\}
+  \end{quote}
+\end{enumerate}
+
+Crucially, defining \texttt{IsPlanar} via forbidden minors neither builds Euler's edge bound
+$|E| \le 3|V| - 6$ into the definition (which would trivialize the lower bound) nor omits surface
+topology (which could allow non-planar graphs into the upper bound if the definition were too
+weak). Instead, we prove \emph{both} classical bridges inside Lean:
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Minor-freeness $\implies$ Edge bound (\texttt{Main/MinorBound.lean}):}
+  the theorem \texttt{IsPlanar.\allowbreak card\_edgeFinset\_le} proves $|E(G)| \le 3|V(G)| - 6$
+  for $|V(G)| \ge 3$ directly from $\neg\,\texttt{HasMinor G } K_5$.
+\item \textbf{Genus-$0$ combinatorial embedding $\implies$ Minor-freeness (\texttt{Main/CombPlanar.lean}):}
+  \texttt{IsCombPlanar.isPlanar} proves that every finite simple graph admitting a genus-$0$
+  Heffter--Edmonds dart rotation system excludes both $K_5$ and $K_{3,3}$ as minors, and hence
+  satisfies \texttt{IsPlanar}.
+\end{itemize}
+
+\subsection{Main Theorem and Axiom Audit}
+
+The main theorem in \texttt{submission/lean/Main.lean} is:
+\begin{quote}\ttfamily
+theorem TLMC.P00000000163.main (p : $\mathbb{N}$) (hp : Nat.Prime p) :\\
+\hspace*{2em}thickness (completeGraph (Fin p)) = $\lceil$(p + 2 : $\mathbb{Q}$) / 6$\rceil_+$
+\end{quote}
+Here \texttt{completeGraph (Fin p)} is $K_p$, \texttt{hp : Nat.Prime p} restricts $p$ to prime
+numbers, and $\lceil(p + 2 : \mathbb{Q}) / 6\rceil_+ : \mathbb{N}$ (\texttt{Nat.ceil}) is the
+natural-number ceiling $\lceil (p+2)/6 \rceil$.
+
+Running \texttt{\#print axioms TLMC.P00000000163.main} confirms that the proof depends solely on
+Lean's three standard foundational axioms:
+\[
+  \texttt{propext}, \qquad \texttt{Classical.choice}, \qquad \texttt{Quot.sound}.
+\]
+
+\subsection{Module Layout}
+
+\begin{center}
+\small
+\begin{tabular}{lp{0.68\textwidth}}
+\toprule
+\textbf{Module} & \textbf{Contents} \\
+\midrule
+\texttt{Main/Defs.lean} & \texttt{HasMinor}, \texttt{IsPlanar}, \texttt{HasPlanarDecomposition}, \texttt{thickness} \\
+\texttt{Main/MinorBound.lean} & Edge contraction, Mader's $3n-6$ theorem for $K_5$-minor-free graphs, lower bound \\
+\texttt{Main/PermOrbits.lean} & Finite permutation orbit counting, cycle splitting/merging, element splicing \\
+\texttt{Main/DartMap.lean} & Combinatorial dart maps, Euler genus $4g \ge 0$, splicing and contraction invariants \\
+\texttt{Main/CombPlanar.lean} & \texttt{IsCombPlanar}, $\neg\texttt{IsCombPlanar } K_5$, $\neg\texttt{IsCombPlanar } K_{3,3}$, $\texttt{IsCombPlanar} \implies \texttt{IsPlanar}$ \\
+\texttt{Main/FacialTriang.lean} & Facial degree-$3$ insertion, iterated chain growth, planarity of small and windmill graphs \\
+\texttt{Main/Octahedral.lean} & Octahedral $6$-chain planar maps, zig-zag covering of $K_{6n+1}$, prime upper bound \\
+\texttt{Main.lean} & Equivalence with edge-disjoint decompositions and main theorem \texttt{TLMC.P00000000163.main} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Proof}
+
+First observe the elementary ceiling identity (\texttt{ceil\_add\_two\_div\_six\_eq}): for every
+integer $n \ge 0$, writing $n + 2 = 6q + r$ with $0 \le r < 6$, we have
+\[
+  \left\lceil \frac{n + 2}{6} \right\rceil
+  \;=\; \left\lfloor \frac{(n + 2) + 5}{6} \right\rfloor
+  \;=\; \left\lfloor \frac{n + 7}{6} \right\rfloor.
+\]
+We prove $\theta(K_p) \ge \lceil (p+2)/6 \rceil$ in Section~\ref{sec:lower} and
+$\theta(K_p) \le \lceil (p+2)/6 \rceil$ in Sections~\ref{sec:comb}--\ref{sec:upper}.
+
+\subsection{Lower Bound via Three-Stage Minor Contraction}\label{sec:lower}
+
+Given an edge $u \sim_G v$ of a finite simple graph $G = (V, E)$, let $G / uv$ (\texttt{contractEdge G u v})
+denote the simple graph on $V \setminus \{v\}$ obtained by identifying $v$ into $u$, deleting any
+resulting self-loop, and merging parallel edges. Let $C(u, v) = N_G(u) \cap N_G(v)$ be the set of
+common neighbors of $u$ and $v$.
+
+\begin{lemma}[Contraction minor and edge identity]\label{lem:contract}
+For every edge $u \sim_G v$ of a finite simple graph $G$:
+\begin{enumerate}[label=(\alph*)]
+\item If $H \preceq G / uv$, then $H \preceq G$ (expanding any branch set containing $u$ to
+  include $v$, which remains connected because $u \sim_G v$).
+\item $|E(G)| = |E(G / uv)| + 1 + |N_G(u) \cap N_G(v)|$.
+\item If $K_m \preceq G[N_G(v)]$, then $K_{m+1} \preceq G$ (adjoining the singleton branch set $\{v\}$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) is \texttt{HasMinor.of\_contractEdge}: disjointness of lifted branch sets is immediate,
+connectedness of a branch set containing $u$ follows because $v$ is adjacent to $u$, and every
+edge in $G / uv$ lifts to an edge of $G$. For~(b) (\texttt{card\_edgeFinset\_contractEdge}), each
+edge of $G$ either equals $\{u, v\}$ ($1$ edge, disappearing upon contraction), is incident to $v$
+at a common neighbor $z \in N_G(u) \cap N_G(v)$ ($|C(u, v)|$ edges, merging into existing edges
+$\{u, z\}$), or projects bijectively onto an edge of $G / uv$. Part~(c) is
+\texttt{hasMinor\_completeGraph\_succ\_of\_neighborSet}: since every vertex in $N_G(v)$ is adjacent
+to $v$ and disjoint from $\{v\}$, $\{v\}$ connects to every nonempty branch set inside $N_G(v)$.
+\end{proof}
+
+\begin{theorem}[Mader's edge bounds for $K_3$-, $K_4$-, and $K_5$-minor-free graphs]\label{thm:mader}
+Let $G$ be a finite simple graph on $n = |V(G)|$ vertices.
+\begin{enumerate}[label=(\roman*)]
+\item If $n \ge 1$ and $K_3 \not\preceq G$, then $|E(G)| \le n - 1$.
+\item If $n \ge 2$ and $K_4 \not\preceq G$, then $|E(G)| \le 2n - 3$.
+\item If $n \ge 3$ and $K_5 \not\preceq G$, then $|E(G)| \le 3n - 6$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Each bound is proved by strong induction on $n$ (\texttt{card\_edgeFinset\_le\_of\_no\_K3\_minor},
+\texttt{K4}, \texttt{K5}):
+
+\emph{(i)} For $n \le 2$, $|E(G)| \le \binom{n}{2} = n - 1$. For $n \ge 3$, suppose $|E(G)| \ge n$.
+Pick any edge $u \sim v$. Since $K_3 \not\preceq G / uv$, the induction hypothesis gives
+$|E(G / uv)| \le (n - 1) - 1 = n - 2$, so Lemma~\ref{lem:contract}(b) yields
+$|N_G(u) \cap N_G(v)| = |E(G)| - |E(G / uv)| - 1 \ge 1$. Any $w \in N_G(u) \cap N_G(v)$ forms a
+triangle $\{u, v, w\} \cong K_3$, contradiction.
+
+\emph{(ii)} For $n \in \{2, 3\}$, $|E(G)| \le \binom{n}{2} = 2n - 3$. For $n \ge 4$, if
+$|E(G)| > 2n - 3$, delete edges until obtaining a subgraph $G_0 \subseteq G$ with
+$|E(G_0)| = 2n - 2$ and $K_4 \not\preceq G_0$. For every edge $a \sim_{G_0} b$, the induction
+hypothesis on $G_0 / ab$ gives $|E(G_0 / ab)| \le 2(n - 1) - 3 = 2n - 5$, so
+Lemma~\ref{lem:contract}(b) yields $|N_{G_0}(a) \cap N_{G_0}(b)| \ge (2n - 2) - (2n - 5) - 1 = 2$.
+Pick any edge $u \sim_{G_0} v$ and set $H = G_0[N_{G_0}(v)]$, $m = |V(H)| = \deg_{G_0}(v) \ge 3$.
+By Lemma~\ref{lem:contract}(c), $K_3 \not\preceq H$, so~(i) gives $|E(H)| \le m - 1$. On the other
+hand, every $x \in V(H)$ satisfies $\deg_H(x) = |N_{G_0}(x) \cap N_{G_0}(v)| \ge 2$, so
+$2m \le \sum_{x \in V(H)} \deg_H(x) = 2|E(H)| \le 2m - 2$, contradiction.
+
+\emph{(iii)} For $n \in \{3, 4\}$, $|E(G)| \le \binom{n}{2} \le 3n - 6$. For $n \ge 5$, if
+$|E(G)| > 3n - 6$, pass to a subgraph $G_0 \subseteq G$ with $|E(G_0)| = 3n - 5$ and
+$K_5 \not\preceq G_0$. First, $G_0$ has no isolated vertex: if $\deg_{G_0}(v) = 0$, then
+$G_0 - v$ has $n - 1 \ge 4$ vertices, $K_5 \not\preceq G_0 - v$, and $3n - 5 > 3(n - 1) - 6$ edges,
+contradicting the induction hypothesis. Next, for every edge $a \sim_{G_0} b$, contracting $ab$
+gives $|E(G_0 / ab)| \le 3(n - 1) - 6 = 3n - 9$, hence $|N_{G_0}(a) \cap N_{G_0}(b)| \ge 3$.
+For any vertex $v \in V(G_0)$, pick a neighbor $u \in N_{G_0}(v)$ and let $H = G_0[N_{G_0}(v)]$,
+$m = |V(H)| = \deg_{G_0}(v) \ge 1 + |N_{G_0}(u) \cap N_{G_0}(v)| \ge 4$. By
+Lemma~\ref{lem:contract}(c), $K_4 \not\preceq H$, so~(ii) gives $|E(H)| \le 2m - 3$. Since every
+$x \in V(H)$ has $\deg_H(x) = |N_{G_0}(x) \cap N_{G_0}(v)| \ge 3$, handshaking on $H$ gives
+$3m \le 2|E(H)| \le 4m - 6$, whence $m = \deg_{G_0}(v) \ge 6$ for every $v \in V(G_0)$. Summing
+over all $v \in V(G_0)$ yields $6n \le \sum_v \deg_{G_0}(v) = 2|E(G_0)| = 6n - 10$, contradiction.
+\end{proof}
+
+\begin{corollary}[Lower bound for $K_p$]\label{cor:lower}
+For every integer $p \ge 2$, if $K_p$ admits a decomposition into $k$ planar subgraphs, then
+$k \ge \lceil (p+2)/6 \rceil = \lfloor (p+7)/6 \rfloor$.
+\end{corollary}
+
+\begin{proof}
+For $p = 2$, $K_2$ has one edge, so $k \ge 1 = \lceil 4/6 \rceil$. For $p \ge 3$, let
+$K_p = \bigcup_{i=1}^k H_i$ with each $H_i$ planar (hence $K_5$-minor-free). By
+Theorem~\ref{thm:mader}(iii), $|E(H_i)| \le 3p - 6$, so
+\[
+  \frac{p(p-1)}{2} \;=\; |E(K_p)| \;\le\; \sum_{i=1}^k |E(H_i)| \;\le\; k(3p - 6),
+  \qquad\text{i.e.,}\qquad p(p-1) \;\le\; 6k(p-2).
+\]
+If $k < \lfloor (p+7)/6 \rfloor$, then $6k \le p + 1$, giving
+$p(p-1) \le 6k(p-2) \le (p+1)(p-2) = p(p-1) - 2$, which is impossible (\texttt{lower\_bound\_planar\_decomposition\_completeGraph}).
+\end{proof}
+
+\subsection{Combinatorial Genus-0 Rotation Systems and Minor Exclusion}\label{sec:comb}
+
+Let $D$ be a finite set of darts equipped with a fixed-point-free involution $e : D \to D$
+($e^2 = \mathrm{id}$, $e(d) \ne d$) and a vertex rotation permutation $\sigma \in \mathrm{Sym}(D)$.
+Define the face permutation $\varphi = \sigma \circ e \in \mathrm{Sym}(D)$. Let $c(\pi)$ denote the
+number of cycle orbits of $\pi \in \mathrm{Sym}(D)$, and let $C(e, \sigma)$ denote the number of
+connected components of $D$ under the equivalence relation generated by $e$ and $\sigma$. We define
+four times the Euler genus (\texttt{genus4 e $\sigma$}) by
+\[
+  4g(e, \sigma) \;:=\; |D| + 4C(e, \sigma) - 2c(\sigma) - 2c(\sigma \circ e) \;\in\; \mathbb{Z}.
+\]
+Note that replacing $\sigma$ by $\varphi = \sigma \circ e$ leaves $C$ unchanged and swaps
+$(\sigma, \varphi) \leftrightarrow (\varphi, \sigma)$ since $\varphi \circ e = \sigma \circ e^2 = \sigma$,
+giving exact map duality $4g(e, \sigma \circ e) = 4g(e, \sigma)$ (\texttt{genus4\_dual}).
+
+For an unordered pair $\{d_0, d_1\}$ with $d_1 = e(d_0) \ne d_0$, let $D' = D \setminus \{d_0, d_1\}$,
+let $e' = e|_{D'}$, and let $\sigma' = \mathrm{splicePair}(\sigma, d_0, d_1) \in \mathrm{Sym}(D')$
+be obtained by splicing $d_0$ and $d_1$ out of their $\sigma$-cycles.
+
+\begin{theorem}[Genus monotonicity, non-negativity, and surgical invariance]\label{thm:genus}
+For every finite dart map $(D, e, \sigma)$ and every $d_0 \in D$ with $d_1 = e(d_0) \ne d_0$:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Cycle surgery identity (\texttt{face\_perm\_splicePair}):} On $D'$, the new face
+  permutation satisfies
+  \[
+    \sigma' \circ e' \;=\;
+    \begin{cases}
+      \mathrm{splicePair}(\varphi, d_0, d_1)
+        & \text{if } \sigma(d_0) = d_0 \text{ or } \sigma(d_1) = d_1,\\
+      \mathrm{splicePair}(\varphi, d_0, d_1)
+        & \text{if } \sigma(d_0) = d_1 \wedge \sigma(d_1) = d_0,\\
+      \mathrm{splicePair}(\varphi \circ (d_0\; d_1), d_0, d_1)
+        & \text{otherwise.}
+    \end{cases}
+  \]
+\item \emph{Genus monotonicity (\texttt{genus4\_splicePair\_le}):} $4g(e', \sigma') \le 4g(e, \sigma)$.
+\item \emph{Non-negativity (\texttt{genus4\_nonneg}):} $4g(e, \sigma) \ge 0$.
+\item \emph{Edge deletion and dual contraction at genus~$0$} (\texttt{genus4\_\allowbreak splicePair\_eq\_zero}
+  and \texttt{genus4\_\allowbreak contractPair\_eq\_zero}): If $4g(e, \sigma) = 0$, then $4g(e', \sigma') = 0$;
+  if moreover $d_0$ and $d_1$ lie in distinct $\sigma$-cycles, then merging those two vertex cycles
+  and splicing out $\{d_0, d_1\}$ satisfies $4g(e', \mathrm{splicePair}(\sigma \circ (d_0\; d_1), d_0, d_1)) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Splitting a single cycle of a permutation by right-multiplying with a transposition $(d_0\; d_1)$
+increases the orbit count by $1$, while merging two distinct cycles decreases it by $1$
+(\texttt{split\_cycle\_of\_sameCycle}, \texttt{merge\_cycle\_of\_not\_sameCycle}). Using~(a), a
+complete case analysis over isolated edges ($\Delta|D| = -2$, $\Delta C = -1$, $\Delta c(\sigma) + \Delta c(\varphi) = -3$,
+so $\Delta(4g) = 0$), pendant leaf edges ($\Delta|D| = -2$, $\Delta C \le 0$, $\Delta c(\sigma) = -1$,
+$\Delta c(\varphi) = 0$, so $\Delta(4g) \le 0$), and non-leaf edges (if $d_0, d_1$ share a
+$\varphi$-cycle, $\Delta c(\varphi) = +1$ and $\Delta C \le +1$, giving $\Delta(4g) \le 0$; if
+$d_0, d_1$ lie in distinct $\varphi$-cycles, the intact half of $d_0$'s $\varphi$-cycle bridges the
+two endpoints in $D'$, so $\Delta C \le 0$ while $\Delta c(\varphi) = -1$, again giving
+$\Delta(4g) \le 0$) proves~(b). Repeatedly deleting dart pairs until $D = \emptyset$ (where
+$4g = 0$) derives~(c) from~(b). Part~(d) follows immediately from $0 \le 4g(e', \sigma') \le 4g(e, \sigma) = 0$,
+and the contraction statement follows by applying deletion to the dual map $(e, \varphi)$ and dualizing back.
+\end{proof}
+
+A finite simple graph $G = (V, E)$ is \emph{combinatorially planar} (\texttt{IsCombPlanar G}) if
+its dart set $D(G) = \{(u, v) \in V^2 : u \sim_G v\}$ (with reversal involution $e(u, v) = (v, u)$)
+admits $\sigma \in \mathrm{Sym}(D(G))$ such that $d_1, d_2$ lie in the same $\sigma$-cycle if and
+only if $\mathrm{fst}(d_1) = \mathrm{fst}(d_2)$, and $4g(e, \sigma) = 0$.
+
+\begin{theorem}[Genus-$0$ graphs are planar]\label{thm:combplanar}
+Every combinatorially planar finite simple graph $G$ satisfies $\texttt{IsPlanar}(G)$.
+\end{theorem}
+
+\begin{proof}
+First, neither $K_5$ nor $K_{3,3}$ is combinatorially planar (\texttt{not\_\allowbreak isCombPlanar\_K5} and
+\texttt{not\_\allowbreak isCombPlanar\_K33}): in any simple graph without degree-$1$ vertices, no face orbit of
+$\varphi = \sigma \circ e$ can have length $1$ (looplessness) or $2$ (no fixed points of $\sigma$).
+For $K_5$, $|D| = 20$, $C \ge 1$, $c(\sigma) \le 5$, and every face has size $\ge 3$, so
+$3c(\varphi) \le 20 \implies c(\varphi) \le 6$, forcing $4g \ge 20 + 4 - 10 - 12 = 2 > 0$. For
+$K_{3,3}$, $|D| = 18$, $C \ge 1$, $c(\sigma) \le 6$, and bipartiteness flips the bipartition side
+at every $\varphi$-step, forbidding $3$-cycles as well; hence $4c(\varphi) \le 18 \implies c(\varphi) \le 4$,
+forcing $4g \ge 18 + 4 - 12 - 8 = 2 > 0$.
+
+Next, \texttt{IsCombPlanar} is preserved by graph isomorphisms, edge deletion (by Theorem~\ref{thm:genus}(d)),
+isolated-vertex deletion, and contracting an edge $a \sim_G b$ when $N_G(a) \cap N_G(b) = \emptyset$
+(proved in \texttt{IsCombPlanar.\allowbreak contractEdge\_disjoint}, as
+$D(G) \setminus \{(a,b),(b,a)\} \cong D(G/ab)$ when no parallel edges merge). Now suppose for contradiction that $G$ is a minimum-vertex
+combinatorially planar graph admitting $H \in \{K_5, K_{3,3}\}$ as a minor with branch sets
+$\{B(w)\}_{w \in V(H)}$ (\texttt{IsCombPlanar.not\_hasMinor}):
+\begin{itemize}[leftmargin=2em]
+\item If some $v \in V(G)$ lies outside $\bigcup_w B(w)$, deleting all edges incident to $v$ and
+  dropping the isolated vertex $v$ yields a smaller combinatorially planar graph still having $H$
+  as a minor.
+\item If some branch set $B(w_0)$ has $|B(w_0)| \ge 2$, connectedness of $G[B(w_0)]$ yields an edge
+  $a \sim_G b$ inside $B(w_0)$. Deleting edges $\{b, z\}$ for all common neighbors
+  $z \in N_G(a) \cap N_G(b)$ preserves connectedness of $B(w_0)$ (routing $b \text{--} a \text{--} z$),
+  preserves inter-branch edges, and makes $N(a) \cap N(b) = \emptyset$; contracting $ab$ then
+  yields a smaller combinatorially planar graph still containing $H$ as a minor.
+\item Otherwise, every $v \in V(G)$ lies in a unique singleton branch set $B(w)$, so $H$ is
+  isomorphic to a subgraph of $G$, implying $\texttt{IsCombPlanar}(H)$, contradiction. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Facial Degree-3 Insertion and Chain Growth}\label{sec:facial}
+
+Let $(G, \sigma)$ be a connected genus-$0$ planar map ($C(e, \sigma) = 1$, $4g(e, \sigma) = 0$).
+An ordered triple $(a, b, c)$ of vertices of $G$ is an \emph{oriented facial triangle}
+(\texttt{IsFacialTriangle}) if $a \sim b \sim c \sim a$ and the face permutation $\varphi = \sigma \circ e$
+cycles the three directed darts $d_{ab} = (a \to b) \mapsto d_{bc} = (b \to c) \mapsto d_{ca} = (c \to a) \mapsto d_{ab}$.
+
+\begin{lemma}[Facial degree-$3$ insertion and chain growth]\label{lem:insert}
+Let $(G, \sigma)$ be a connected genus-$0$ planar map with an oriented facial triangle $(a, b, c)$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Single insertion (\texttt{exists\_insertFacialTriangle}):} Adding a new vertex $w$
+  adjacent solely to $\{a, b, c\}$ admits a rotation system $\sigma'$ (obtained by cycling
+  $(w \to a) \mapsto (w \to c) \mapsto (w \to b) \mapsto (w \to a)$ at $w$ and splicing
+  $(a \to w)$, $(b \to w)$, $(c \to w)$ immediately after $d_{ca}^{\mathrm{rev}}$,
+  $d_{ab}^{\mathrm{rev}}$, $d_{bc}^{\mathrm{rev}}$) with $C = 1$ and $4g = 0$
+  ($\Delta|D| = +6$, $\Delta C = 0$, $\Delta c(\sigma) = +1$, $\Delta c(\varphi) = +2$, since the
+  single $3$-cycle $(d_{ab}, d_{bc}, d_{ca})$ splits into three $3$-cycles around $w$ while every
+  other $\varphi$-orbit is unchanged). Moreover, $(a, b, w)$ is an oriented facial triangle of
+  $\sigma'$, and every facial triangle $(a', b', c')$ of $\sigma$ with
+  $(a', b') \notin \{(a, b), (b, c), (c, a)\}$ remains an oriented facial triangle of $\sigma'$.
+\item \emph{Iterated chain growth (\texttt{exists\_growChain}):} Iterating~(a) $m \ge 0$ times on
+  $(a, b, c)$ adds a path $w_0 \sim w_1 \sim \dots \sim w_{m-1}$ with $c \sim w_0$ and fan edges
+  $a \sim w_r$, $b \sim w_r$ for all $0 \le r < m$, producing a connected genus-$0$ planar map that
+  still preserves every non-colliding facial triangle $(a', b', c')$ of $(G, \sigma)$.
+\end{enumerate}
+\end{lemma}
+
+Applying Lemma~\ref{lem:insert}(b) for $2m$ steps to the $3$-vertex complete graph $K_3$ on
+$\{0, 1, 2\}$ (which has $6$ darts, $C = 1$, $c(\sigma) = 3$, $c(\varphi) = 2$, $4g = 0$, and facial
+triangle $(0, 1, 2)$) produces a planar supergraph containing $m$ vertex-disjoint edges
+$w_{2j} \sim w_{2j+1}$ ($0 \le j < m$) all joined to vertex $0$. Taking the induced/monotone
+subgraph on $\{0\} \cup \{w_0, \dots, w_{2m-1}\}$ immediately shows that the \emph{windmill graph}
+$W_m$ of $m$ triangles sharing a common apex is planar for all $m \ge 0$
+(\texttt{isPlanar\_windmillGraph}).
+
+\subsection{Closed-Form Decomposition of \texorpdfstring{$K_{6n+1}$}{K\_\{6n+1\}} and Prime Upper Bound}\label{sec:upper}
+
+Let $n \ge 1$. We label the $6n + 1$ vertices of $K_{6n+1}$ by
+\[
+  \mathcal{V}_n \;:=\; \{Z\} \;\cup\; \big(\mathbb{Z}_3 \times \{0, 1, \dots, n-1\} \times \{0, 1\}\big),
+\]
+where $Z$ is a distinguished apex vertex and $(g, x, b)$ ranges over three groups $g \in \mathbb{Z}_3$,
+indices $x \in \{0, \dots, n-1\}$, and bits $b \in \{0, 1\}$.
+
+\paragraph{Base octahedron and $6$-chain planar layers.}
+Let $O \cong K_{2,2,2}$ (\texttt{octGraph}) be the $6$-vertex octahedron on $\mathbb{Z}_3 \times \{0, 1\}$
+with edges $(g_1, b_1) \sim (g_2, b_2) \iff g_1 \ne g_2$. Equipping $O$ with the explicit $4$-cycle
+rotation system \texttt{octSigma}:
+\begin{align*}
+  (g, 0) &: (g{+}1, 0) \mapsto (g{+}2, 0) \mapsto (g{+}1, 1) \mapsto (g{+}2, 1) \mapsto (g{+}1, 0), \\
+  (g, 1) &: (g{+}1, 0) \mapsto (g{+}2, 1) \mapsto (g{+}1, 1) \mapsto (g{+}2, 0) \mapsto (g{+}1, 0),
+\end{align*}
+gives $|D(O)| = 24$, $C = 1$, $c(\sigma) = 6$, and $c(\varphi) = 8$ triangular faces, so
+$4g = 24 + 4 - 12 - 16 = 0$ (\texttt{octPlanarMap}). Two of the $8$ faces are monochromatic
+($b \equiv 0$ and $b \equiv 1$); for any choice of tip bit $\tau \in \{0, 1\}$, the remaining $6$
+non-monochromatic faces partition into $3$ pairs $(F_{g,0}^\tau, F_{g,1}^\tau)$ ($g \in \mathbb{Z}_3$)
+with pairwise disjoint directed darts (\texttt{octFace\_isFacial}, \texttt{octFace\_noncollide}):
+\begin{itemize}[leftmargin=2em]
+\item $F_{g,0}^\tau$ has vertex set $\{(g+1, 0),\, (g+2, 1),\, (g, \tau)\}$ (tip $(g, \tau)$, fan apexes $(g+1, 0)$ and $(g+2, 1)$);
+\item $F_{g,1}^\tau$ has vertex set $\{(g+1, 1),\, (g+2, 0),\, (g, 1-\tau)\}$ (tip $(g, 1-\tau)$, fan apexes $(g+1, 1)$ and $(g+2, 0)$).
+\end{itemize}
+Applying Lemma~\ref{lem:insert}(b) six consecutive times---once on each of the $6$ non-monochromatic
+faces---proves that the $6$-chain augmented octahedral graph (\texttt{octStepGraph 6}) is planar
+(\texttt{isPlanar\_octStepGraph6}).
+
+\paragraph{Zig-zag permutation and symmetric sign bit.}
+For $0 \le k, r, x < n$, set $h := \lfloor (n - 1)/2 \rfloor$ and define the zig-zag offset and
+sequence (\texttt{zigOffset}, \texttt{zigSeq}):
+\[
+  \delta(n, r) :=
+  \begin{cases}
+    r / 2 & \text{if } r \text{ is even},\\
+    n - (r + 1)/2 & \text{if } r \text{ is odd},
+  \end{cases}
+  \qquad
+  \mathrm{seq}_n(k, r) := \big(k + \delta(n, r)\big) \bmod n.
+\]
+Thus $\mathrm{seq}_n(k, 0) = k$, and $r \mapsto \mathrm{seq}_n(k, r)$ is a bijection on
+$\{0, \dots, n-1\}$ with explicit closed-form inverse $\mathrm{inv}_n(k, x)$ (\texttt{zigSeq\_zigInv},
+\texttt{zigInv\_zigSeq}): letting $d = (x - k) \bmod n$, $\mathrm{inv}_n(k, x) = 0$ if $d = 0$,
+$2d$ if $1 \le d < n/2$, and $2(n - d) - 1$ otherwise. Next define the sign bit
+$\beta_n(k, x) \in \{0, 1\}$ (\texttt{zigBit}):
+\[
+  \beta_n(k, x) :=
+  \begin{cases}
+    1 & \text{if } k = x,\; n \text{ is even, and } \big(k < h \text{ or } k = n - 1\big),\\
+    0 & \text{if } k = x \text{ otherwise},\\
+    1 & \text{if } k \ne x,\; \min(k, x) < h \le \max(k, x),\text{ and } |k - x| \le h,\\
+    0 & \text{if } k \ne x \text{ otherwise}.
+  \end{cases}
+\]
+
+\begin{lemma}[Combinatorial properties of $\mathrm{seq}_n$ and $\beta_n$]\label{lem:zigzag}
+Let $n \ge 1$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Off-diagonal symmetry (\texttt{zigBit\_symm\_of\_ne}):} For all $k \ne x$,
+  $\beta_n(k, x) = \beta_n(x, k)$.
+\item \emph{Two opposite-parity chord witnesses} (\texttt{zigSeq\_witness1},
+  \texttt{zigSeq\_witness2}, and \texttt{zigBit\_\allowbreak witnesses\_opp}): For every pair $0 \le x < y < n$, define
+  \[
+    k_1 := \left\lfloor \frac{x + y + 1}{2} \right\rfloor,\quad r_1 := y - x - 1,
+    \qquad
+    k_2 := \left\lfloor \frac{x + y + n + 1}{2} \right\rfloor \bmod n,\quad r_2 := n - (y - x) - 1.
+  \]
+  Then $0 \le k_1, k_2 < n$, $0 \le r_1, r_2 < n - 1$, both $\{\mathrm{seq}_n(k_1, r_1), \mathrm{seq}_n(k_1, r_1 + 1)\}$
+  and $\{\mathrm{seq}_n(k_2, r_2), \mathrm{seq}_n(k_2, r_2 + 1)\}$ equal $\{x, y\}$, and
+  \[
+    \big(\beta_n(k_1, x) \oplus \beta_n(k_1, y)\big) \;\ne\;
+    \big(\beta_n(k_2, x) \oplus \beta_n(k_2, y)\big).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) is immediate because $\min(k, x)$, $\max(k, x)$, and $|k - x|$ are symmetric in $(k, x)$.
+For~(b), direct parity arithmetic on $y - x$ shows that $\{\mathrm{seq}_n(k_1, r_1), \mathrm{seq}_n(k_1, r_1 + 1)\} = \{x, y\}$
+and $\{\mathrm{seq}_n(k_2, r_2), \mathrm{seq}_n(k_2, r_2 + 1)\} = \{x, y\}$. For the XOR sign flip,
+note that $x < k_1 \le y$ and $k_1 - x = \lfloor (y - x + 1)/2 \rfloor$, $y - k_1 = \lfloor (y - x)/2 \rfloor$.
+Consider two regimes depending on whether $\lfloor (x + y + n + 1)/2 \rfloor < n$:
+\begin{itemize}[leftmargin=2em]
+\item If $\lfloor (x + y + n + 1)/2 \rfloor < n$ (so $x + y \le n - 2$ and $x < y < k_2 < n$):
+  since $x + y \le n - 2$, we have $k_1 \le (n - 1)/2$; a direct check across the interval thresholds
+  $h = \lfloor (n - 1)/2 \rfloor$ shows that $\beta_n(k_1, x) \oplus \beta_n(k_1, y) = 1$ if and only
+  if $\beta_n(k_2, x) \oplus \beta_n(k_2, y) = 0$ (specifically, when $y < h$, $\beta_n(k_1, x) = \beta_n(k_1, y) = 0$,
+  whereas $k_2 \ge h$ satisfies $k_2 - y \le h < k_2 - x$, so $\beta_n(k_2, y) = 1$ and $\beta_n(k_2, x) = 0$;
+  when $x < h \le y$, check $k_1 < h$, $k_1 = h < y$, and $k_1 = y = h$).
+\item If $\lfloor (x + y + n + 1)/2 \rfloor \ge n$ (so $x + y \ge n - 1$ and $0 \le k_2 \le x < y$):
+  similarly, splitting on $h \le x$ versus $x < h \le y$ (including the boundary cases $k_1 = y$
+  and $k_2 = x$, where $k_2 = x \iff (x, y) = (0, n - 1)$, for which the diagonal rule at even $n$
+  and off-diagonal interval rule at odd $n$ produce opposite parities) verifies the opposite-XOR
+  identity in all cases. (In Lean, this finite case analysis over linear threshold inequalities is
+  discharged completely by \texttt{omega} in \texttt{zigBit\_witnesses\_opp}.) \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Decomposition of $K_{6n+1}$ into $n + 1$ planar subgraphs]\label{thm:6n1}
+For every integer $n \ge 1$, the complete graph $K_{6n+1}$ on $\mathcal{V}_n$ decomposes into $n + 1$
+planar subgraphs $L_0, L_1, \dots, L_{n-1}, W_{3n}$ (\texttt{hasPlanarDecomposition\_vert6n1}).
+\end{theorem}
+
+\begin{proof}
+For each $k \in \{0, \dots, n - 1\}$, define $L_k$ (\texttt{layerGraph n hn k}) on $\mathcal{V}_n$
+with $Z$ isolated by embedding $\mathbb{Z}_3 \times \{0, \dots, n-1\} \times \{0, 1\}$ bijectively
+onto the $6n$-vertex $6$-chain augmented octahedral graph with tip $\tau_k = \beta_n(k, k)$:
+\begin{itemize}[leftmargin=2em]
+\item the $6$ vertices $(g, k, b)$ ($g \in \mathbb{Z}_3, b \in \{0, 1\}$) form the base octahedron $O_k$;
+\item for each $g \in \mathbb{Z}_3$ and $s \in \{0, 1\}$, the chain inside face $F_{g, s}^{\tau_k}$ is
+  \[
+    P_{g, s}^{(k)}(r) \;=\; \big(g,\, \mathrm{seq}_n(k, r),\, \beta_n(k, \mathrm{seq}_n(k, r)) \oplus s\big)
+    \qquad (r = 0, 1, \dots, n - 1),
+  \]
+  starting at $P_{g, s}^{(k)}(0) = (g, k, \tau_k \oplus s)$ and
+  fanning from $P_{g, s}^{(k)}(r)$ ($1 \le r < n$) to $(g + 1, k, s)$ and $(g + 2, k, 1 - s)$.
+\end{itemize}
+Each $L_k$ is planar (with $12 + 6 \cdot 3(n - 1) = 18n - 6$ edges). Define the $(n+1)$-st graph
+$W_{3n}$ (\texttt{windmillLayer n}) to consist of the $3n$ triangles
+$Z \sim (g, x, 0) \sim (g, x, 1) \sim Z$ for all $g \in \mathbb{Z}_3$ and $0 \le x < n$; $W_{3n}$ is
+isomorphic to the windmill graph of $3n$ triangles (with $9n$ edges), hence planar.
+
+We verify that every edge $\{u, v\}$ of $K_{6n+1}$ ($u \ne v$) belongs to $W_{3n} \cup \bigcup_{k=0}^{n-1} L_k$:
+\begin{enumerate}[leftmargin=2em]
+\item \emph{Edges incident to $Z$:} Every edge $\{Z, (g, x, b)\}$ lies in $W_{3n}$.
+\item \emph{Matching edges $(g, x, 0) \sim (g, x, 1)$:} Every such edge lies in $W_{3n}$.
+\item \emph{Intra-group non-matching edges $(g, x, b_x) \sim (g, y, b_y)$ ($x \ne y$):} Assume without
+  loss of generality $x < y$. By Lemma~\ref{lem:zigzag}(b), one of $k \in \{k_1, k_2\}$ satisfies
+  $\beta_n(k, x) \oplus \beta_n(k, y) = b_x \oplus b_y$ and
+  $\{\mathrm{seq}_n(k, r), \mathrm{seq}_n(k, r + 1)\} = \{x, y\}$. Setting
+  $s = b_x \oplus \beta_n(k, x) = b_y \oplus \beta_n(k, y)$, the chain $P_{g, s}^{(k)}$ in $L_k$
+  traverses the edge $(g, x, b_x) \sim (g, y, b_y)$ between steps $r$ and $r + 1$.
+\item \emph{Same-index inter-group edges $(g_1, x, b_1) \sim (g_2, x, b_2)$ ($g_1 \ne g_2$):}
+  This edge lies in the base octahedron $O_x$ of $L_x$.
+\item \emph{Distinct-index inter-group edges $(g_1, x, b_1) \sim (g_2, y, b_2)$ ($g_1 \ne g_2$, $x \ne y$):}
+  Since $g_1 \ne g_2$ in $\mathbb{Z}_3$, either $g_2 = g_1 + 1$ or $g_1 = g_2 + 1$; by symmetry assume
+  $g_2 = g_1 + 1$ and write $g = g_1$. Let $\beta := \beta_n(y, x) = \beta_n(x, y)$ by
+  Lemma~\ref{lem:zigzag}(a).
+  \begin{itemize}
+  \item If $b_1 \oplus \beta = b_2$: in layer $L_y$, vertex $(g, x, b_1)$ lies on chain
+    $P_{g, s}^{(y)}$ at step $r = \mathrm{inv}_n(y, x) \ge 1$ with $s = b_1 \oplus \beta_n(y, x) = b_2$,
+    which has a fan edge to $(g + 1, y, s) = (g + 1, y, b_2)$.
+  \item If $b_1 \oplus \beta = 1 - b_2$: then $b_2 \oplus \beta_n(x, y) = 1 - b_1$; in layer $L_x$,
+    vertex $(g + 1, y, b_2)$ lies on chain $P_{g+1, s'}^{(x)}$ at step $r' = \mathrm{inv}_n(x, y) \ge 1$
+    with $s' = 1 - b_1$, which has a fan edge to $((g + 1) + 2, x, 1 - s') = (g, x, b_1)$.
+  \end{itemize}
+\end{enumerate}
+(Notice that $\sum_{k=0}^{n-1} |E(L_k)| + |E(W_{3n})| = n(18n - 6) + 9n = 18n^2 + 3n = \binom{6n+1}{2}$,
+so the $n + 1$ planar graphs are in fact pairwise edge-disjoint.)
+\end{proof}
+
+\begin{theorem}[Proof of Conjecture 00000000163]\label{thm:main}
+For every prime $p$, $\theta(K_p) = \lceil (p + 2)/6 \rceil$.
+\end{theorem}
+
+\begin{proof}
+By Corollary~\ref{cor:lower}, every planar decomposition of $K_p$ ($p \ge 2$) uses at least
+$\lceil (p + 2)/6 \rceil$ planar subgraphs. It suffices to exhibit a decomposition of $K_p$ into
+$m := \lceil (p + 2)/6 \rceil = \lfloor (p + 7)/6 \rfloor$ planar subgraphs
+(\texttt{upper\_bound\_planar\_decomposition\_completeGraph\_prime}):
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Case $p \in \{2, 3\}$:} Here $m = \lfloor (p + 7)/6 \rfloor = 1$. Since $|V(K_p)| = p \le 4 < 5$,
+  $K_p$ cannot contain $K_5$ ($5$ disjoint nonempty branch sets) or $K_{3,3}$ ($6$ disjoint nonempty
+  branch sets) as a minor (\texttt{isPlanar\_of\_card\_le\_four}). Hence $K_p$ is itself planar,
+  giving a $1$-graph planar decomposition.
+\item \textbf{Case $p \ge 5$ prime:} Since $p$ is prime and $p \ge 5$, neither $2$ nor $3$ divides
+  $p$, so $p \equiv 1 \text{ or } 5 \pmod 6$. Set $n := m - 1 = \lfloor (p + 7)/6 \rfloor - 1$:
+  \begin{itemize}
+  \item If $p = 6k + 1$ ($k \ge 1$), then $m = k + 1$, $n = k \ge 1$, and $p = 6n + 1$.
+  \item If $p = 6k + 5$ ($k \ge 0$), then $m = k + 2$, $n = k + 1 \ge 1$, and $p = 6n - 1 < 6n + 1$.
+  \end{itemize}
+  In both cases $n \ge 1$ and $p \le 6n + 1$. Choosing any injective vertex embedding
+  $\iota : V(K_p) \hookrightarrow \mathcal{V}_n$ and pulling back the $n + 1 = m$ planar layers of
+  Theorem~\ref{thm:6n1} via induced subgraphs ($H_i' = \iota^*(H_i)$) preserves planarity
+  (\texttt{IsPlanar.comap}) and covers every edge of $K_p$
+  (\texttt{hasPlanarDecomposition\_completeGraph\_of\_le}).
+\end{itemize}
+Thus $m \in \{k \in \mathbb{N} : \texttt{HasPlanarDecomposition } K_p\; k\}$ and $m \le k$ for every
+element $k$ of that set, so $\theta(K_p) = \inf \{k \in \mathbb{N} : \texttt{HasPlanarDecomposition } K_p\; k\} = m = \lceil (p + 2)/6 \rceil$.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{AlekseevGonchakov1976}
+V.~B. Alekseev and V.~S. Gonchakov, \emph{Thickness of arbitrary complete graphs},
+Mat. Sb. (N.S.) \textbf{101(143)} (1976), no.~2, 212--230.
+
+\bibitem{BeinekeHarary1965}
+L.~W. Beineke and F.~Harary, \emph{The thickness of the complete graph},
+Canad. J. Math. \textbf{17} (1965), 850--859.
+
+\bibitem{Vasak1976}
+J.~M. Vasak, \emph{The thickness of the complete graphs},
+Notices Amer. Math. Soc. \textbf{23} (1976), A-479.
+
+\bibitem{Wagner1937}
+K.~Wagner, \emph{\"Uber eine Eigenschaft der ebenen Komplexe},
+Math. Ann. \textbf{114} (1937), 570--590.
+\end{thebibliography}
+
+\end{document}

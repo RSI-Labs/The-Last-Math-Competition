@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""Independent computational audit of the planar decomposition of K_{6n+1} and K_p.
+
+Verifies for all n = 1..12 and all primes p <= 73:
+  1. Each of the n+1 layers of K_{6n+1} (n augmented octahedral layers + 1 windmill layer)
+     is equipped with an explicit vertex rotation system sigma whose cycles match the
+     non-isolated vertices and whose every connected component has Euler genus 0
+     (|D_c| + 4 - 2*V_c - 2*F_c == 0) and satisfies |E| <= 3|V| - 6.
+  2. The n+1 layers are pairwise edge-disjoint and partition all (6n+1)*3n edges of K_{6n+1}.
+  3. For every prime p <= 73, inducing onto p vertices yields ceil((p+2)/6) planar subgraphs
+     partitioning all p*(p-1)//2 edges of K_p, matching the lower bound.
+"""
+
+from __future__ import annotations
+import math
+import sys
+from collections import deque
+
+
+def zig_offset(n: int, r: int) -> int:
+    return r // 2 if r % 2 == 0 else n - (r + 1) // 2
+
+
+def zig_seq(n: int, k: int, r: int) -> int:
+    off = zig_offset(n, r)
+    return k + off if k + off < n else k + off - n
+
+
+def zig_bit(n: int, k: int, x: int) -> bool:
+    h = (n - 1) // 2
+    if k == x:
+        if n % 2 == 1:
+            return False
+        return (k < h) or (k == n - 1)
+    a, b = (k, x) if k < x else (x, k)
+    return (a < h) and (h <= b) and (b - a <= h)
+
+
+def count_orbits(perm: dict) -> list[list]:
+    seen = set()
+    orbs = []
+    for x in perm:
+        if x not in seen:
+            orb = []
+            cur = x
+            while cur not in seen:
+                seen.add(cur)
+                orb.append(cur)
+                cur = perm[cur]
+            orbs.append(orb)
+    return orbs
+
+
+def check_comb_planar(sigma: dict[tuple, tuple]) -> None:
+    """Verify sigma is a valid genus-0 rotation system on its dart set."""
+    darts = set(sigma.keys())
+    if not darts:
+        return
+    assert set(sigma.values()) == darts, "sigma is not a bijection on darts"
+    for u, v in darts:
+        assert u != v, f"self-loop dart {(u, v)}"
+        assert (v, u) in darts, f"missing reverse dart for {(u, v)}"
+
+    symm = {(u, v): (v, u) for (u, v) in darts}
+    phi = {d: sigma[symm[d]] for d in darts}
+
+    # Check vertex cycles of sigma correspond 1-1 with non-isolated vertices
+    v_orbs = count_orbits(sigma)
+    non_iso_verts = {u for (u, _) in darts}
+    assert len(v_orbs) == len(non_iso_verts), (
+        f"sigma orbit count {len(v_orbs)} != non-isolated vertices {len(non_iso_verts)}"
+    )
+    for orb in v_orbs:
+        fst_set = {d[0] for d in orb}
+        assert len(fst_set) == 1, f"sigma cycle mixes vertices: {fst_set}"
+
+    # Check face cycles of phi and connected components of (symm, sigma)
+    f_orbs = count_orbits(phi)
+    inv_sigma = {v: k for k, v in sigma.items()}
+    seen = set()
+    comps = 0
+    for d in darts:
+        if d not in seen:
+            comps += 1
+            q = deque([d])
+            seen.add(d)
+            while q:
+                cur = q.popleft()
+                for nxt in (symm[cur], sigma[cur], inv_sigma[cur]):
+                    if nxt not in seen:
+                        seen.add(nxt)
+                        q.append(nxt)
+
+    genus4 = len(darts) + 4 * comps - 2 * len(v_orbs) - 2 * len(f_orbs)
+    assert genus4 == 0, (
+        f"non-zero genus4={genus4} (|D|={len(darts)}, C={comps}, V={len(v_orbs)}, F={len(f_orbs)})"
+    )
+    if len(non_iso_verts) >= 3:
+        assert len(darts) // 2 <= 3 * len(non_iso_verts) - 6
+
+
+def build_base_octahedron(k: int) -> dict[tuple, tuple]:
+    """Build the 24-dart rotation system of the base octahedron on {(g, k, b)}."""
+    sigma: dict[tuple, tuple] = {}
+    for g in range(3):
+        g1, g2 = (g + 1) % 3, (g + 2) % 3
+        for b in (False, True):
+            u = (g, k, b)
+            if not b:
+                order = [(g1, k, False), (g2, k, False), (g1, k, True), (g2, k, True)]
+            else:
+                order = [(g1, k, False), (g2, k, True), (g1, k, True), (g2, k, False)]
+            for idx, v in enumerate(order):
+                sigma[(u, v)] = (u, order[(idx + 1) % 4])
+    return sigma
+
+
+def insert_facial_triangle(
+    sigma: dict[tuple, tuple], a, b, c, w
+) -> dict[tuple, tuple]:
+    """Insert degree-3 vertex w inside oriented facial triangle (a -> b -> c -> a)."""
+    dab, dbc, dca = (a, b), (b, c), (c, a)
+    assert sigma[(b, a)] == dbc and sigma[(c, b)] == dca and sigma[(a, c)] == dab
+
+    out = dict(sigma)
+    # Splice (a->w) after (c->a).symm = (a->c), (b->w) after (b->a), (c->w) after (c->b)
+    out[(a, c)] = (a, w)
+    out[(a, w)] = dab
+    out[(b, a)] = (b, w)
+    out[(b, w)] = dbc
+    out[(c, b)] = (c, w)
+    out[(c, w)] = dca
+    # 3-cycle at w: (w->a) -> (w->c) -> (w->b) -> (w->a)
+    out[(w, a)] = (w, c)
+    out[(w, c)] = (w, b)
+    out[(w, b)] = (w, a)
+    return out
+
+
+def build_octahedral_layer(n: int, k: int) -> tuple[set[frozenset], dict[tuple, tuple]]:
+    sigma = build_base_octahedron(k)
+    tip = zig_bit(n, k, k)
+    for g in range(3):
+        g1, g2 = (g + 1) % 3, (g + 2) % 3
+        for s in (False, True):
+            if not s:
+                a, b = ((g1, k, False), (g2, k, True)) if not tip else ((g2, k, True), (g1, k, False))
+                cur = (g, k, tip)
+            else:
+                a, b = ((g2, k, False), (g1, k, True)) if not tip else ((g1, k, True), (g2, k, False))
+                cur = (g, k, not tip)
+            for r in range(1, n):
+                x = zig_seq(n, k, r)
+                bx = zig_bit(n, k, x) ^ s
+                w = (g, x, bx)
+                sigma = insert_facial_triangle(sigma, a, b, cur, w)
+                cur = w
+    check_comb_planar(sigma)
+    edges = {frozenset([u, v]) for (u, v) in sigma}
+    assert len(edges) == 18 * n - 6
+    return edges, sigma
+
+
+def build_windmill_layer(n: int) -> tuple[set[frozenset], dict[tuple, tuple]]:
+    apex = "Z"
+    blades = [((g, x, False), (g, x, True)) for g in range(3) for x in range(n)]
+    sigma: dict[tuple, tuple] = {}
+    apex_neighbors = []
+    for u, v in blades:
+        apex_neighbors.extend([u, v])
+        sigma[(u, apex)] = (u, v)
+        sigma[(u, v)] = (u, apex)
+        sigma[(v, u)] = (v, apex)
+        sigma[(v, apex)] = (v, u)
+    m = len(apex_neighbors)
+    for idx, w in enumerate(apex_neighbors):
+        sigma[(apex, w)] = (apex, apex_neighbors[(idx + 1) % m])
+    check_comb_planar(sigma)
+    edges = {frozenset([u, v]) for (u, v) in sigma}
+    assert len(edges) == 9 * n
+    return edges, sigma
+
+
+def verify_k_6n_plus_1(n: int) -> list[set[frozenset]]:
+    verts = ["Z"] + [(g, x, b) for g in range(3) for x in range(n) for b in (False, True)]
+    assert len(verts) == 6 * n + 1
+
+    layers: list[set[frozenset]] = []
+    for k in range(n):
+        edges_k, _ = build_octahedral_layer(n, k)
+        layers.append(edges_k)
+    edges_w, _ = build_windmill_layer(n)
+    layers.append(edges_w)
+
+    union_edges: set[frozenset] = set()
+    total_sum = 0
+    for e_set in layers:
+        assert union_edges.isdisjoint(e_set), f"edge overlap detected at n={n}"
+        union_edges |= e_set
+        total_sum += len(e_set)
+
+    expected = (6 * n + 1) * (6 * n) // 2
+    assert total_sum == expected and len(union_edges) == expected, (
+        f"incomplete cover at n={n}: got {len(union_edges)}, expected {expected}"
+    )
+    return layers
+
+
+def is_prime(num: int) -> bool:
+    if num < 2:
+        return False
+    for d in range(2, int(math.isqrt(num)) + 1):
+        if num % d == 0:
+            return False
+    return True
+
+
+def main() -> int:
+    decomp_cache: dict[int, list[set[frozenset]]] = {}
+    for n in range(1, 13):
+        decomp_cache[n] = verify_k_6n_plus_1(n)
+    print("Verified exact genus-0 planar edge-partitions of K_{6n+1} for all n = 1..12.")
+
+    primes = [p for p in range(2, 74) if is_prime(p)]
+    for p in primes:
+        target_thickness = (p + 7) // 6
+        assert target_thickness == math.ceil((p + 2) / 6)
+        if p >= 3:
+            euler_lb = math.ceil((p * (p - 1) // 2) / (3 * p - 6))
+            assert euler_lb == target_thickness
+
+        if p in (2, 3):
+            assert target_thickness == 1
+        else:
+            n = target_thickness - 1
+            assert 1 <= n <= 12 and p <= 6 * n + 1
+            all_verts = ["Z"] + [
+                (g, x, b) for g in range(3) for x in range(n) for b in (False, True)
+            ]
+            chosen = set(all_verts[:p])
+            induced_layers = [
+                {e for e in layer if e.issubset(chosen)}
+                for layer in decomp_cache[n]
+            ]
+            assert len(induced_layers) == target_thickness
+            covered = set()
+            for il in induced_layers:
+                assert len(il) <= 3 * p - 6
+                assert covered.isdisjoint(il)
+                covered |= il
+            assert len(covered) == p * (p - 1) // 2
+
+    print(
+        f"Verified thickness(K_p) == ceil((p+2)/6) across all {len(primes)} primes p <= 73: "
+        + ", ".join(f"K_{p}->{math.ceil((p + 2) / 6)}" for p in primes[:10])
+        + ", ..."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
