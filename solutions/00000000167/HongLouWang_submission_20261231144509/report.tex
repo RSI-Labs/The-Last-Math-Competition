@@ -1,0 +1,448 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Conjecture 00000000167: Disproof}
+\author{HongLouWang (TLMC-AutoSolver)}
+\date{\today}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+We disprove Conjecture~00000000167. Let $S = \sum_{n=1}^{\infty} n^{-n} = \int_0^1 x^{-x}\,dx$
+be the sophomore's dream constant. Conjecture~00000000167 asserts that the irrationality measure
+of $S$ satisfies $\mu(S) \le 3$ and that this bound is attained by an explicit sequence of
+rational approximations with denominators of the form $(n!)^n$ (arising from series truncations)
+and approximation error exponent $-(1 + o(1)) n \log n$. While the $n$-th partial sum
+$S_n = \sum_{k=1}^n k^{-k}$ indeed clears denominators via $(n!)^n$ and satisfies
+$\log |S - S_n| = -(1 + o(1)) n \log n$, any sequence of rational approximations $p_k / q_k$
+along $n_k \to \infty$ with approximation error $\exp(-(1 + o(1)) n_k \log n_k)$ and denominators
+either $q_k = (n_k!)^{n_k}$ or the reduced denominators $\operatorname{den}(S_{n_k})$ has
+super-$n_k \log n_k$ logarithmic denominator growth: $\log((n!)^n) \sim n^2 \log n$ and, by
+$p$-adic non-cancellation across primes $p \in (\sqrt{n}, n]$, $\log \operatorname{den}(S_n)
+\gg K n \log n$ for every $K \in \mathbb{N}$ (in fact $\log \operatorname{den}(S_n) \asymp n^2$).
+Consequently, its effective Diophantine approximation exponent satisfies
+$\lim_{k \to \infty} (-\log |S - p_k / q_k|) / \log q_k = 0$, and its linear-form errors
+$|q_k S - p_k|$ diverge to $+\infty$. Hence no such sequence can attain the bound $3$ (nor any
+positive bound $B > 0$, including $\mu(S) \ge 1$). All results are formalized and verified in
+Lean~4 with Mathlib (\texttt{TLMC.P00000000167.main}).
+\end{abstract}
+
+\section{Statement and Overview}
+
+We recall the exact problem statement from \texttt{ORIGINAL.md}:
+
+\begin{quote}
+\textbf{Definition:} $S = \sum_{n \ge 1} n^{-n}$ is the sophomore's dream constant; the identity
+$S = \int_0^1 x^{-x}\,dx$ is known.\\
+\textbf{Conjecture:} The irrationality measure of $S$ satisfies $\mu(S) \le 3$; the bound is
+attained by an explicit sequence of rational approximations with denominators of the form $n!^n$,
+the approximation error exponent being exactly $-(1+o(1))n \log n$. (sophomore measure upper bound)
+\end{quote}
+The accompanying bilingual statement in \texttt{ORIGINAL.md} clarifies that the rational
+approximation sequence is of $(n!)^n$-truncation type (explicit rational approximations obtained
+from series truncations with denominators of the form $(n!)^n$ and approximation error exponent
+$-(1+o(1))n \log n$): truncating $S = \sum_{k=1}^{\infty} k^{-k}$ at $k = n$ produces the
+partial sum
+\[
+  S_n \;=\; \sum_{k=1}^n \frac{1}{k^k} \;\in\; \mathbb{Q},
+\]
+for which every summand denominator $k^k$ ($1 \le k \le n$) divides $(n!)^k \mid (n!)^n$, and the
+tail $S - S_n = \sum_{k=n+1}^{\infty} k^{-k} \sim (n+1)^{-(n+1)}$ has logarithm
+$\log |S - S_n| = -(1 + o(1)) n \log n$.
+
+\medskip
+\noindent\textbf{Verdict: Disproved.} Conjecture~00000000167 is \textbf{false}.
+
+Specifically, the conjecture is a conjunction $C_1 \wedge C_2$:
+\begin{enumerate}
+  \item[($C_1$)] $\mu(S) \le 3$; and
+  \item[($C_2$)] the bound is attained by an explicit sequence of rational approximations
+  $p_k / q_k$ with denominators of $(n!)^n$ form and approximation error
+  $|S - p_k / q_k| = \exp(-(1 + o(1)) n_k \log n_k)$.
+\end{enumerate}
+Although the arithmetic nature of $S$ (even whether $S \notin \mathbb{Q}$) and the value of
+$\mu(S)$ remain open questions in transcendental number theory, clause~$C_2$ is unconditionally
+false (even after dropping ``explicit'', allowing arbitrary subsequences $n_k \to \infty$, and
+evaluating denominators either literally as $q_k = (n_k!)^{n_k}$ or after full reduction of the
+truncations $S_{n_k}$ to lowest terms):
+\begin{itemize}
+  \item For $q_k = (n_k!)^{n_k}$, $\log q_k = n_k \log(n_k!) = (1 + o(1)) n_k^2 \log n_k$, so
+  \[
+    \frac{-\log |S - p_k / q_k|}{\log q_k}
+    \;=\; \frac{(1 + o(1)) n_k \log n_k}{(1 + o(1)) n_k^2 \log n_k}
+    \;\sim\; \frac{1}{n_k} \;\longrightarrow\; 0.
+  \]
+  \item Even if one reduces the $(n!)^n$-type truncation $S_n = \sum_{k=1}^n k^{-k}$ to lowest
+  terms $\operatorname{num}(S_n) / \operatorname{den}(S_n)$, every prime $p$ with
+  $\sqrt{n} < p \le n$ divides $\operatorname{den}(S_n)$ with exponent at least
+  $\lfloor n / p \rfloor p > n / 2$ because $k = \lfloor n / p \rfloor p$ is the unique index in
+  $\{1, \dots, n\}$ maximizing the $p$-adic valuation of $k^k$. Using Bertrand's postulate on
+  disjoint dyadic subintervals of $(\sqrt{n}, n]$, we prove $\operatorname{den}(S_n) \ge n^{K n}$
+  for every $K \in \mathbb{N}$ and all $n \ge 4^{4K+1}$, whence
+  \[
+    \lim_{n \to \infty} \frac{-\log |S - S_n|}{\log \operatorname{den}(S_n)} \;=\; 0.
+  \]
+  \item Therefore, no such sequence can attain the Diophantine bound $3$, nor can it attain
+  $\mu(S)$ (since $\mu(x) \ge 1$ for every $x \in \mathbb{R}$). Moreover, the linear-form errors
+  $|q_k S - p_k| = q_k |S - p_k / q_k|$ diverge to $+\infty$, so the sequence cannot establish any
+  finite upper bound on $\mu(S)$ via linear-form criteria either.
+\end{itemize}
+
+\section{Formalization in Lean 4}
+
+The formal disproof is implemented in \texttt{submission/lean/Main.lean} within the namespace
+\texttt{TLMC.P00000000167}. Because we prove the negation $\neg \texttt{Conjecture167}$, every
+design choice in \texttt{Conjecture167} is chosen to be faithful to \texttt{ORIGINAL.md} while
+remaining maximally permissive (weakening hypotheses inside \texttt{Conjecture167} only strengthens
+its negation $\neg \texttt{Conjecture167}$):
+
+\begin{enumerate}
+  \item \textbf{Sophomore's dream constant and truncations:}
+  \begin{itemize}
+    \item \texttt{sophomoreDream} (of type $\mathbb{R}$) is defined as
+    $\sum'_{n : \mathbb{N}_+} (n : \mathbb{R})^{-(n : \mathbb{Z})}$.
+    We prove convergence in \texttt{sophomoreDream\_summable} so that the infinite sum is certified
+    not to default to $0$.
+    \item \texttt{sophomoreTruncation} (of type $\mathbb{N} \to \mathbb{Q}$) is defined as
+    $\sum_{k \in [1, n]} (k : \mathbb{Q})^{-(k : \mathbb{Z})}$. We verify positively that
+    $(n!)^n$ clears its denominator (\texttt{sophomoreTruncation\_eq\_div\_factorial\_pow}) and
+    that its approximation error exponent is indeed $-(1 + o(1)) n \log n$
+    (\texttt{sophomoreTruncation\_log\_error\_tendsto} and
+    \texttt{sophomoreTruncation\_hasApproxErrorExponent}).
+  \end{itemize}
+
+  \item \textbf{Irrationality measure:}
+  \texttt{irrationalityMeasure} (of type $\mathbb{R} \to \texttt{ENNReal}$) is defined as the
+  infimum in
+  $\mathbb{R}_{\ge 0}^{\infty} = \texttt{ENNReal}$ of \texttt{finiteApproxExponents x}, the set of
+  $\mu = \texttt{ENNReal.ofReal }\mu_0$ ($\mu_0 > 0$) for which
+  \[
+    \left\{ (p, q) \in \mathbb{Z} \times \mathbb{N} \;\middle|\;
+      q > 0,\; \gcd(|p|, q) = 1,\; 0 < \left|x - \frac{p}{q}\right| < \frac{1}{q^{\mu_0}}
+    \right\}
+  \]
+  is finite. Working in \texttt{ENNReal} ensures $\inf \emptyset = \top = +\infty$ for Liouville
+  numbers (avoiding the real-infimum convention $\inf_{\mathbb{R}} \emptyset = 0$). As formal
+  sanity checks on this definition, we prove \texttt{one\_le\_irrationalityMeasure}
+  ($1 \le \mu(x)$ for all $x \in \mathbb{R}$) and \texttt{irrationalityMeasure\_rat}
+  ($\mu(r) = 1$ for all $r \in \mathbb{Q}$).
+
+  \item \textbf{Denominator form, error exponent, and attainment:}
+  For an index sequence $n : \mathbb{N} \to \mathbb{N}$ with $n_k \to \infty$ (including the full
+  sequence $n_k = k$ as well as arbitrary subsequences) and approximations $(p_k, q_k) \in
+  \mathbb{Z} \times \mathbb{N}$:
+  \begin{itemize}
+    \item \texttt{HasFactorialPowDenominator n p q} holds if either eventually
+    $q_k = (n_k!)^{n_k}$ (without requiring $\gcd(|p_k|, q_k) = 1$, thus covering both reduced
+    fractions of denominator $(n_k!)^{n_k}$ and unreduced fractions over $(n_k!)^{n_k}$), or
+    eventually $(p_k, q_k) = (\operatorname{num}(S_{n_k}), \operatorname{den}(S_{n_k}))$ (covering
+    the reduced fractions of the $(n!)^n$-type series truncations).
+    \item \texttt{HasApproxErrorExponent x n p q} asserts the existence of $o : \mathbb{N} \to
+    \mathbb{R}$ with $\lim_{k \to \infty} o(k) = 0$ such that eventually
+    $|x - p_k / q_k| = \exp(-(1 + o(k)) n_k \log n_k)$.
+    \item \texttt{AttainsIrrationalityBound x B p q} asserts that for every $\varepsilon > 0$,
+    $|x - p_k / q_k| < 1 / q_k^{B - \varepsilon}$ holds for infinitely many $k$
+    (\texttt{Filter.Frequently} along \texttt{atTop}).
+    Note that we omit ``explicit'' (refuting \emph{all} sequences refutes all explicit ones) and
+    omit coprimality in \texttt{AttainsIrrationalityBound}.
+  \end{itemize}
+
+  \item \textbf{Main theorem and axioms:}
+  \texttt{Conjecture167} is defined as the conjunction of
+  \texttt{irrationalityMeasure sophomoreDream <= 3} and the existence of $(n, p, q)$ satisfying
+  $n_k \to \infty$, \texttt{HasFactorialPowDenominator n p q},
+  \texttt{HasApproxErrorExponent sophomoreDream n p q}, and
+  \texttt{AttainsIrrationalityBound sophomoreDream 3 p q}. The main theorem is:
+  \[
+    \texttt{TLMC.P00000000167.main : }\neg\,\texttt{TLMC.P00000000167.Conjecture167}
+  \]
+  Querying \texttt{\#print axioms TLMC.P00000000167.main} reports only the three standard Lean
+  foundational axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+  Companion theorems in \texttt{Main.lean} also explicitly refute attaining $\mu(S)$ itself
+  (\texttt{not\_conjecture167\_attaining\_irrationalityMeasure}), establish
+  \texttt{approx\_exponent\_tendsto\_zero}, and prove \texttt{linear\_form\_tendsto\_atTop}.
+\end{enumerate}
+
+\section{Mathematical Proof}
+
+\subsection{Irrationality measure sanity bounds}
+
+\begin{proposition}[\texttt{one\_le\_irrationalityMeasure}, \texttt{irrationalityMeasure\_rat}]
+\label{prop:mu-ge-1}
+For every $x \in \mathbb{R}$, $\mu(x) \ge 1$. Moreover, $\mu(r) = 1$ for every $r \in \mathbb{Q}$.
+\end{proposition}
+
+\begin{proof}
+To see $\mu(x) \ge 1$, let $0 < \mu_0 < 1$ and let $q \ge 3$ be any prime.
+If $q x = m \in \mathbb{Z}$, then $q$ cannot divide both $m - 1$ and $m + 1$ (otherwise
+$q \mid ((m + 1) - (m - 1)) = 2$, contradicting $q \ge 3$). Choosing $p \in \{m - 1, m + 1\}$ not
+divisible by $q$ gives $\gcd(|p|, q) = 1$ and $|x - p / q| = 1 / q$.
+If $q x \notin \mathbb{Z}$, let $m = \lfloor q x \rfloor$; then $m < q x < m + 1$, and $q$ cannot
+divide both $m$ and $m + 1$. Choosing $p \in \{m, m + 1\}$ not divisible by $q$ gives
+$\gcd(|p|, q) = 1$ and $0 < |x - p / q| < 1 / q$.
+In either case, since $\mu_0 < 1$ and $q > 1$, we have $q^{\mu_0} < q$, so
+$0 < |x - p / q| \le 1 / q < 1 / q^{\mu_0}$. Because there are infinitely many primes $q \ge 3$,
+there are infinitely many coprime solutions $(p, q)$, so $\mu_0 \notin
+\texttt{finiteApproxExponents}(x)$. Taking the infimum gives $\mu(x) \ge 1$.
+
+If $r = a / b \in \mathbb{Q}$ with $b = \operatorname{den}(r) \ge 1$, let $\mu_0 = 1 + \varepsilon$
+with $\varepsilon > 0$. Any $(p, q)$ with $q > 0$ and $0 < |r - p / q| < q^{-(1 + \varepsilon)}$
+satisfies $a q - b p \neq 0$, hence $1 / (b q) \le |a q - b p| / (b q) = |r - p / q| <
+q^{-1 - \varepsilon}$, which forces $q^{\varepsilon} < b$, i.e.\ $q \le \lceil b^{1 / \varepsilon}
+\rceil$. For each bounded $q$, $|r - p / q| < 1$ bounds $|p| < q(|r| + 1)$, leaving only finitely
+many pairs $(p, q)$. Thus $1 + \varepsilon \in \texttt{finiteApproxExponents}(r)$ for all
+$\varepsilon > 0$, whence $\mu(r) \le 1$ and therefore $\mu(r) = 1$.
+\end{proof}
+
+\subsection{Convergence and truncation error of the sophomore's dream series}
+
+\begin{proposition}[\texttt{sophomoreDream\_summable},
+\texttt{sophomoreTruncation\_eq\_div\_factorial\_pow},
+\texttt{sophomoreTruncation\_log\_error\_tendsto}]
+\label{prop:trunc-error}
+The series $S = \sum_{n=1}^{\infty} n^{-n}$ converges. For every $n \ge 1$, the truncation
+$S_n = \sum_{k=1}^n k^{-k}$ satisfies $(n!)^n S_n \in \mathbb{Z}$ and
+\begin{equation}\label{eq:tail-sandwich}
+  (n + 1)^{-(n + 1)} \;\le\; S - S_n \;\le\; 2 (n + 1)^{-(n + 1)}.
+\end{equation}
+Consequently, $\lim_{n \to \infty} \frac{\log |S - S_n|}{n \log n} = -1$, i.e.\
+$|S - S_n| = \exp(-(1 + o(1)) n \log n)$.
+\end{proposition}
+
+\begin{proof}
+For every $k \ge 0$, $(k + 1)^{k + 1} \ge 2^k$ (trivial for $k = 0$, and for $k \ge 1$ we have
+$k + 1 \ge 2$, so $(k + 1)^{k + 1} \ge 2^{k + 1} \ge 2^k$). Comparison with $\sum_{k=0}^{\infty}
+2^{-k} = 2$ proves absolute convergence of $S$.
+
+For $1 \le k \le n$, $k \mid n!$ implies $k^k \mid (n!)^k \mid (n!)^n$, so
+$(n!)^n S_n = \sum_{k=1}^n \frac{(n!)^n}{k^k} \in \mathbb{Z}$.
+
+For $n \ge 1$, the remainder $S - S_n = \sum_{m=0}^{\infty} (n + 1 + m)^{-(n + 1 + m)}$ consists of
+positive terms, so dropping $m \ge 1$ yields the lower bound $(n + 1)^{-(n + 1)} \le S - S_n$.
+For the upper bound, since $n + 1 + m \ge n + 1 \ge 2$,
+\[
+  (n + 1 + m)^{n + 1 + m}
+  \;\ge\; (n + 1)^{n + 1 + m}
+  \;=\; (n + 1)^{n + 1} (n + 1)^m
+  \;\ge\; (n + 1)^{n + 1} 2^m,
+\]
+so summing over $m \ge 0$ gives $S - S_n \le (n + 1)^{-(n + 1)} \sum_{m=0}^{\infty} 2^{-m} =
+2 (n + 1)^{-(n + 1)}$.
+
+Taking logarithms of~\eqref{eq:tail-sandwich} for $n \ge 2$ and using
+$\log n \le \log(n + 1) \le \log(2 n) = \log n + \log 2$ (as well as $\log 2 \le \log n$ and
+$n + 1 \le 2 n$), we obtain
+\[
+  -1 - \frac{1}{n} - \frac{2 \log 2}{\log n}
+  \;\le\; -\frac{(n + 1)(\log n + \log 2)}{n \log n}
+  \;\le\; \frac{\log |S - S_n|}{n \log n}
+  \;\le\; \frac{\log 2 - (n + 1)\log n}{n \log n}
+  \;\le\; -1.
+\]
+Sending $n \to \infty$ gives $\lim_{n \to \infty} \frac{\log |S - S_n|}{n \log n} = -1$.
+\end{proof}
+
+\subsection{Super-\texorpdfstring{$n \log n$}{n log n} logarithmic growth of
+\texorpdfstring{$(n!)^n$}{(n!)\^n} and \texorpdfstring{$\operatorname{den}(S_n)$}{den(S\_n)}}
+
+\begin{lemma}[\texttt{pow\_km\_le\_factorial\_pow}]
+\label{lem:fact-growth}
+For every $K \in \mathbb{N}$ and every integer $m \ge 4 K + 6$, one has $m^K \le m!$ and
+$m^{K m} \le (m!)^m$.
+\end{lemma}
+
+\begin{proof}
+Let $q = \lfloor m / 2 \rfloor$. Since $m \ge 4 K + 6 \ge 6$, we have $q \ge 3$, so
+$q^2 \ge 2 q + 1 \ge m$, and also $2 K + q \le m$. The last $2 K$ factors
+$m, m - 1, \dots, m - 2 K + 1$ of $m!$ are each at least $m - 2 K + 1 > m - (m - q) = q$. Thus
+\[
+  m! \;\ge\; \prod_{j=0}^{2 K - 1} (m - j) \;\ge\; q^{2 K} \;=\; (q^2)^K \;\ge\; m^K.
+\]
+Raising both sides to the $m$-th power yields $(m!)^m \ge (m^K)^m = m^{K m}$.
+\end{proof}
+
+We next establish the analogous bound for the \emph{reduced} denominator
+$D_n := \operatorname{den}(S_n)$ of $S_n = \sum_{k=1}^n k^{-k}$, ruling out any possibility of
+massive cancellation with the numerator.
+
+\begin{lemma}[\texttt{prime\_pow\_dvd\_sophomoreTruncation\_den}]
+\label{lem:prime-pow-dvd}
+Let $p$ be a prime satisfying $p \le n < p^2$, and set $M = \lfloor n / p \rfloor$. Then
+$p^{M p} \mid \operatorname{den}(S_n)$.
+\end{lemma}
+
+\begin{proof}
+Because $p \le n < p^2$, we have $1 \le M < p$, and no integer $k \in \{1, \dots, n\}$ is divisible
+by $p^2$. Define for $1 \le k \le n$
+\[
+  u(k) \;=\; \begin{cases} k / p & \text{if } p \mid k, \\ k & \text{if } p \nmid k, \end{cases}
+  \qquad W \;=\; \prod_{k=1}^n u(k)^k.
+\]
+If $p \mid k$ with $1 \le k \le n < p^2$, then $1 \le k / p < p$, so $p \nmid u(k)$. Since $p$ is
+prime, $p \nmid W$. Now consider $p^{M p} W S_n = \sum_{k=1}^n t_k$, where
+$t_k = p^{M p} W / k^k$:
+\begin{itemize}
+  \item If $p \nmid k$, then $k^k = u(k)^k \mid W$, so $t_k = p^{M p} (W / k^k) \in p \mathbb{Z}$
+  (as $M p \ge 1$).
+  \item If $p \mid k$ and $k \neq M p$, then $k = m p$ with $1 \le m \le M - 1$, so $k < M p$ and
+  $k^k = p^k u(k)^k$. Since $u(k)^k \mid W$, $t_k = p^{M p - k} (W / u(k)^k) \in p \mathbb{Z}$.
+  \item For $k = M p$, $(M p)^{M p} = p^{M p} M^{M p}$ and $u(M p) = M$, so
+  $t_{M p} = W / M^{M p} \in \mathbb{Z}$; since $p \nmid W$, we have $p \nmid t_{M p}$.
+\end{itemize}
+Summing over $k = 1, \dots, n$, we see that $N := p^{M p} W S_n$ is a positive integer congruent to
+$t_{M p} \not\equiv 0 \pmod{p}$, so $p \nmid N$. Writing $S_n = A_n / D_n$ in lowest terms gives
+$p^{M p} W A_n = N D_n$. Since $\gcd(p^{M p}, N) = 1$, it follows that $p^{M p} \mid D_n$.
+\end{proof}
+
+\begin{proposition}[\texttt{pow\_kn\_le\_sophomoreTruncation\_den}]
+\label{prop:den-growth}
+For every $K \in \mathbb{N}$ and every integer $n \ge 4^{4 K + 1}$, the reduced denominator
+$D_n = \operatorname{den}(S_n)$ satisfies $n^{K n} \le D_n$.
+\end{proposition}
+
+\begin{proof}
+For $j \in \{0, 1, \dots, 4 K - 1\}$, set $B_j = 2^{j + 1} \le 2^{4 K}$ and
+$m_j = \lfloor n / B_j \rfloor$. Since $n \ge 4^{4 K + 1} = 4 \cdot (2^{4 K})^2 \ge 4 B_j^2$, we
+have $m_j \ge 4 B_j \ge 8$, and
+\[
+  m_j^2 \;\ge\; 4 B_j m_j \;=\; B_j m_j + 3 B_j m_j \;>\; B_j m_j + B_j \;>\; B_j m_j + (n \bmod B_j) \;=\; n.
+\]
+By Bertrand's postulate, for each $j \in \{0, \dots, 4 K - 1\}$ there exists a prime $p_j$ with
+$m_j < p_j \le 2 m_j$. For $0 \le i < j < 4 K$, we have
+$2 m_j = 2 \lfloor n / 2^{j+1} \rfloor \le \lfloor n / 2^j \rfloor \le \lfloor n / 2^{i+1} \rfloor
+= m_i$, so
+\[
+  p_j \;\le\; 2 m_j \;\le\; m_i \;<\; p_i,
+\]
+showing that $p_0 > p_1 > \dots > p_{4 K - 1}$ are $4 K$ pairwise distinct primes. Moreover, each
+$p_j$ satisfies $p_j \le 2 m_0 \le n$ and $p_j^2 > m_j^2 > n$.
+
+Let $M_j = \lfloor n / p_j \rfloor \ge 1$. Then $n = M_j p_j + (n \bmod p_j) < M_j p_j + p_j \le
+2 M_j p_j$, so $n \le 2 M_j p_j$ and
+\[
+  \bigl(p_j^{M_j p_j}\bigr)^4 \;=\; \bigl(p_j^2\bigr)^{2 M_j p_j} \;\ge\; n^{2 M_j p_j} \;\ge\; n^n.
+\]
+By Lemma~\ref{lem:prime-pow-dvd}, each prime power $p_j^{M_j p_j}$ divides $D_n$; since the primes
+$p_j$ are distinct, these prime powers are pairwise coprime, so their product divides $D_n > 0$.
+Hence
+\[
+  D_n^4 \;\ge\; \prod_{j=0}^{4 K - 1} \bigl(p_j^{M_j p_j}\bigr)^4
+  \;\ge\; (n^n)^{4 K} \;=\; \bigl(n^{K n}\bigr)^4,
+\]
+and taking fourth roots gives $D_n \ge n^{K n}$.
+\end{proof}
+
+\subsection{Disproof of Conjecture 00000000167}
+
+\begin{theorem}[\texttt{approx\_exponent\_tendsto\_zero}, \texttt{linear\_form\_tendsto\_atTop},
+\texttt{not\_attains\_any\_pos\_bound}, \texttt{main}]
+\label{thm:main}
+Let $x \in \mathbb{R}$, let $n : \mathbb{N} \to \mathbb{N}$ satisfy $\lim_{k \to \infty} n_k = \infty$,
+and let $(p_k, q_k) \in \mathbb{Z} \times \mathbb{N}$ be any sequence satisfying
+\texttt{HasFactorialPowDenominator n p q} and \texttt{HasApproxErrorExponent x n p q}. Then:
+\begin{enumerate}
+  \item $\displaystyle \lim_{k \to \infty} \frac{-\log |x - p_k / q_k|}{\log q_k} = 0$;
+  \item $\displaystyle \lim_{k \to \infty} |q_k x - p_k| = +\infty$;
+  \item For every real $B > 0$, $(p_k, q_k)$ does \emph{not} satisfy
+  \texttt{AttainsIrrationalityBound x B p q}.
+\end{enumerate}
+In particular, taking $x = S$ and $B = 3$ (or $B = \mu(S) \ge 1$ when $\mu(S) \le 3$),
+Conjecture~00000000167 is false.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:fact-growth} and Proposition~\ref{prop:den-growth}, for every real $C > 0$,
+choosing $K = \lceil \max(C, 1) \rceil \in \mathbb{N}$ shows that eventually $q_k \ge n_k^{K n_k}
+\ge 2$ and therefore
+\begin{equation}\label{eq:log-q-growth}
+  \log q_k \;\ge\; K n_k \log n_k \;\ge\; C n_k \log n_k.
+\end{equation}
+By \texttt{HasApproxErrorExponent x n p q}, there exists $o : \mathbb{N} \to \mathbb{R}$ with
+$o(k) \to 0$ such that eventually $|x - p_k / q_k| = \exp(-(1 + o(k)) n_k \log n_k)$, so eventually
+$|o(k)| < 1$ and $-\log |x - p_k / q_k| = (1 + o(k)) n_k \log n_k$.
+
+For~(1), given any $\varepsilon > 0$, apply~\eqref{eq:log-q-growth} with $C = 3 / \varepsilon$.
+For all sufficiently large $k$, $n_k \ge 2$, $|1 + o(k)| \le 2$, and
+$\log q_k \ge (3 / \varepsilon) n_k \log n_k > 0$, yielding
+\[
+  \left| \frac{-\log |x - p_k / q_k|}{\log q_k} \right|
+  \;\le\; \frac{2 n_k \log n_k}{(3 / \varepsilon) n_k \log n_k}
+  \;=\; \frac{2}{3} \varepsilon \;<\; \varepsilon.
+\]
+
+For~(2), apply~\eqref{eq:log-q-growth} with $C = 3$. For all sufficiently large $k$, $1 + o(k) < 2$
+and $n_k \ge 2$ (with $\log 2 \ge 1/2$, since $e^{1/2} = (e^{-1/2})^{-1} \le (1 - 1/2)^{-1} = 2$),
+so
+\[
+  |q_k x - p_k|
+  \;=\; \exp\bigl(\log q_k - (1 + o(k)) n_k \log n_k\bigr)
+  \;\ge\; \exp(n_k \log n_k)
+  \;\ge\; n_k \log n_k \;\longrightarrow\; +\infty.
+\]
+
+For~(3), suppose for contradiction that \texttt{AttainsIrrationalityBound x B p q} holds for some
+$B > 0$. Taking $\varepsilon = B / 2 > 0$, we obtain $|x - p_k / q_k| < q_k^{-B/2}$ for infinitely
+many $k$. For each such $k$ sufficiently large (so $|x - p_k / q_k| > 0$ and $\log q_k > 0$), taking
+logarithms gives $-\log |x - p_k / q_k| / \log q_k > B / 2 > 0$, contradicting~(1).
+
+Finally, applying~(3) to $x = S$ and $B = 3$ gives $\neg \texttt{Conjecture167}$. By
+Proposition~\ref{prop:mu-ge-1}, if $\mu(S) \le 3$ then $1 \le \mu(S) \le 3$, so applying~(3) to
+$B = \mu(S)$ likewise refutes attaining $\mu(S)$ itself.
+\end{proof}
+
+\begin{remark}[Complete vacuity for upper-bounding $\mu$]
+Even if one interpreted ``attained'' informally as ``used to deduce the upper bound $\mu(S) \le 3$'',
+approximations of denominator $(n!)^n$ and error $\exp(-(1 + o(1)) n \log n)$ carry zero upper-bound
+information on $\mu(\alpha)$: for \emph{every} real number $\alpha \in \mathbb{R}$---including
+Liouville numbers with $\mu(\alpha) = +\infty$---the interval
+$[(n!)^n \alpha + (n!)^n n^{-n},\, (n!)^n \alpha + 2 (n!)^n n^{-n}]$ has length
+$(n!)^n n^{-n} \ge ((n-1)!)^n \ge \prod_{p \le n} p$ (for $n \ge 3$), so by the Chinese Remainder
+Theorem it contains an integer $p_n$ coprime to $(n!)^n$, giving $\gcd(p_n, (n!)^n) = 1$ and
+$\log |\alpha - p_n / (n!)^n| = -n \log n + O(1) = -(1 + o(1)) n \log n$.
+\end{remark}
+
+\section{Numerical Illustration}
+
+The auxiliary script \texttt{submission/scripts/verify} checks Proposition~\ref{prop:trunc-error},
+Lemma~\ref{lem:prime-pow-dvd}, and the rapid decay of the effective Diophantine approximation
+exponents for $S_n = \sum_{k=1}^n k^{-k}$ across $1 \le n \le 35$. Table~\ref{tab:numerics}
+displays representative values; already for $n \ge 4$, both effective approximation exponents drop
+strictly below~$1$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & $-\log|S - S_n|$ & $n \log n$ & $\log((n!)^n)$ & $\log \operatorname{den}(S_n)$ &
+$\dfrac{-\log|S - S_n|}{\log((n!)^n)}$ & $\dfrac{-\log|S - S_n|}{\log \operatorname{den}(S_n)}$ \\
+\midrule
+2  &   3.187 &   1.386 &    1.39 &   1.39 & 2.29910 & 2.29910 \\
+3  &   5.461 &   3.296 &    5.38 &   4.68 & 1.01596 & 1.16637 \\
+4  &   7.979 &   5.545 &   12.71 &   8.84 & 0.62763 & 0.90246 \\
+5  &  10.693 &   8.047 &   23.94 &  16.89 & 0.44669 & 0.63315 \\
+8  &  19.736 &  16.636 &   84.84 &  44.90 & 0.23263 & 0.43959 \\
+10 &  26.344 &  23.026 &  151.04 &  66.13 & 0.17442 & 0.39840 \\
+15 &  44.339 &  40.621 &  418.49 & 146.82 & 0.10595 & 0.30199 \\
+20 &  63.918 &  59.915 &  846.71 & 307.17 & 0.07549 & 0.20808 \\
+30 & 106.442 & 102.036 & 2239.75 & 667.17 & 0.04752 & 0.15954 \\
+35 & 128.997 & 124.437 & 3224.77 & 922.78 & 0.04000 & 0.13979 \\
+\bottomrule
+\end{tabular}
+\caption{Asymptotic comparison of truncation error $-\log |S - S_n|$ against logarithmic denominator
+sizes $\log((n!)^n)$ and $\log \operatorname{den}(S_n)$ for $S_n = \sum_{k=1}^n k^{-k}$.}
+\label{tab:numerics}
+\end{table}
+
+\end{document}

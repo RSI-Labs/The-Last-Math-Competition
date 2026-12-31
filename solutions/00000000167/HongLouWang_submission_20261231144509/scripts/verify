@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Numerical verification script for Conjecture 00000000167 disproof."""
+
+from decimal import Decimal, getcontext
+from fractions import Fraction
+import math
+import sys
+
+
+def is_prime(num: int) -> bool:
+    if num < 2:
+        return False
+    if num % 2 == 0:
+        return num == 2
+    d = 3
+    while d * d <= num:
+        if num % d == 0:
+            return False
+        d += 2
+    return True
+
+
+def main() -> int:
+    getcontext().prec = 250
+
+    # Compute S = sum_{k=1}^{140} k^{-k} (tail for k > 140 is < 2 * 141^{-141} < 10^{-300})
+    s_val = sum((Decimal(k) ** (-k) for k in range(1, 141)), Decimal(0))
+
+    partial = Fraction(0, 1)
+    print("n  | -log|S-S_n| | n log n | log((n!)^n) | log(den(S_n)) | ratio_fact | ratio_red")
+    print("---+-------------+---------+-------------+---------------+------------+----------")
+
+    for n in range(1, 36):
+        partial += Fraction(1, n ** n)
+        q_fact = math.factorial(n) ** n
+        q_red = partial.denominator
+
+        # 1. Verify (n!)^n * S_n is an exact integer (q_red divides (n!)^n)
+        assert q_fact % q_red == 0, f"Reduced denominator failed to divide (n!)^n at n={n}"
+
+        # 2. Verify two-sided tail bound: (n+1)^{-(n+1)} <= S - S_n <= 2 * (n+1)^{-(n+1)}
+        approx_dec = Decimal(partial.numerator) / Decimal(partial.denominator)
+        err = s_val - approx_dec
+        lo = Decimal(n + 1) ** (-(n + 1))
+        hi = Decimal(2) * lo
+        assert lo <= err <= hi, f"Tail bound failed at n={n}: {err}"
+
+        # 3. Verify p^{floor(n/p) * p} divides den(S_n) for every prime p with p <= n < p^2
+        for p in range(2, n + 1):
+            if p * p > n and is_prime(p):
+                m_mult = n // p
+                prime_pow = p ** (m_mult * p)
+                assert q_red % prime_pow == 0, (
+                    f"Prime power p^(M*p) = {p}^({m_mult*p}) failed to divide den(S_{n})"
+                )
+
+        neg_log_err = -float(err.ln())
+        n_log_n = n * math.log(n) if n > 1 else 0.0
+        log_q_fact = n * math.lgamma(n + 1)
+        log_q_red = math.log(q_red) if q_red > 1 else 0.0
+
+        ratio_fact = neg_log_err / log_q_fact if log_q_fact > 0 else float("inf")
+        ratio_red = neg_log_err / log_q_red if log_q_red > 0 else float("inf")
+
+        # 4. For all n >= 4, both effective Diophantine exponents are already strictly < 1 < 3
+        if n >= 4:
+            assert ratio_fact < 1.0, f"Expected ratio_fact < 1 at n={n}, got {ratio_fact}"
+            assert ratio_red < 1.0, f"Expected ratio_red < 1 at n={n}, got {ratio_red}"
+
+        if n in {2, 3, 4, 5, 8, 10, 15, 20, 30, 35}:
+            print(
+                f"{n:2d} | {neg_log_err:11.3f} | {n_log_n:7.3f} | "
+                f"{log_q_fact:11.2f} | {log_q_red:13.2f} | "
+                f"{ratio_fact:10.5f} | {ratio_red:8.5f}"
+            )
+
+    print("\nAll algebraic, p-adic, and asymptotic checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
