@@ -1,0 +1,147 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\merges}{\to^{*}}
+\title{Proof of conjecture 00000007289:\\Glaisher's theorem and its merging map}
+\author{GitHub: J1AL1Lee}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fix $d\ge2$. Repeatedly replacing $d$ equal parts $a$ of a partition by one
+part $da$ terminates, and the result does not depend on the order of the
+replacements. We prove that this merging map is a bijection from the partitions
+of $n$ into parts not divisible by $d$ onto the partitions of $n$ in which no
+part occurs $d$ or more times. For $d=2$ these are the partitions into odd parts
+and into distinct parts. Everything is formalized in Lean 4.
+\end{abstract}
+
+\section{Statement and interpretation}
+The English source asserts that ``the equal counting of odd parts and distinct
+parts holds, and the combination of the counting is the merging map''. The
+Chinese source speaks of Glaisher's generalization, with ``repeated parts''.
+We read this as two claims: the two families of partitions are equinumerous,
+and the combinatorial correspondence between them is given by merging equal
+parts. We prove both for odd and distinct parts and, to cover the Chinese
+wording, for every $d\ge2$.
+
+The Chinese phrase for ``repeated parts'' is ambiguous. We take it as in
+Glaisher's theorem: the number of repetitions of each part is restricted to be
+less than $d$, which for $d=2$ agrees with ``distinct parts'' in the English
+source. It cannot mean partitions that have some repeated part, since the equal
+counting would then fail already for $n=1$: the only partition of $1$ has an odd
+part and no repeated part, so the two counts would be $1$ and $0$.
+
+Partitions are finite multisets of positive integers. A \emph{merging step}
+$s\to t$ replaces $d$ copies of some part $a$ by one part $da$:
+\[
+ s=\{\underbrace{a,\dots,a}_{d}\}+r,\qquad t=\{da\}+r .
+\]
+Write $\merges$ for a finite, possibly empty, sequence of steps. Call $s$
+\emph{reduced} if every part occurs fewer than $d$ times; equivalently, no step
+starts at $s$. Let $A_d(n)$ be the set of partitions of $n$ with no part
+divisible by $d$, and $B_d(n)$ the set of reduced partitions of $n$.
+
+\begin{theorem}\label{main}
+Let $d\ge2$ and $n\ge0$.
+\begin{enumerate}
+\item For every partition $p$ of $n$ there is exactly one reduced $M(p)$ with
+ $p\merges M(p)$, and $M(p)$ is again a partition of $n$.
+\item $M$ restricts to a bijection $A_d(n)\to B_d(n)$. Its inverse is the
+ splitting map $S$, which replaces each part $d^ij$ with $d\nmid j$ by $d^i$
+ copies of $j$.
+\item Hence $|A_d(n)|=|B_d(n)|$. For $d=2$, $M$ is a bijection from the
+ partitions of $n$ into odd parts onto those into distinct parts.
+\end{enumerate}
+\end{theorem}
+
+For example, with $d=2$, the partition $3+3+1+1+1$ merges to
+$6+1+1+1$ and then to $6+2+1$. Splitting $6+2+1$ returns $3+3+1+1+1$.
+
+\section{Merging has a unique result}
+A step preserves the sum and positivity of the parts, and lowers the number of
+parts by $d-1\ge1$. So merging terminates, and it stops exactly at a reduced
+partition. This gives existence in part 1.
+
+\begin{lemma}\label{diamond}
+If $s\to t$ and $s\to u$, then $t=u$ or there is $v$ with $t\to v$ and $u\to v$.
+\end{lemma}
+\begin{proof}
+Let the steps merge copies of $a$ and of $b$. If $a=b$, then $t=u$. If
+$a\ne b$, the $d$ copies of $a$ and the $d$ copies of $b$ are disjoint in $s$,
+so $s=\{a^d\}+\{b^d\}+w$. Then $t=\{da\}+\{b^d\}+w$ and $u=\{a^d\}+\{db\}+w$,
+and both step to $v=\{da,db\}+w$.
+\end{proof}
+
+By the Church--Rosser theorem, Lemma~\ref{diamond} implies that if $s\merges t$
+and $s\merges u$, then $t\merges v$ and $u\merges v$ for some $v$. If $t$ and
+$u$ are reduced, no step starts at either, so $t=v=u$. This proves uniqueness
+in part 1.
+
+\section{The inverse}
+For $x=d^ij$ with $d\nmid j$, let $P(x)$ consist of $d^i$ copies of $j$.
+Equivalently, $P(x)=\{x\}$ if $d\nmid x$, and $P(da)$ is $d$ copies of $P(a)$.
+Let $S(s)$ be the sum of the multisets $P(x)$ over the parts $x$ of $s$. The
+sum of $P(x)$ is $x$, so $S$ maps partitions of $n$ into $A_d(n)$. Clearly
+$S(s)=s$ for $s\in A_d(n)$.
+
+\begin{lemma}\label{inv}
+If $s\merges t$, then $S(s)=S(t)$. Moreover $S(s)\merges s$ for every $s$.
+\end{lemma}
+\begin{proof}
+For one step, $d$ copies of $a$ contribute $d$ copies of $P(a)$, which is
+$P(da)$; the other parts are unchanged. For the second claim it suffices that
+$P(x)\merges\{x\}$, because steps may be carried out inside a larger multiset.
+This is trivial if $d\nmid x$. If $x=da$, by induction each of the $d$ copies of
+$P(a)$ merges to $\{a\}$, and one further step gives $\{da\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{main}]
+Part 1 is proved above. Let $p\in A_d(n)$. Since $p\merges M(p)$,
+Lemma~\ref{inv} gives $S(M(p))=S(p)=p$. Let $q\in B_d(n)$. Then $S(q)\in A_d(n)$
+and $S(q)\merges q$ with $q$ reduced, so uniqueness gives $M(S(q))=q$. Thus $M$
+and $S$ are mutually inverse between $A_d(n)$ and $B_d(n)$, which proves parts 2
+and 3. For $d=2$, ``not divisible by $2$'' means odd, and ``no part occurs
+twice'' means distinct.
+\end{proof}
+
+\section{Formal verification}
+The file \texttt{lean/Main.lean} uses Mathlib's \texttt{Nat.Partition} and its
+sets \texttt{restricted}, \texttt{countRestricted}, \texttt{odds} and
+\texttt{distincts}. The main theorem is
+\begin{center}\texttt{Conjecture7289.conjecture\_7289\_true :
+GeneralClaim $\land$ OddDistinctClaim}.\end{center}
+The correspondence with this report is:
+\begin{center}\small
+\begin{tabular}{ll}
+merging step, $\merges$ & \texttt{MergeStep}, \texttt{MergesTo}\\
+$M$, $S$, $P$ & \texttt{mergeMap}, \texttt{splitMap}, \texttt{pieces}\\
+Lemma \ref{diamond}, uniqueness & \texttt{diamond}, \texttt{reduced\_unique}\\
+Lemma \ref{inv} & \texttt{split\_mergesTo}, \texttt{split\_mergesTo\_self}\\
+Theorem \ref{main}, parts 1--3 & \texttt{general\_claim}, \texttt{odd\_distinct\_claim}
+\end{tabular}
+\end{center}
+The closed form $d^ij\mapsto j^{(d^i)}$ for $P$ is explanatory; Lean uses the
+equivalent recursion. The project uses Lean 4.33.1 and Mathlib v4.33.1
+(\texttt{0df444a360eaa60ab8c11dca51a86af692955474}). In \texttt{lean/}, run
+\texttt{lake exe cache get}, \texttt{lake build} and
+\texttt{lake env lean Check.lean}.
+
+\section{Scope}
+The theorem is classical: the case $d=2$ is Euler's, and the general case and
+the merging bijection are Glaisher's \cite{g}. No novelty is claimed. Mathlib
+already proves the equality of the counts by generating functions
+(\texttt{card\_restricted\_eq\_card\_countRestricted}); that file is neither
+imported nor used. The proof here is bijective, since the conjecture concerns
+the merging map itself. This work was prepared with AI assistance (Claude).
+
+\begin{thebibliography}{9}
+\bibitem{g} J. W. L. Glaisher, \emph{A theorem in partitions}, Messenger of
+Mathematics 12 (1883), 158--170.
+\end{thebibliography}
+\end{document}
